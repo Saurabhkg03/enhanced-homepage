@@ -16,7 +16,7 @@ export abstract class BaseWidget extends Component implements IWidget {
         this.config = config;
     }
 
-    protected getPlacementConfig<T extends Record<string, any>>(): T {
+    protected getPlacementConfig<T extends object>(): T {
         return (this.context?.placement?.config || {}) as T;
     }
 
@@ -56,7 +56,7 @@ export abstract class BaseWidget extends Component implements IWidget {
         this.renderHeader(w);
         this.bodyEl = this.containerEl.createDiv({ cls: "hometab-widget-body" });
         this.renderEditChrome(w, minW, placement?.minHeight);
-        this.render();
+        void this.render();
     }
 
     onunload(): void {
@@ -237,12 +237,12 @@ export abstract class BaseWidget extends Component implements IWidget {
         // Subclasses can override this
     }
 
-    abstract render(): void;
+    abstract render(): void | Promise<void>;
 
     refresh(): void {
         if (!this.bodyEl) return;
         this.bodyEl.empty();
-        this.render();
+        void this.render();
     }
 
     public updateTitleDisplay(newTitle?: string) {

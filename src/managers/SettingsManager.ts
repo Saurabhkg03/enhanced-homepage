@@ -1,4 +1,5 @@
 import { Plugin } from "obsidian";
+import { WorkspaceWithCustomEvents } from "../types/obsidian-internal";
 import {
     DashboardPage,
     DEFAULT_POMODORO_STATE,
@@ -325,7 +326,7 @@ export class SettingsManager {
             .then(() => this.plugin.saveData(this.settings));
         await this.pendingSave;
         if (!silent) {
-            (this.plugin.app.workspace as any).trigger("enhanced-homepage:settings-updated");
+            (this.plugin.app.workspace as WorkspaceWithCustomEvents).trigger("enhanced-homepage:settings-updated");
         }
     }
 

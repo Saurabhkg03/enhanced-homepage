@@ -1,4 +1,4 @@
-import { App, setIcon } from "obsidian";
+import { App, SearchResult, setIcon } from "obsidian";
 import { SearchEngine, HometabSearchResult } from "../managers/SearchEngine";
 import { SettingsManager } from "../managers/SettingsManager";
 
@@ -240,7 +240,7 @@ export class SearchBar {
         }
     }
 
-    private renderHighlightedText(container: HTMLElement, text: string, matches: any) {
+    private renderHighlightedText(container: HTMLElement, text: string, matches?: SearchResult) {
         if (!matches || !matches.matches || matches.matches.length === 0) {
             container.setText(text);
             return;

@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, SettingDefinitionItem } from "obsidian";
 import EnhancedHometabPlugin from "../main";
 import { PageModal } from "../components/PageModal";
 import { SetupModal } from "../components/SetupModal";
@@ -18,6 +18,10 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
     constructor(app: App, plugin: EnhancedHometabPlugin) {
         super(app, plugin);
         this.plugin = plugin;
+    }
+
+    getSettingDefinitions(): SettingDefinitionItem[] {
+        return [];
     }
 
     display(): void {
@@ -78,7 +82,6 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                 slider
                     .setLimits(MIN_ROW_HEIGHT, MAX_ROW_HEIGHT, 2)
                     .setValue(s.rowHeight || DEFAULT_ROW_HEIGHT)
-                    .setDynamicTooltip()
                     .onChange(async (value) => {
                         s.rowHeight = value;
                         await sm.saveSettings();
@@ -92,7 +95,6 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                 slider
                     .setLimits(MIN_GRID_GAP, MAX_GRID_GAP, 2)
                     .setValue(s.gridGap || DEFAULT_GRID_GAP)
-                    .setDynamicTooltip()
                     .onChange(async (value) => {
                         s.gridGap = value;
                         await sm.saveSettings();

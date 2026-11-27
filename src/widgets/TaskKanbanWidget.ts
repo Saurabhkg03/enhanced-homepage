@@ -212,7 +212,7 @@ export class TaskKanbanWidget extends BaseWidget {
                 colEl.addClass("is-drag-over");
             });
             colEl.addEventListener("dragleave", () => colEl.removeClass("is-drag-over"));
-            colEl.addEventListener("drop", async (e) => {
+            colEl.addEventListener("drop", (e) => {
                 e.preventDefault();
                 colEl.removeClass("is-drag-over");
                 if (this.draggedTask && this.draggedCardEl && this.draggedTask.status !== col.status) {
@@ -220,7 +220,7 @@ export class TaskKanbanWidget extends BaseWidget {
                     const cardEl = this.draggedCardEl;
                     this.draggedTask = null;
                     this.draggedCardEl = null;
-                    await this.transitionTaskOptimistically(cardEl, targetTask, col.status, cfg);
+                    void this.transitionTaskOptimistically(cardEl, targetTask, col.status, cfg);
                 }
             });
 
@@ -261,11 +261,11 @@ export class TaskKanbanWidget extends BaseWidget {
             attr: { title: "Cycle status" }
         });
         setIcon(cycleBtn, STATUS_ICON[task.status]);
-        cycleBtn.addEventListener("click", async (e) => {
+        cycleBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             const nextStatus: KanbanStatus =
                 task.status === "todo" ? "doing" : task.status === "doing" ? "done" : "todo";
-            await this.transitionTaskOptimistically(card, task, nextStatus, cfg);
+            void this.transitionTaskOptimistically(card, task, nextStatus, cfg);
         });
 
         const textWrap = card.createDiv({ cls: "hometab-kanban-card-content" });
@@ -291,7 +291,7 @@ export class TaskKanbanWidget extends BaseWidget {
         // 1. Optimistic DOM update in-place (zero flash, zero board wipe)
         task.status = nextStatus;
 
-        const statusBtn = cardEl.querySelector(".hometab-kanban-status-btn") as HTMLElement | null;
+        const statusBtn = cardEl.querySelector<HTMLElement>(".hometab-kanban-status-btn");
         if (statusBtn) {
             statusBtn.removeClass(`is-${prevStatus}`);
             statusBtn.addClass(`is-${nextStatus}`);

@@ -3,9 +3,9 @@
  * and input events are never starved during chunked vault scans.
  */
 export function yieldToMain(): Promise<void> {
-    const navScheduler = (window as any).scheduler;
-    if (navScheduler && typeof navScheduler.yield === "function") {
-        return navScheduler.yield();
+    const w = window as Window & { scheduler?: { yield?: () => Promise<void> } };
+    if (w.scheduler && typeof w.scheduler.yield === "function") {
+        return w.scheduler.yield();
     }
     return new Promise((resolve) => window.setTimeout(resolve, 0));
 }

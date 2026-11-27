@@ -104,7 +104,12 @@ export class ContinueWorkingWidget extends BaseWidget {
     private renderDetailsSection(containerEl: HTMLElement, data: ContinueWorkingHistory) {
         const gridEl = containerEl.createDiv({ cls: "hometab-cw-grid" });
 
-        const renderCard = (title: string, icon: string, item: any, onClick: () => void) => {
+        const renderCard = (
+            title: string,
+            icon: string,
+            item: { path?: string; title?: string; tabsCount?: number } | null | undefined,
+            onClick: () => void
+        ) => {
             if (!item) return;
             if (item.path && !this.app.vault.getAbstractFileByPath(item.path)) return;
 
@@ -130,17 +135,19 @@ export class ContinueWorkingWidget extends BaseWidget {
             renderCard("Last Canvas", "layout-dashboard", data.lastCanvas, () => void this.openNote(data.lastCanvas!));
         }
         if (data.lastWorkspace && data.lastWorkspace.tabsCount > 1) {
-            renderCard("Previous Session", "layout", data.lastWorkspace, async () => {
-                const tabs = data.lastWorkspace!.tabs;
-                let isFirst = true;
-                for (const tab of tabs) {
-                    const file = this.app.vault.getAbstractFileByPath(tab.path);
-                    if (file instanceof TFile) {
-                        const leaf = isFirst ? this.app.workspace.getLeaf(false) : this.app.workspace.getLeaf("tab");
-                        await leaf.openFile(file);
-                        isFirst = false;
+            renderCard("Previous Session", "layout", data.lastWorkspace, () => {
+                void (async () => {
+                    const tabs = data.lastWorkspace!.tabs;
+                    let isFirst = true;
+                    for (const tab of tabs) {
+                        const file = this.app.vault.getAbstractFileByPath(tab.path);
+                        if (file instanceof TFile) {
+                            const leaf = isFirst ? this.app.workspace.getLeaf(false) : this.app.workspace.getLeaf("tab");
+                            await leaf.openFile(file);
+                            isFirst = false;
+                        }
                     }
-                }
+                })();
             });
         }
     }

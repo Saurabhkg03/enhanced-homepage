@@ -90,21 +90,23 @@ export class CalendarModal extends Modal {
                 dayEl.createDiv({ cls: "hometab-cal-dot" });
             }
 
-            dayEl.addEventListener("click", async () => {
+            dayEl.addEventListener("click", () => {
                 this.close();
-                let file = existingFile;
-                if (!file) {
-                    const content = `# Notes (${datePath})\n\n- [ ] `;
-                    try {
-                        file = await this.app.vault.create(`${datePath}.md`, content);
-                    } catch {
-                        const fallback = this.app.vault.getAbstractFileByPath(`${datePath}.md`);
-                        if (fallback instanceof TFile) file = fallback;
+                void (async () => {
+                    let file = existingFile;
+                    if (!file) {
+                        const content = `# Notes (${datePath})\n\n- [ ] `;
+                        try {
+                            file = await this.app.vault.create(`${datePath}.md`, content);
+                        } catch {
+                            const fallback = this.app.vault.getAbstractFileByPath(`${datePath}.md`);
+                            if (fallback instanceof TFile) file = fallback;
+                        }
                     }
-                }
-                if (file) {
-                    void this.app.workspace.getLeaf(false).openFile(file);
-                }
+                    if (file) {
+                        void this.app.workspace.getLeaf(false).openFile(file);
+                    }
+                })();
             });
         }
 

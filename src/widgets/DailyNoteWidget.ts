@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { TFile, setIcon, moment } from "obsidian";
 import { selectTopK, yieldToMain } from "../utils/performance";
+import { AppWithInternals } from "../types/obsidian-internal";
 
 interface Task {
     text: string;
@@ -56,10 +57,12 @@ export class DailyNoteWidget extends BaseWidget {
         let targetFile = files.find((f) => f.basename === dateStr || f.basename.includes(dateStr));
 
         if (!targetFile) {
-            const dailyNotesPlugin = (this.app as any).internalPlugins?.getPluginById("daily-notes");
+            const dailyNotesPlugin = (this.app as AppWithInternals).internalPlugins?.getPluginById?.<{
+                openOrCreateDailyNote?: () => Promise<void>;
+            }>("daily-notes");
             if (dailyNotesPlugin?.enabled && dailyNotesPlugin.instance) {
                 try {
-                    await dailyNotesPlugin.instance.openOrCreateDailyNote();
+                    await dailyNotesPlugin.instance.openOrCreateDailyNote?.();
                     targetFile = this.app.workspace.getActiveFile() || undefined;
                 } catch {
                     // Ignore
@@ -149,17 +152,19 @@ export class DailyNoteWidget extends BaseWidget {
         for (const task of tasks) {
             const itemEl = createDiv({ cls: "hometab-task-item" });
             const checkboxEl = itemEl.createEl("input", { type: "checkbox", cls: "hometab-task-checkbox" });
-            checkboxEl.addEventListener("change", async (e) => {
+            checkboxEl.addEventListener("change", (e) => {
                 const target = e.target as HTMLInputElement;
                 target.disabled = true;
-                await this.toggleTaskInFile(task.file, task.text, task.line);
-                if (this.unloaded) return;
-                itemEl.addClass("is-completed");
-                const timer = window.setTimeout(() => {
-                    this.hideTimers.delete(timer);
-                    itemEl.addClass("hometab-hidden");
-                }, 500);
-                this.hideTimers.add(timer);
+                void (async () => {
+                    await this.toggleTaskInFile(task.file, task.text, task.line);
+                    if (this.unloaded) return;
+                    itemEl.addClass("is-completed");
+                    const timer = window.setTimeout(() => {
+                        this.hideTimers.delete(timer);
+                        itemEl.addClass("hometab-hidden");
+                    }, 500);
+                    this.hideTimers.add(timer);
+                })();
             });
 
             const infoEl = itemEl.createDiv({ cls: "hometab-task-info" });

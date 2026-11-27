@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { Notice, setIcon } from "obsidian";
 import { selectTopK } from "../utils/performance";
+import { AppWithInternals, GlobalSearchPluginInstance, MetadataCacheWithTags } from "../types/obsidian-internal";
 
 const TAG_COLORS = [
     { bg: "rgba(139, 92, 246, 0.12)", border: "rgba(139, 92, 246, 0.3)", text: "#a78bfa" },
@@ -33,8 +34,7 @@ export class TagsWidget extends BaseWidget {
     }
 
     protected onViewAllClick(): void {
-        const commands = (this.app as any).commands;
-        commands?.executeCommandById?.("tag-pane:open");
+        (this.app as AppWithInternals).commands?.executeCommandById?.("tag-pane:open");
     }
 
     refresh(): void {
@@ -50,7 +50,7 @@ export class TagsWidget extends BaseWidget {
         const cfg = this.getPlacementConfig<{ limit?: number }>();
         const limit = Math.max(1, Math.min(40, Number(cfg.limit) || 14));
 
-        const tags: Record<string, number> = (this.app.metadataCache as any).getTags() || {};
+        const tags: Record<string, number> = (this.app.metadataCache as MetadataCacheWithTags).getTags?.() || {};
         const sortedTags = selectTopK(Object.entries(tags), limit, (a, b) => b[1] - a[1]);
 
         const signature = `${limit}:${sortedTags.map(([tag, count]) => `${tag}:${count}`).join("|")}`;
@@ -90,9 +90,9 @@ export class TagsWidget extends BaseWidget {
             tagEl.createSpan({ cls: "hometab-tag-count", text: `${count}` });
 
             tagEl.addEventListener("click", () => {
-                const searchPlugin = (this.app as any).internalPlugins?.getPluginById("global-search");
+                const searchPlugin = (this.app as AppWithInternals).internalPlugins?.getPluginById?.<GlobalSearchPluginInstance>("global-search");
                 if (searchPlugin?.enabled && searchPlugin?.instance) {
-                    searchPlugin.instance.openGlobalSearch(`tag:${tag}`);
+                    searchPlugin.instance.openGlobalSearch?.(`tag:${tag}`);
                 } else {
                     new Notice("The core Search plugin is currently disabled.");
                 }

@@ -1,5 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
 import { Notice, setIcon, TFile, TFolder } from "obsidian";
+import { AppWithInternals, FileExplorerPluginInstance } from "../types/obsidian-internal";
 
 export interface QuickAccessTile {
     id: string;
@@ -77,7 +78,7 @@ export class QuickAccessWidget extends BaseWidget {
                 if (target instanceof TFile) {
                     void this.app.workspace.getLeaf(false).openFile(target);
                 } else if (target instanceof TFolder) {
-                    const fileExplorer = (this.app as any).internalPlugins?.getPluginById("file-explorer")?.instance;
+                    const fileExplorer = (this.app as AppWithInternals).internalPlugins?.getPluginById?.<FileExplorerPluginInstance>("file-explorer")?.instance;
                     if (fileExplorer?.revealInFolder) {
                         fileExplorer.revealInFolder(target);
                     } else {

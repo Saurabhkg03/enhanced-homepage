@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile, TFolder } from "obsidian";
 import { yieldToMain } from "../utils/performance";
+import { MetadataCacheWithTags } from "../types/obsidian-internal";
 
 interface VaultStatsConfig {
     columns?: number;
@@ -97,7 +98,7 @@ export class VaultStatsWidget extends BaseWidget {
             vaultAgeDays = Math.max(1, Math.floor((Date.now() - earliestCtime) / 86400000) + 1);
         }
 
-        const tagsCount = Object.keys((this.app.metadataCache as any).getTags?.() || {}).length;
+        const tagsCount = Object.keys((this.app.metadataCache as MetadataCacheWithTags).getTags?.() || {}).length;
 
         const grid = this.bodyEl.createDiv({ cls: "hometab-vstats-grid" });
         grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;

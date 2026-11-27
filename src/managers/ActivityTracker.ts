@@ -1,5 +1,6 @@
 import { App, Component, TFile } from "obsidian";
 import { SettingsManager } from "./SettingsManager";
+import { ViewWithFile } from "../types/obsidian-internal";
 
 const OPEN_SAVE_DELAY_MS = 4000;
 const EDIT_THROTTLE_MS = 15000;
@@ -109,7 +110,7 @@ export class ActivityTracker extends Component {
 
         const tabs: { path: string; title: string; type: string }[] = [];
         for (const leaf of leaves) {
-            let file: TFile | null = (leaf.view as any)?.file ?? null;
+            let file: TFile | null = (leaf.view as ViewWithFile).file ?? null;
             if (!file) {
                 const stateFile = leaf.getViewState()?.state?.file;
                 if (typeof stateFile === "string") {

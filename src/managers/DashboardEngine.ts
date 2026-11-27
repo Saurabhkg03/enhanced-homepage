@@ -1,4 +1,5 @@
-import { App, Component, Menu, Notice, setIcon, TFile } from "obsidian";
+import { App, Component, EventRef, Menu, Notice, setIcon, TFile } from "obsidian";
+import { AppWithInternals, BookmarksPluginInstance, WorkspaceWithCustomEvents } from "../types/obsidian-internal";
 import { WidgetManager } from "./WidgetManager";
 import { SearchBar } from "../components/SearchBar";
 import { SettingsManager } from "./SettingsManager";
@@ -105,7 +106,7 @@ export class DashboardEngine extends Component {
         this.registerVaultObservers();
 
         this.registerEvent(
-            (this.app.workspace as any).on("enhanced-homepage:settings-updated", () => {
+            (this.app.workspace as WorkspaceWithCustomEvents).on("enhanced-homepage:settings-updated", () => {
                 this.handleSettingsUpdated();
             })
         );
@@ -215,7 +216,9 @@ export class DashboardEngine extends Component {
             })
         );
 
-        const bookmarksInstance = (this.app as any).internalPlugins?.plugins?.bookmarks?.instance;
+        const bookmarksInstance = (this.app as AppWithInternals).internalPlugins?.plugins?.bookmarks?.instance as
+            | (BookmarksPluginInstance & { on?: (event: string, cb: () => void) => EventRef })
+            | undefined;
         if (bookmarksInstance && typeof bookmarksInstance.on === "function") {
             this.registerEvent(
                 bookmarksInstance.on("changed", () => {
@@ -394,11 +397,13 @@ export class DashboardEngine extends Component {
             });
             tab.createSpan({ text: page.name, cls: "hometab-page-tab-label" });
 
-            tab.addEventListener("click", async () => {
+            tab.addEventListener("click", () => {
                 if (page.id === this.settingsManager.settings.activePageId) return;
-                await this.settingsManager.setActivePage(page.id, true);
-                this.renderPageTabs();
-                this.renderActivePageGrid();
+                void (async () => {
+                    await this.settingsManager.setActivePage(page.id, true);
+                    this.renderPageTabs();
+                    this.renderActivePageGrid();
+                })();
             });
 
             tab.addEventListener("contextmenu", (e) => {
@@ -462,11 +467,11 @@ export class DashboardEngine extends Component {
                     if (draggedPageId && draggedPageId !== page.id) tab.addClass("is-drag-over");
                 });
                 tab.addEventListener("dragleave", () => tab.removeClass("is-drag-over"));
-                tab.addEventListener("drop", async (e) => {
+                tab.addEventListener("drop", (e) => {
                     e.preventDefault();
                     tab.removeClass("is-drag-over");
                     if (draggedPageId && draggedPageId !== page.id) {
-                        await this.settingsManager.reorderPage(draggedPageId, page.id);
+                        void this.settingsManager.reorderPage(draggedPageId, page.id);
                     }
                 });
             }
@@ -891,13 +896,15 @@ export class DashboardEngine extends Component {
                 } else {
                     chip.setCssStyles({ backgroundImage: preset.css });
                 }
-                chip.addEventListener("click", async () => {
-                    this.settingsManager.settings.backgroundImage = preset.id;
-                    bgUrlInput.value = "";
-                    await this.settingsManager.saveSettings();
-                    renderPresetChips();
-                    renderScenicThumbs();
-                    this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                chip.addEventListener("click", () => {
+                    void (async () => {
+                        this.settingsManager.settings.backgroundImage = preset.id;
+                        bgUrlInput.value = "";
+                        await this.settingsManager.saveSettings();
+                        renderPresetChips();
+                        renderScenicThumbs();
+                        this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                    })();
                 });
             }
         };
@@ -912,13 +919,15 @@ export class DashboardEngine extends Component {
                 if (scenic.imageUrl) {
                     thumb.setCssStyles({ backgroundImage: `url("${scenic.imageUrl}")` });
                 }
-                thumb.addEventListener("click", async () => {
-                    this.settingsManager.settings.backgroundImage = scenic.id;
-                    bgUrlInput.value = "";
-                    await this.settingsManager.saveSettings();
-                    renderPresetChips();
-                    renderScenicThumbs();
-                    this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                thumb.addEventListener("click", () => {
+                    void (async () => {
+                        this.settingsManager.settings.backgroundImage = scenic.id;
+                        bgUrlInput.value = "";
+                        await this.settingsManager.saveSettings();
+                        renderPresetChips();
+                        renderScenicThumbs();
+                        this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                    })();
                 });
             }
         };
@@ -944,18 +953,20 @@ export class DashboardEngine extends Component {
             if (e.key === "Enter") void addWallpaperToHistory(bgUrlInput.value.trim());
         });
 
-        fileInput.addEventListener("change", async (e) => {
+        fileInput.addEventListener("change", (e) => {
             const files = (e.target as HTMLInputElement).files;
             if (files && files.length > 0) {
-                const localRef = await saveUploadedWallpaper(
-                    this.app.vault.adapter,
-                    this.settingsManager.getWallpaperDir(),
-                    files[0]
-                );
-                bgUrlInput.value = "";
-                await addWallpaperToHistory(localRef);
-                renderPresetChips();
-                renderScenicThumbs();
+                void (async () => {
+                    const localRef = await saveUploadedWallpaper(
+                        this.app.vault.adapter,
+                        this.settingsManager.getWallpaperDir(),
+                        files[0]
+                    );
+                    bgUrlInput.value = "";
+                    await addWallpaperToHistory(localRef);
+                    renderPresetChips();
+                    renderScenicThumbs();
+                })();
             }
         });
 
@@ -965,9 +976,9 @@ export class DashboardEngine extends Component {
         fitSelect.createEl("option", { value: "cover", text: "Cover" });
         fitSelect.createEl("option", { value: "contain", text: "Contain" });
         fitSelect.value = this.settingsManager.settings.wallpaperFit || "cover";
-        fitSelect.addEventListener("change", async () => {
+        fitSelect.addEventListener("change", () => {
             this.settingsManager.settings.wallpaperFit = fitSelect.value;
-            await this.settingsManager.saveSettings();
+            void this.settingsManager.saveSettings();
         });
 
         const bgOpacityWrapper = dropdownEl.createDiv({ cls: "hometab-settings-slider-wrapper" });
@@ -978,9 +989,9 @@ export class DashboardEngine extends Component {
             cls: "hometab-settings-slider"
         });
         bgOpacityInput.value = this.settingsManager.settings.backgroundOpacity.toString();
-        bgOpacityInput.addEventListener("change", async () => {
+        bgOpacityInput.addEventListener("change", () => {
             this.settingsManager.settings.backgroundOpacity = parseFloat(bgOpacityInput.value);
-            await this.settingsManager.saveSettings();
+            void this.settingsManager.saveSettings();
         });
 
         dropdownEl.appendChild(scenicRow);
@@ -1034,28 +1045,32 @@ export class DashboardEngine extends Component {
             if (url === this.settingsManager.settings.backgroundImage) thumb.addClass("active");
             thumb.setCssStyles({ backgroundImage: `url("${resolveWallpaperUrl(url, this.app.vault.adapter)}")` });
 
-            thumb.addEventListener("click", async () => {
-                const settings = this.settingsManager.settings;
-                settings.backgroundImage = url;
-                settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
-                settings.recentWallpapers.unshift(url);
-                urlInput.value = url.startsWith("data:") ? "" : url;
-                await this.settingsManager.saveSettings();
-                this.renderWallpaperGallery(container, urlInput);
+            thumb.addEventListener("click", () => {
+                void (async () => {
+                    const settings = this.settingsManager.settings;
+                    settings.backgroundImage = url;
+                    settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
+                    settings.recentWallpapers.unshift(url);
+                    urlInput.value = url.startsWith("data:") ? "" : url;
+                    await this.settingsManager.saveSettings();
+                    this.renderWallpaperGallery(container, urlInput);
+                })();
             });
 
             const deleteBtn = thumb.createDiv({ cls: "hometab-wallpaper-delete-btn" });
             setIcon(deleteBtn, "x");
-            deleteBtn.addEventListener("click", async (e) => {
+            deleteBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
-                const settings = this.settingsManager.settings;
-                settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
-                if (settings.backgroundImage === url) {
-                    settings.backgroundImage = "";
-                    urlInput.value = "";
-                }
-                await this.settingsManager.saveSettings();
-                this.renderWallpaperGallery(container, urlInput);
+                void (async () => {
+                    const settings = this.settingsManager.settings;
+                    settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
+                    if (settings.backgroundImage === url) {
+                        settings.backgroundImage = "";
+                        urlInput.value = "";
+                    }
+                    await this.settingsManager.saveSettings();
+                    this.renderWallpaperGallery(container, urlInput);
+                })();
             });
             frag.appendChild(thumb);
         });

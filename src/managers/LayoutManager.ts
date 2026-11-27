@@ -65,9 +65,9 @@ export class LayoutManager extends Component {
             if (!target) return;
 
             // Corner resize handle in Edit Layout mode
-            const resizeHandle = target.closest(".hometab-resize-handle") as HTMLElement | null;
+            const resizeHandle = target.closest<HTMLElement>(".hometab-resize-handle");
             if (resizeHandle && gridEl.contains(resizeHandle)) {
-                const widgetEl = resizeHandle.closest(".hometab-widget") as HTMLElement | null;
+                const widgetEl = resizeHandle.closest<HTMLElement>(".hometab-widget");
                 if (widgetEl && widgetEl.parentElement === gridEl) {
                     e.preventDefault();
                     e.stopPropagation();
@@ -88,7 +88,7 @@ export class LayoutManager extends Component {
 
             if (!dragSource || !gridEl.contains(dragSource)) return;
 
-            const widgetEl = dragSource.closest(".hometab-widget") as HTMLElement | null;
+            const widgetEl = dragSource.closest<HTMLElement>(".hometab-widget");
             if (!widgetEl || widgetEl.parentElement !== gridEl) return;
 
             this.startDragSession(gridEl, widgetEl, e);
@@ -98,11 +98,11 @@ export class LayoutManager extends Component {
             const target = e.target as HTMLElement | null;
             if (!target) return;
 
-            const resetHBtn = target.closest("[data-reset-height]") as HTMLElement | null;
+            const resetHBtn = target.closest<HTMLElement>("[data-reset-height]");
             if (resetHBtn && gridEl.contains(resetHBtn)) {
                 e.preventDefault();
                 e.stopPropagation();
-                const widgetEl = resetHBtn.closest(".hometab-widget") as HTMLElement | null;
+                const widgetEl = resetHBtn.closest<HTMLElement>(".hometab-widget");
                 const widgetId = widgetEl?.getAttribute("data-widget-id");
                 if (!widgetEl || !widgetId) return;
                 const curW = Number(widgetEl.getAttribute("data-w")) || 4;
@@ -112,11 +112,11 @@ export class LayoutManager extends Component {
 
             if (!this.isEditing) return;
 
-            const actionBtn = target.closest("[data-edit-action]") as HTMLElement | null;
+            const actionBtn = target.closest<HTMLElement>("[data-edit-action]");
             if (actionBtn && gridEl.contains(actionBtn)) {
                 e.preventDefault();
                 e.stopPropagation();
-                const widgetEl = actionBtn.closest(".hometab-widget") as HTMLElement | null;
+                const widgetEl = actionBtn.closest<HTMLElement>(".hometab-widget");
                 const widgetId = widgetEl?.getAttribute("data-widget-id");
                 if (!widgetId) return;
 
@@ -128,11 +128,11 @@ export class LayoutManager extends Component {
                 return;
             }
 
-            const stepBtn = target.closest("[data-size-step]") as HTMLElement | null;
+            const stepBtn = target.closest<HTMLElement>("[data-size-step]");
             if (stepBtn && gridEl.contains(stepBtn)) {
                 e.preventDefault();
                 e.stopPropagation();
-                const widgetEl = stepBtn.closest(".hometab-widget") as HTMLElement | null;
+                const widgetEl = stepBtn.closest<HTMLElement>(".hometab-widget");
                 const widgetId = widgetEl?.getAttribute("data-widget-id");
                 if (!widgetEl || !widgetId) return;
 
@@ -145,9 +145,9 @@ export class LayoutManager extends Component {
 
         this.dblClickHandler = (e: MouseEvent) => {
             const target = e.target as HTMLElement | null;
-            const handle = target?.closest(".hometab-resize-handle") as HTMLElement | null;
+            const handle = target?.closest<HTMLElement>(".hometab-resize-handle");
             if (!handle || !gridEl.contains(handle)) return;
-            const widgetEl = handle.closest(".hometab-widget") as HTMLElement | null;
+            const widgetEl = handle.closest<HTMLElement>(".hometab-widget");
             const widgetId = widgetEl?.getAttribute("data-widget-id");
             if (!widgetEl || !widgetId) return;
             e.preventDefault();
@@ -160,7 +160,7 @@ export class LayoutManager extends Component {
             const target = e.target as HTMLElement | null;
             if (!target || !target.hasClass("hometab-resize-handle")) return;
 
-            const widgetEl = target.closest(".hometab-widget") as HTMLElement | null;
+            const widgetEl = target.closest<HTMLElement>(".hometab-widget");
             const widgetId = widgetEl?.getAttribute("data-widget-id");
             if (!widgetEl || !widgetId) return;
 
@@ -373,7 +373,7 @@ export class LayoutManager extends Component {
 
         const updateDropTarget = () => {
             if (!markerEl) return;
-            const widgets = Array.from(gridEl.querySelectorAll(".hometab-widget")) as HTMLElement[];
+            const widgets = Array.from(gridEl.querySelectorAll<HTMLElement>(".hometab-widget"));
             let bestTarget: HTMLElement | null = null;
             let insertAfter = false;
             let bestDist = Infinity;

@@ -1,5 +1,11 @@
 import { App, prepareFuzzySearch, SearchResult, TFile, TFolder } from "obsidian";
 import { selectTopK, yieldToMain } from "../utils/performance";
+import {
+    AppWithInternals,
+    BookmarkItem,
+    BookmarksPluginInstance,
+    MetadataCacheWithTags
+} from "../types/obsidian-internal";
 
 export interface HometabSearchResult {
     id: string;
@@ -115,7 +121,7 @@ export class SearchEngine {
         }
 
         // 2. Tags
-        const tagsObj: Record<string, number> = (this.app.metadataCache as any).getTags?.() || {};
+        const tagsObj: Record<string, number> = (this.app.metadataCache as MetadataCacheWithTags).getTags?.() || {};
         for (const tag in tagsObj) {
             const match = fuzzySearch(tag);
             if (match) {
@@ -131,7 +137,7 @@ export class SearchEngine {
         }
 
         // 3. Commands
-        const commands = (this.app as any).commands?.listCommands?.() || [];
+        const commands = (this.app as AppWithInternals).commands?.listCommands?.() || [];
         for (const cmd of commands) {
             const match = fuzzySearch(cmd.name);
             if (match) {
@@ -149,11 +155,11 @@ export class SearchEngine {
         }
 
         // 4. Bookmarks
-        const bookmarksPlugin = (this.app as any).internalPlugins?.getPluginById("bookmarks");
+        const bookmarksPlugin = (this.app as AppWithInternals).internalPlugins?.getPluginById?.<BookmarksPluginInstance>("bookmarks");
         if (bookmarksPlugin?.enabled) {
-            const getBookmarks = (items: any[]) => {
+            const getBookmarks = (items: BookmarkItem[]) => {
                 for (const item of items) {
-                    if (item.type === "file") {
+                    if (item.type === "file" && item.path) {
                         const title = item.title || item.path;
                         const match = fuzzySearch(title);
                         if (match) {
@@ -218,7 +224,7 @@ export class SearchEngine {
                     matches: c.matches,
                     icon: c.icon,
                     action: () => {
-                        (this.app as any).commands.executeCommandById(commandId);
+                        (this.app as AppWithInternals).commands?.executeCommandById?.(commandId);
                     }
                 };
             }

@@ -11,8 +11,84 @@ export interface WidgetConfigModalDeps {
     placement: WidgetPlacement;
     settingsManager: SettingsManager;
     pomodoroManager: PomodoroManager;
-    onSave: (updated: { title?: string; w: number; minHeight?: number; config: Record<string, any> }) => Promise<void>;
+    onSave: (updated: { title?: string; w: number; minHeight?: number; config: Record<string, unknown> }) => Promise<void>;
     onDelete?: () => Promise<void>;
+}
+
+interface RecentNotesDraft {
+    limit?: number;
+    sortBy?: string;
+    showFolder?: boolean;
+    includeFolders?: string[];
+    excludeFolders?: string[];
+}
+
+interface QuickAccessDraft {
+    columns?: number;
+    items?: Array<{ id: string; path: string; label: string; icon: string }>;
+}
+
+interface CountdownDraft {
+    eventTitle?: string;
+    subtitle?: string;
+    targetDate?: string;
+    direction?: string;
+}
+
+interface PomodoroDraft {
+    _focusMinutes?: number;
+    _shortBreakMinutes?: number;
+    _longBreakMinutes?: number;
+    _longBreakInterval?: number;
+    _autoStartBreaks?: boolean;
+    _autoStartFocus?: boolean;
+    _soundEnabled?: boolean;
+    _notificationsEnabled?: boolean;
+    _taskNotePath?: string;
+}
+
+interface DailyQuoteDraft {
+    sourceType?: string;
+    sourceNotePath?: string;
+    rotationMode?: string;
+    customQuotes?: string[];
+}
+
+interface HabitTrackerDraft {
+    storageMode?: string;
+    dailyNoteFolder?: string;
+    heatmapRange?: string;
+    habits?: Array<{ id: string; name: string }>;
+}
+
+interface TaskKanbanDraft {
+    sourceMode?: string;
+    sourcePath?: string;
+    inboxFile?: string;
+    todoTitle?: string;
+    doingTitle?: string;
+    doneTitle?: string;
+    hideCompleted?: boolean;
+}
+
+interface VaultStatsDraft {
+    columns?: number;
+    vaultFoundingDate?: string;
+    excludeFolders?: string[];
+    metrics?: Record<string, boolean>;
+}
+
+interface OnThisDayDraft {
+    limit?: number;
+    dateProperty?: string;
+    useFilenameDate?: boolean;
+    useCtimeFallback?: boolean;
+}
+
+interface NoteEmbedDraft {
+    notePath?: string;
+    sectionHeading?: string;
+    hideFrontmatter?: boolean;
 }
 
 export class WidgetConfigModal extends Modal {
@@ -20,7 +96,7 @@ export class WidgetConfigModal extends Modal {
     private draftTitle: string;
     private draftW: number;
     private draftMinHeight: number | undefined;
-    private draftConfig: Record<string, any>;
+    private draftConfig: Record<string, unknown>;
 
     constructor(app: App, deps: WidgetConfigModalDeps) {
         super(app);
@@ -28,7 +104,7 @@ export class WidgetConfigModal extends Modal {
         this.draftTitle = deps.placement.title || "";
         this.draftW = deps.placement.w;
         this.draftMinHeight = deps.placement.minHeight;
-        this.draftConfig = JSON.parse(JSON.stringify(deps.placement.config || {}));
+        this.draftConfig = JSON.parse(JSON.stringify(deps.placement.config || {})) as Record<string, unknown>;
     }
 
     onOpen(): void {
@@ -79,7 +155,6 @@ export class WidgetConfigModal extends Modal {
                 s
                     .setLimits(entry.minW, GRID_COLUMNS, 1)
                     .setValue(this.draftW)
-                    .setDynamicTooltip()
                     .onChange((v) => {
                         this.draftW = v;
                     })
@@ -106,24 +181,28 @@ export class WidgetConfigModal extends Modal {
         const footer = contentEl.createDiv({ cls: "hometab-prompt-btn-container hometab-config-footer" });
         if (this.deps.onDelete) {
             const deleteBtn = footer.createEl("button", { text: "Remove widget", cls: "hometab-prompt-btn-danger" });
-            deleteBtn.addEventListener("click", async () => {
-                await this.deps.onDelete?.();
-                this.close();
+            deleteBtn.addEventListener("click", () => {
+                void (async () => {
+                    await this.deps.onDelete?.();
+                    this.close();
+                })();
             });
         }
         const cancelBtn = footer.createEl("button", { text: "Cancel", cls: "hometab-prompt-btn-secondary" });
         cancelBtn.addEventListener("click", () => this.close());
 
         const saveBtn = footer.createEl("button", { text: "Save Changes", cls: "hometab-prompt-btn-primary" });
-        saveBtn.addEventListener("click", async () => {
-            await this.commitAndSave();
-            this.close();
+        saveBtn.addEventListener("click", () => {
+            void (async () => {
+                await this.commitAndSave();
+                this.close();
+            })();
         });
     }
 
     private async commitAndSave() {
         if (this.deps.placement.kind === "pomodoro") {
-            const c = this.draftConfig;
+            const c = this.draftConfig as PomodoroDraft;
             await this.deps.pomodoroManager.updateConfig({
                 focusMinutes: Number(c._focusMinutes) || 25,
                 shortBreakMinutes: Number(c._shortBreakMinutes) || 5,
@@ -198,7 +277,6 @@ export class WidgetConfigModal extends Modal {
                         s
                             .setLimits(3, 30, 1)
                             .setValue(Number(c.limit) || 6)
-                            .setDynamicTooltip()
                             .onChange((v) => {
                                 c.limit = v;
                             })
@@ -228,14 +306,13 @@ export class WidgetConfigModal extends Modal {
         }
     }
 
-    private renderRecentNotesConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderRecentNotesConfig(container: HTMLElement, c: RecentNotesDraft) {
         new Setting(container)
             .setName("Note count limit")
             .addSlider((s) =>
                 s
                     .setLimits(2, 30, 1)
                     .setValue(Number(c.limit) || 6)
-                    .setDynamicTooltip()
                     .onChange((v) => (c.limit = v))
             );
 
@@ -278,7 +355,7 @@ export class WidgetConfigModal extends Modal {
             );
     }
 
-    private renderQuickAccessConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderQuickAccessConfig(container: HTMLElement, c: QuickAccessDraft) {
         if (!Array.isArray(c.items)) c.items = [];
 
         new Setting(container)
@@ -287,7 +364,6 @@ export class WidgetConfigModal extends Modal {
                 s
                     .setLimits(2, 6, 1)
                     .setValue(Number(c.columns) || 3)
-                    .setDynamicTooltip()
                     .onChange((v) => (c.columns = v))
             );
 
@@ -296,7 +372,7 @@ export class WidgetConfigModal extends Modal {
 
         const renderList = () => {
             listEl.empty();
-            const items: Array<{ id: string; path: string; label: string; icon: string }> = c.items;
+            const items = c.items ?? [];
 
             items.forEach((item, idx) => {
                 const row = listEl.createDiv({ cls: "hometab-config-list-row" });
@@ -362,12 +438,13 @@ export class WidgetConfigModal extends Modal {
             cls: "hometab-prompt-btn-secondary hometab-config-add-btn"
         });
         addBtn.addEventListener("click", () => {
+            if (!Array.isArray(c.items)) c.items = [];
             c.items.push({ id: generateUid("qa"), path: "", label: "", icon: "file-text" });
             renderList();
         });
     }
 
-    private renderCountdownConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderCountdownConfig(container: HTMLElement, c: CountdownDraft) {
         new Setting(container)
             .setName("Title")
             .addText((t) => t.setValue(c.eventTitle || "").onChange((v) => (c.eventTitle = v)));
@@ -397,7 +474,7 @@ export class WidgetConfigModal extends Modal {
 
     private renderPomodoroConfig(container: HTMLElement) {
         const s = this.deps.pomodoroManager.getState();
-        const c = this.draftConfig;
+        const c = this.draftConfig as PomodoroDraft;
         c._focusMinutes = s.focusMinutes;
         c._shortBreakMinutes = s.shortBreakMinutes;
         c._longBreakMinutes = s.longBreakMinutes;
@@ -434,8 +511,7 @@ export class WidgetConfigModal extends Modal {
             .addSlider((sl) =>
                 sl
                     .setLimits(2, 8, 1)
-                    .setValue(c._longBreakInterval)
-                    .setDynamicTooltip()
+                    .setValue(c._longBreakInterval ?? 4)
                     .onChange((v) => (c._longBreakInterval = v))
             );
 
@@ -450,22 +526,22 @@ export class WidgetConfigModal extends Modal {
 
         new Setting(container)
             .setName("Auto-start breaks")
-            .addToggle((t) => t.setValue(c._autoStartBreaks).onChange((v) => (c._autoStartBreaks = v)));
+            .addToggle((t) => t.setValue(!!c._autoStartBreaks).onChange((v) => (c._autoStartBreaks = v)));
 
         new Setting(container)
             .setName("Auto-start next focus")
-            .addToggle((t) => t.setValue(c._autoStartFocus).onChange((v) => (c._autoStartFocus = v)));
+            .addToggle((t) => t.setValue(!!c._autoStartFocus).onChange((v) => (c._autoStartFocus = v)));
 
         new Setting(container)
             .setName("Sound alerts")
-            .addToggle((t) => t.setValue(c._soundEnabled).onChange((v) => (c._soundEnabled = v)));
+            .addToggle((t) => t.setValue(c._soundEnabled !== false).onChange((v) => (c._soundEnabled = v)));
 
         new Setting(container)
             .setName("System notifications")
-            .addToggle((t) => t.setValue(c._notificationsEnabled).onChange((v) => (c._notificationsEnabled = v)));
+            .addToggle((t) => t.setValue(c._notificationsEnabled !== false).onChange((v) => (c._notificationsEnabled = v)));
     }
 
-    private renderDailyQuoteConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderDailyQuoteConfig(container: HTMLElement, c: DailyQuoteDraft) {
         new Setting(container)
             .setName("Quote source")
             .addDropdown((d) =>
@@ -509,7 +585,7 @@ export class WidgetConfigModal extends Modal {
             });
     }
 
-    private renderHabitTrackerConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderHabitTrackerConfig(container: HTMLElement, c: HabitTrackerDraft) {
         if (!Array.isArray(c.habits)) c.habits = [];
 
         new Setting(container)
@@ -548,7 +624,7 @@ export class WidgetConfigModal extends Modal {
 
         const renderHabits = () => {
             listEl.empty();
-            const habits: Array<{ id: string; name: string }> = c.habits;
+            const habits = c.habits ?? [];
             habits.forEach((h, idx) => {
                 const row = listEl.createDiv({ cls: "hometab-config-list-row" });
                 const input = row.createEl("input", {
@@ -575,12 +651,13 @@ export class WidgetConfigModal extends Modal {
             cls: "hometab-prompt-btn-secondary hometab-config-add-btn"
         });
         addBtn.addEventListener("click", () => {
+            if (!Array.isArray(c.habits)) c.habits = [];
             c.habits.push({ id: generateUid("hab"), name: "New Habit" });
             renderHabits();
         });
     }
 
-    private renderTaskKanbanConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderTaskKanbanConfig(container: HTMLElement, c: TaskKanbanDraft) {
         new Setting(container)
             .setName("Task scan scope")
             .addDropdown((d) =>
@@ -620,7 +697,7 @@ export class WidgetConfigModal extends Modal {
             .addToggle((t) => t.setValue(!!c.hideCompleted).onChange((v) => (c.hideCompleted = v)));
     }
 
-    private renderVaultStatsConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderVaultStatsConfig(container: HTMLElement, c: VaultStatsDraft) {
         if (!c.metrics) c.metrics = {};
 
         new Setting(container)
@@ -629,7 +706,6 @@ export class WidgetConfigModal extends Modal {
                 s
                     .setLimits(2, 4, 1)
                     .setValue(Number(c.columns) || 4)
-                    .setDynamicTooltip()
                     .onChange((v) => (c.columns = v))
             );
 
@@ -666,24 +742,24 @@ export class WidgetConfigModal extends Modal {
 
         container.createDiv({ text: "Visible Metrics", cls: "hometab-config-section-label" });
         for (const [key, label] of metricDefs) {
+            const metrics = c.metrics;
             new Setting(container)
                 .setName(label)
                 .addToggle((t) =>
-                    t.setValue(c.metrics[key] !== false).onChange((v) => {
-                        c.metrics[key] = v;
+                    t.setValue(metrics[key] !== false).onChange((v) => {
+                        metrics[key] = v;
                     })
                 );
         }
     }
 
-    private renderOnThisDayConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderOnThisDayConfig(container: HTMLElement, c: OnThisDayDraft) {
         new Setting(container)
             .setName("Item count limit")
             .addSlider((s) =>
                 s
                     .setLimits(2, 20, 1)
                     .setValue(Number(c.limit) || 6)
-                    .setDynamicTooltip()
                     .onChange((v) => (c.limit = v))
             );
 
@@ -707,7 +783,7 @@ export class WidgetConfigModal extends Modal {
             );
     }
 
-    private renderNoteEmbedConfig(container: HTMLElement, c: Record<string, any>) {
+    private renderNoteEmbedConfig(container: HTMLElement, c: NoteEmbedDraft) {
         new Setting(container)
             .setName("Note path")
             .addText((t) => {

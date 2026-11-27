@@ -173,27 +173,29 @@ export class SetupModal extends Modal {
             previewThumb.setCssStyles({ backgroundImage: `url("${resolved}")` });
         };
 
-        fileInput.addEventListener("change", async (e) => {
+        fileInput.addEventListener("change", (e) => {
             const files = (e.target as HTMLInputElement).files;
             if (!files || files.length === 0) return;
-            try {
-                const localRef = await saveUploadedWallpaper(
-                    this.app.vault.adapter,
-                    this.settingsManager.getWallpaperDir(),
-                    files[0]
-                );
-                this.draftBg = localRef;
-                if (urlInputEl) urlInputEl.value = "";
-                const recents = this.settingsManager.settings.recentWallpapers || [];
-                this.settingsManager.settings.recentWallpapers = [
-                    localRef,
-                    ...recents.filter((w) => w !== localRef)
-                ].slice(0, 9);
-                syncActivePreset();
-                renderCustomPreview();
-            } catch {
-                new Notice("Could not load selected image.");
-            }
+            void (async () => {
+                try {
+                    const localRef = await saveUploadedWallpaper(
+                        this.app.vault.adapter,
+                        this.settingsManager.getWallpaperDir(),
+                        files[0]
+                    );
+                    this.draftBg = localRef;
+                    if (urlInputEl) urlInputEl.value = "";
+                    const recents = this.settingsManager.settings.recentWallpapers || [];
+                    this.settingsManager.settings.recentWallpapers = [
+                        localRef,
+                        ...recents.filter((w) => w !== localRef)
+                    ].slice(0, 9);
+                    syncActivePreset();
+                    renderCustomPreview();
+                } catch {
+                    new Notice("Could not load selected image.");
+                }
+            })();
         });
 
         body.appendChild(customPreviewRow);
@@ -206,7 +208,6 @@ export class SetupModal extends Modal {
                 slider
                     .setLimits(0, 1, 0.05)
                     .setValue(this.draftOpacity)
-                    .setDynamicTooltip()
                     .onChange((val) => {
                         this.draftOpacity = val;
                     })

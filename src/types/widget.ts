@@ -28,7 +28,7 @@ export interface WidgetPlacement {
     w: number;
     h: number;
     minHeight?: number;
-    config: Record<string, any>;
+    config: Record<string, unknown>;
 }
 
 export interface WidgetConfig {
@@ -55,13 +55,13 @@ export interface WidgetCatalogEntry {
     minW: number;
     minH: number;
     accent: string;
-    defaultConfig: () => Record<string, any>;
+    defaultConfig: () => Record<string, unknown>;
 }
 
 export interface WidgetInstanceContext {
     placement: WidgetPlacement;
     settingsManager: SettingsManager;
-    updateConfig: (patch: Record<string, any>, reRender?: boolean) => Promise<void>;
+    updateConfig: (patch: Record<string, unknown>, reRender?: boolean) => Promise<void>;
     openConfigModal: () => void;
     onRequestSaveLayout?: () => void;
     onDelete?: () => void;
@@ -74,6 +74,6 @@ export interface IWidget {
 
     mount(app: App, container: HTMLElement, context?: WidgetInstanceContext): void;
     onunload(): void;
-    render(): void;
+    render(): void | Promise<void>;
     refresh(): void;
 }

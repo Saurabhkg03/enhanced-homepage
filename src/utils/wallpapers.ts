@@ -139,7 +139,11 @@ export async function compressWallpaperImage(file: File): Promise<ArrayBuffer> {
                 }
                 ctx.drawImage(img, 0, 0, width, height);
                 canvas.toBlob(
-                    async (blob) => resolve(blob ? await blob.arrayBuffer() : await file.arrayBuffer()),
+                    (blob) => {
+                        void (async () => {
+                            resolve(blob ? await blob.arrayBuffer() : await file.arrayBuffer());
+                        })();
+                    },
                     "image/webp",
                     0.8
                 );

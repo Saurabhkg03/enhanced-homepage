@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { TFile, setIcon } from "obsidian";
 import { selectTopK } from "../utils/performance";
+import { AppWithInternals } from "../types/obsidian-internal";
 
 interface BacklinkEntry {
     path: string;
@@ -29,8 +30,7 @@ export class BacklinksWidget extends BaseWidget {
     }
 
     protected onViewAllClick(): void {
-        const commands = (this.app as any).commands;
-        commands?.executeCommandById?.("backlink:open");
+        (this.app as AppWithInternals).commands?.executeCommandById?.("backlink:open");
     }
 
     refresh(): void {

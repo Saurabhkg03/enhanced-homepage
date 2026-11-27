@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile } from "obsidian";
 import { selectTopK } from "../utils/performance";
+import { AppWithInternals } from "../types/obsidian-internal";
 
 interface RecentNotesConfig {
     limit?: number;
@@ -32,8 +33,7 @@ export class RecentNotesWidget extends BaseWidget {
     }
 
     protected onViewAllClick(): void {
-        const commands = (this.app as any).commands;
-        commands?.executeCommandById?.("file-explorer:open");
+        (this.app as AppWithInternals).commands?.executeCommandById?.("file-explorer:open");
     }
 
     refresh(): void {

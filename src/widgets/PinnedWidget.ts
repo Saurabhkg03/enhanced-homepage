@@ -1,5 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile } from "obsidian";
+import { AppWithInternals, BookmarkItem } from "../types/obsidian-internal";
 
 interface ResolvedBookmark {
     title: string;
@@ -30,8 +31,7 @@ export class PinnedWidget extends BaseWidget {
     }
 
     protected onViewAllClick(): void {
-        const commands = (this.app as any).commands;
-        commands?.executeCommandById?.("bookmarks:open");
+        (this.app as AppWithInternals).commands?.executeCommandById?.("bookmarks:open");
     }
 
     refresh(): void {
@@ -47,14 +47,15 @@ export class PinnedWidget extends BaseWidget {
         const cfg = this.getPlacementConfig<{ limit?: number }>();
         const limit = Math.max(1, Math.min(30, Number(cfg.limit) || 6));
 
-        const bookmarks: any[] = [];
-        const bookmarksPlugin = (this.app as any).internalPlugins?.plugins?.bookmarks?.instance;
+        const bookmarks: Array<BookmarkItem & { path: string }> = [];
+        const bookmarksPlugin = (this.app as AppWithInternals).internalPlugins?.plugins?.bookmarks?.instance;
 
         if (bookmarksPlugin && bookmarksPlugin.getBookmarks) {
             const all = bookmarksPlugin.getBookmarks();
             for (let i = 0; i < all.length && bookmarks.length < limit; i++) {
-                if (all[i].type === "file") {
-                    bookmarks.push(all[i]);
+                const b = all[i];
+                if (b.type === "file" && b.path) {
+                    bookmarks.push({ ...b, path: b.path });
                 }
             }
         }
