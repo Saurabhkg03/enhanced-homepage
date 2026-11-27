@@ -1,5 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
-import { setIcon, TFile, moment } from "obsidian";
+import { setIcon, TFile } from "obsidian";
+import { currentMoment } from "../utils/typedMoment";
 
 interface DailyQuoteConfig {
     sourceType?: "custom" | "note";
@@ -68,9 +69,9 @@ export class DailyQuoteWidget extends BaseWidget {
 
         let idx: number;
         if (this.manualOffset > 0 || cfg.rotationMode === "random") {
-            idx = (this.hashString(moment().format("YYYY-MM-DD")) + this.manualOffset + (cfg.rotationMode === "random" ? Math.floor(Math.random() * pool.length) : 0)) % pool.length;
+            idx = (this.hashString(currentMoment().format("YYYY-MM-DD")) + this.manualOffset + (cfg.rotationMode === "random" ? Math.floor(Math.random() * pool.length) : 0)) % pool.length;
         } else {
-            idx = this.hashString(moment().format("YYYY-MM-DD")) % pool.length;
+            idx = this.hashString(currentMoment().format("YYYY-MM-DD")) % pool.length;
         }
 
         const chosen = pool[idx];

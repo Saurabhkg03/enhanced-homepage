@@ -20,6 +20,7 @@ export interface BookmarkItem {
 
 export interface BookmarksPluginInstance {
     getBookmarks?: () => BookmarkItem[];
+    on?: (event: string, callback: () => void) => EventRef;
 }
 
 export interface DailyNotesPluginInstance {

@@ -96,7 +96,8 @@ export class OnThisDayWidget extends BaseWidget {
         useCtime: boolean
     ): { year: number; month: number; day: number } | null {
         const cache = this.app.metadataCache.getFileCache(file);
-        const rawProp = cache?.frontmatter?.[propKey];
+        const frontmatter = cache?.frontmatter as unknown as Record<string, unknown> | undefined;
+        const rawProp = frontmatter?.[propKey];
         if (typeof rawProp === "string" || rawProp instanceof Date) {
             const parsed = this.parseDateStr(String(rawProp));
             if (parsed) return parsed;

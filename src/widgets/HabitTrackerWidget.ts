@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
-import { normalizePath, setIcon, TFile, moment } from "obsidian";
+import { normalizePath, setIcon, TFile } from "obsidian";
 import { SettingsManager } from "../managers/SettingsManager";
+import { currentMoment, TypedMoment } from "../utils/typedMoment";
 
 interface HabitItem {
     id: string;
@@ -56,7 +57,7 @@ export class HabitTrackerWidget extends BaseWidget {
 
         if (seq !== this.renderSeq) return;
 
-        const todayStr = moment().format("YYYY-MM-DD");
+        const todayStr = currentMoment().format("YYYY-MM-DD");
         const todayMap = records[todayStr] || {};
         const doneToday = habits.filter((h) => !!todayMap[h.id]).length;
         const streak = this.computeStreak(records, habits);
@@ -141,7 +142,7 @@ export class HabitTrackerWidget extends BaseWidget {
         totalDays: number
     ) {
         const wrap = parent.createDiv({ cls: `hometab-habit-heatmap is-${range}` });
-        const today = moment().startOf("day");
+        const today = currentMoment().startOf("day");
 
         if (range === "year") {
             const weeks = Math.ceil(totalDays / 7);
@@ -171,7 +172,7 @@ export class HabitTrackerWidget extends BaseWidget {
 
     private createHeatCell(
         parent: HTMLElement,
-        dateObj: moment.Moment,
+        dateObj: TypedMoment,
         records: Record<string, Record<string, boolean>>,
         habits: HabitItem[],
         showDayLabel = false
@@ -205,7 +206,7 @@ export class HabitTrackerWidget extends BaseWidget {
         };
 
         let streak = 0;
-        const cursor = moment().startOf("day");
+        const cursor = currentMoment().startOf("day");
         // Allow streak to remain alive if today isn't checked yet but yesterday was
         if (!hasAnyDone(cursor.format("YYYY-MM-DD"))) {
             cursor.subtract(1, "day");
@@ -245,7 +246,7 @@ export class HabitTrackerWidget extends BaseWidget {
         daysNeeded: number
     ): Promise<Record<string, Record<string, boolean>>> {
         const records: Record<string, Record<string, boolean>> = {};
-        const today = moment().startOf("day");
+        const today = currentMoment().startOf("day");
         const start = today.clone().subtract(daysNeeded - 1, "days");
         const nameToId = new Map(habits.map((h) => [h.name.trim().toLowerCase(), h.id]));
 
@@ -279,7 +280,7 @@ export class HabitTrackerWidget extends BaseWidget {
     }
 
     private async toggleHabitInDailyNote(habit: HabitItem, completed: boolean, folder: string) {
-        const todayIso = moment().format("YYYY-MM-DD");
+        const todayIso = currentMoment().format("YYYY-MM-DD");
         let file = this.findDailyNoteFile(todayIso, folder);
         const targetCheck = completed ? "x" : " ";
 

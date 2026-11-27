@@ -23,6 +23,7 @@ import {
     MIN_GRID_GAP,
     MIN_ROW_HEIGHT
 } from "../constants";
+import { cloneRecord, isRecord } from "../utils/data";
 
 const LEGACY_SIZES: Partial<Record<WidgetKind, { w: number; h: number }>> = {
     "quick-actions": { w: 12, h: 3 },
@@ -46,8 +47,8 @@ export class SettingsManager {
     }
 
     async loadSettings() {
-        const loadedData = await this.plugin.loadData();
-        this.settings = Object.assign({}, DEFAULT_SETTINGS, loadedData);
+        const loadedData = (await this.plugin.loadData()) as Partial<EnhancedHometabSettings> | null | undefined;
+        this.settings = { ...DEFAULT_SETTINGS, ...(loadedData ?? {}) };
 
         if (loadedData && typeof loadedData.hasCompletedSetup !== "boolean") {
             // Existing users upgrading from earlier versions skip first-run onboarding
@@ -219,7 +220,7 @@ export class SettingsManager {
             widgets: src.widgets.map((w) => ({
                 ...w,
                 id: generateUid(w.kind),
-                config: JSON.parse(JSON.stringify(w.config || {}))
+                config: cloneRecord(w.config || {})
             }))
         };
         const idx = this.settings.pages.indexOf(src);
@@ -277,16 +278,17 @@ export class SettingsManager {
 
     public async importLayoutJson(rawJson: string): Promise<{ ok: boolean; error?: string; pagesCount?: number }> {
         try {
-            const parsed = JSON.parse(rawJson);
-            if (!parsed || typeof parsed !== "object") {
+            const parsed = JSON.parse(rawJson) as unknown;
+            if (!isRecord(parsed)) {
                 return { ok: false, error: "Invalid JSON object." };
             }
 
             let pages: DashboardPage[] | null = null;
             if (Array.isArray(parsed.pages) && parsed.pages.length > 0) {
-                pages = parsed.pages;
+                pages = parsed.pages as DashboardPage[];
             } else if (Array.isArray(parsed.widgets)) {
-                pages = [{ id: generateUid("page"), name: parsed.name || "Imported Page", widgets: parsed.widgets }];
+                const name = typeof parsed.name === "string" ? parsed.name : "Imported Page";
+                pages = [{ id: generateUid("page"), name, widgets: parsed.widgets as WidgetPlacement[] }];
             }
 
             if (!pages || pages.length === 0) {
@@ -295,9 +297,10 @@ export class SettingsManager {
 
             this.sanitizePages(pages);
             this.settings.pages = pages;
+            const activePageId = parsed.activePageId;
             this.settings.activePageId =
-                typeof parsed.activePageId === "string" && pages.some((p) => p.id === parsed.activePageId)
-                    ? parsed.activePageId
+                typeof activePageId === "string" && pages.some((p) => p.id === activePageId)
+                    ? activePageId
                     : pages[0].id;
 
             if (typeof parsed.rowHeight === "number") {

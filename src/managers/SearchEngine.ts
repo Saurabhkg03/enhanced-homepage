@@ -90,7 +90,8 @@ export class SearchEngine {
                     });
                 } else {
                     const cache = this.app.metadataCache.getFileCache(fileOrFolder);
-                    const rawAliases = cache?.frontmatter?.aliases ?? cache?.frontmatter?.alias;
+                    const frontmatter = cache?.frontmatter as unknown as Record<string, unknown> | undefined;
+                    const rawAliases = frontmatter?.aliases ?? frontmatter?.alias;
                     const aliases = Array.isArray(rawAliases)
                         ? rawAliases
                         : typeof rawAliases === "string"

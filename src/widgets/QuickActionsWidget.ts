@@ -1,9 +1,10 @@
 import { BaseWidget } from "./BaseWidget";
-import { setIcon, Notice, Menu, moment } from "obsidian";
+import { setIcon, Notice, Menu } from "obsidian";
 import { CalendarModal } from "../components/CalendarModal";
 import { NewFolderModal } from "../components/NewFolderModal";
 import { SettingsManager } from "../managers/SettingsManager";
 import { AppWithInternals } from "../types/obsidian-internal";
+import { currentMoment } from "../utils/typedMoment";
 
 interface QuickAction {
     id: string;
@@ -76,7 +77,7 @@ export class QuickActionsWidget extends BaseWidget {
         const actionsContainer = this.bodyEl.createDiv({ cls: "hometab-quick-actions-grid" });
 
         const createFromTemplate = async (title: string, content: string) => {
-            const timestamp = moment().format("YYYY-MM-DD");
+            const timestamp = currentMoment().format("YYYY-MM-DD");
             const finalContent = content.replace(/{{date}}/g, timestamp);
 
             let i = 0;
@@ -136,7 +137,7 @@ export class QuickActionsWidget extends BaseWidget {
                 id: "quick-capture", icon: "zap", label: "Quick capture", colorClass: "color-yellow", shortcut: 4,
                 onClick: () => {
                     void (async () => {
-                        const timestamp = moment().format("YYYYMMDDHHmmss");
+                        const timestamp = currentMoment().format("YYYYMMDDHHmmss");
                         const filename = `Quick Capture - ${timestamp}.md`;
                         const newFile = await this.app.vault.create(filename, "- [ ] ");
                         void this.app.workspace.getLeaf(false).openFile(newFile);
@@ -147,7 +148,7 @@ export class QuickActionsWidget extends BaseWidget {
                 id: "open-today", icon: "calendar-days", label: "Open today", colorClass: "color-blue", shortcut: 5,
                 onClick: () => {
                     void (async () => {
-                        const dateStr = moment().format("YYYY-MM-DD");
+                        const dateStr = currentMoment().format("YYYY-MM-DD");
                         let file = this.app.vault.getMarkdownFiles().find((f) => f.basename === dateStr);
                         if (!file) {
                             try {

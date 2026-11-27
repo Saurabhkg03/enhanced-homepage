@@ -1,5 +1,5 @@
-import { App, Component, EventRef, Menu, Notice, setIcon, TFile } from "obsidian";
-import { AppWithInternals, BookmarksPluginInstance, WorkspaceWithCustomEvents } from "../types/obsidian-internal";
+import { App, Component, Menu, Notice, setIcon, TFile } from "obsidian";
+import { AppWithInternals, WorkspaceWithCustomEvents } from "../types/obsidian-internal";
 import { WidgetManager } from "./WidgetManager";
 import { SearchBar } from "../components/SearchBar";
 import { SettingsManager } from "./SettingsManager";
@@ -14,6 +14,7 @@ import { SetupModal } from "../components/SetupModal";
 import { GRID_COLUMNS } from "../constants";
 import { computeBalancedGridSpans } from "../utils/gridLayout";
 import { applyWallpaperToElement, GRADIENT_PRESETS, resolveWallpaperUrl, saveUploadedWallpaper, SCENIC_PRESETS } from "../utils/wallpapers";
+import { cloneRecord } from "../utils/data";
 import logoUrl from "../assets/logo.webp";
 
 const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
@@ -216,9 +217,7 @@ export class DashboardEngine extends Component {
             })
         );
 
-        const bookmarksInstance = (this.app as AppWithInternals).internalPlugins?.plugins?.bookmarks?.instance as
-            | (BookmarksPluginInstance & { on?: (event: string, cb: () => void) => EventRef })
-            | undefined;
+        const bookmarksInstance = (this.app as AppWithInternals).internalPlugins?.plugins?.bookmarks?.instance;
         if (bookmarksInstance && typeof bookmarksInstance.on === "function") {
             this.registerEvent(
                 bookmarksInstance.on("changed", () => {
@@ -565,7 +564,7 @@ export class DashboardEngine extends Component {
         const copy: WidgetPlacement = {
             ...src,
             id: generateUid(src.kind),
-            config: JSON.parse(JSON.stringify(src.config || {}))
+            config: cloneRecord(src.config || {})
         };
         page.widgets.splice(idx + 1, 0, copy);
         await this.settingsManager.saveSettings(true);

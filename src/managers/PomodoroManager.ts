@@ -1,6 +1,7 @@
-import { App, Component, Notice, moment } from "obsidian";
+import { App, Component, Notice } from "obsidian";
 import { SettingsManager } from "./SettingsManager";
 import { PomodoroPersistedState, PomodoroPhase } from "../types/settings";
+import { currentMoment } from "../utils/typedMoment";
 
 export type PomodoroListener = (state: PomodoroPersistedState, remainingMs: number) => void;
 
@@ -149,7 +150,7 @@ export class PomodoroManager extends Component {
     }
 
     public getTodayStats(): { focusCount: number; focusMinutes: number } {
-        const key = moment().format("YYYY-MM-DD");
+        const key = currentMoment().format("YYYY-MM-DD");
         return this.getState().dailyStats[key] || { focusCount: 0, focusMinutes: 0 };
     }
 
@@ -157,7 +158,7 @@ export class PomodoroManager extends Component {
         const stats = this.getState().dailyStats;
         let focusCount = 0;
         let focusMinutes = 0;
-        const start = moment().startOf("week");
+        const start = currentMoment().startOf("week");
         for (let i = 0; i < 7; i++) {
             const k = start.clone().add(i, "days").format("YYYY-MM-DD");
             if (stats[k]) {
@@ -193,7 +194,7 @@ export class PomodoroManager extends Component {
         const finishedPhase = s.phase;
 
         if (finishedPhase === "focus" && triggerAlerts) {
-            const key = moment().format("YYYY-MM-DD");
+            const key = currentMoment().format("YYYY-MM-DD");
             if (!s.dailyStats[key]) {
                 s.dailyStats[key] = { focusCount: 0, focusMinutes: 0 };
             }

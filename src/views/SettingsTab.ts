@@ -18,13 +18,19 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
     constructor(app: App, plugin: EnhancedHometabPlugin) {
         super(app, plugin);
         this.plugin = plugin;
+        // Keep the settings tab working on Obsidian versions before 1.13,
+        // which do not render declarative setting definitions yet.
+        const legacyTab = this as unknown as Record<string, unknown>;
+        legacyTab["display"] = () => this.renderSettings();
     }
 
     getSettingDefinitions(): SettingDefinitionItem[] {
+        // The settings page is intentionally imperative so its existing
+        // controls, layout, and search behavior remain unchanged.
         return [];
     }
 
-    display(): void {
+    private renderSettings(): void {
         const { containerEl } = this;
         containerEl.empty();
 
@@ -68,7 +74,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
             .setDesc("Re-open the initial personalization wizard")
             .addButton((btn) =>
                 btn.setButtonText("Run setup").onClick(() => {
-                    new SetupModal(this.app, sm, () => this.display()).open();
+                    new SetupModal(this.app, sm, () => this.refreshSettings()).open();
                 })
             );
 
@@ -196,7 +202,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                         confirmLabel: "Create",
                         onSubmit: async (name) => {
                             await sm.addPage(name, false);
-                            this.display();
+                            this.refreshSettings();
                         }
                     }).open();
                 })
@@ -207,7 +213,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                     .setCta()
                     .onClick(async () => {
                         await sm.addDefaultPage();
-                        this.display();
+                        this.refreshSettings();
                         new Notice("Created a new default dashboard page.");
                     })
             );
@@ -222,7 +228,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                 row.addButton((b) =>
                     b.setButtonText("Switch").onClick(async () => {
                         await sm.setActivePage(page.id);
-                        this.display();
+                        this.refreshSettings();
                     })
                 );
             }
@@ -239,7 +245,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                             confirmLabel: "Rename",
                             onSubmit: async (val) => {
                                 await sm.renamePage(page.id, val);
-                                this.display();
+                                this.refreshSettings();
                             }
                         }).open();
                     })
@@ -251,7 +257,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                     .setTooltip("Duplicate")
                     .onClick(async () => {
                         await sm.duplicatePage(page.id);
-                        this.display();
+                        this.refreshSettings();
                     })
             );
 
@@ -262,7 +268,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                         .setTooltip("Move up")
                         .onClick(async () => {
                             await sm.movePage(page.id, -1);
-                            this.display();
+                            this.refreshSettings();
                         })
                 );
             }
@@ -274,7 +280,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                         .setTooltip("Move down")
                         .onClick(async () => {
                             await sm.movePage(page.id, 1);
-                            this.display();
+                            this.refreshSettings();
                         })
                 );
             }
@@ -286,7 +292,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                         .setTooltip("Delete page")
                         .onClick(async () => {
                             await sm.deletePage(page.id);
-                            this.display();
+                            this.refreshSettings();
                         })
                 );
             }
@@ -332,11 +338,15 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                     const res = await sm.importLayoutJson(jsonBuffer);
                     if (res.ok) {
                         new Notice(`Imported ${res.pagesCount} dashboard page(s).`);
-                        this.display();
+                        this.refreshSettings();
                     } else {
                         new Notice(`Import failed: ${res.error}`);
                     }
                 })
         );
+    }
+
+    private refreshSettings(): void {
+        this.renderSettings();
     }
 }

@@ -1,7 +1,8 @@
 import { BaseWidget } from "./BaseWidget";
-import { TFile, setIcon, moment } from "obsidian";
+import { TFile, setIcon } from "obsidian";
 import { selectTopK, yieldToMain } from "../utils/performance";
 import { AppWithInternals } from "../types/obsidian-internal";
+import { currentMoment } from "../utils/typedMoment";
 
 interface Task {
     text: string;
@@ -52,7 +53,7 @@ export class DailyNoteWidget extends BaseWidget {
     }
 
     private async openOrCreateTaskNote(): Promise<void> {
-        const dateStr = moment().format("YYYY-MM-DD");
+        const dateStr = currentMoment().format("YYYY-MM-DD");
         const files = this.app.vault.getMarkdownFiles();
         let targetFile = files.find((f) => f.basename === dateStr || f.basename.includes(dateStr));
 
@@ -106,7 +107,7 @@ export class DailyNoteWidget extends BaseWidget {
         const subHeader = this.bodyEl.createDiv({ cls: "hometab-daily-note-subheader" });
         subHeader.title = "Open today's task note";
 
-        const dateStr = moment().format("YYYY-MM-DD");
+        const dateStr = currentMoment().format("YYYY-MM-DD");
         subHeader.createSpan({ text: dateStr, cls: "hometab-daily-note-date" });
         const iconEl = subHeader.createSpan({ cls: "hometab-daily-note-icon" });
         setIcon(iconEl, "calendar");
