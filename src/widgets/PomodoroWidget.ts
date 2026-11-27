@@ -79,8 +79,8 @@ export class PomodoroWidget extends BaseWidget {
         progCircle.setAttribute("cy", "62");
         progCircle.setAttribute("r", String(RING_RADIUS));
         progCircle.setAttribute("class", "hometab-pomo-ring-progress");
-        progCircle.style.strokeDasharray = String(RING_CIRCUMFERENCE);
-        progCircle.style.strokeDashoffset = "0";
+        progCircle.setAttribute("stroke-dasharray", String(RING_CIRCUMFERENCE));
+        progCircle.setAttribute("stroke-dashoffset", "0");
 
         svg.appendChild(trackCircle);
         svg.appendChild(progCircle);
@@ -150,7 +150,7 @@ export class PomodoroWidget extends BaseWidget {
         if (this.ringCircleEl) {
             const totalPhaseMs = Math.max(1000, this.pomodoroManager.getPhaseDurationMs(state.phase));
             const fraction = Math.max(0, Math.min(1, remainingMs / totalPhaseMs));
-            this.ringCircleEl.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - fraction));
+            this.ringCircleEl.setAttribute("stroke-dashoffset", String(RING_CIRCUMFERENCE * (1 - fraction)));
         }
 
         if (this.playBtnEl) {
@@ -162,7 +162,7 @@ export class PomodoroWidget extends BaseWidget {
         if (this.taskLinkEl) {
             this.taskLinkEl.empty();
             if (state.taskNotePath) {
-                this.taskLinkEl.style.display = "inline-flex";
+                this.taskLinkEl.removeClass("hometab-hidden");
                 const iconEl = this.taskLinkEl.createSpan({ cls: "hometab-pomo-task-icon" });
                 setIcon(iconEl, "file-text");
                 const name = state.taskNotePath.split("/").pop()?.replace(/\.md$/, "") || state.taskNotePath;
@@ -172,7 +172,7 @@ export class PomodoroWidget extends BaseWidget {
                     if (f instanceof TFile) void this.app.workspace.getLeaf(false).openFile(f);
                 };
             } else {
-                this.taskLinkEl.style.display = "none";
+                this.taskLinkEl.addClass("hometab-hidden");
             }
         }
 

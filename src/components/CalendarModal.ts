@@ -97,13 +97,13 @@ export class CalendarModal extends Modal {
                     const content = `# Notes (${datePath})\n\n- [ ] `;
                     try {
                         file = await this.app.vault.create(`${datePath}.md`, content);
-                    } catch (e) {
+                    } catch {
                         const fallback = this.app.vault.getAbstractFileByPath(`${datePath}.md`);
                         if (fallback instanceof TFile) file = fallback;
                     }
                 }
                 if (file) {
-                    this.app.workspace.getLeaf(false).openFile(file);
+                    void this.app.workspace.getLeaf(false).openFile(file);
                 }
             });
         }

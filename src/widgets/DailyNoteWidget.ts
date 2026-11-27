@@ -101,7 +101,6 @@ export class DailyNoteWidget extends BaseWidget {
         this.lastSignature = "";
 
         const subHeader = this.bodyEl.createDiv({ cls: "hometab-daily-note-subheader" });
-        subHeader.style.cursor = "pointer";
         subHeader.title = "Open today's task note";
 
         const dateStr = moment().format("YYYY-MM-DD");
@@ -146,7 +145,7 @@ export class DailyNoteWidget extends BaseWidget {
             return;
         }
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         for (const task of tasks) {
             const itemEl = createDiv({ cls: "hometab-task-item" });
             const checkboxEl = itemEl.createEl("input", { type: "checkbox", cls: "hometab-task-checkbox" });
@@ -155,11 +154,10 @@ export class DailyNoteWidget extends BaseWidget {
                 target.disabled = true;
                 await this.toggleTaskInFile(task.file, task.text, task.line);
                 if (this.unloaded) return;
-                itemEl.style.opacity = "0.5";
-                itemEl.style.textDecoration = "line-through";
+                itemEl.addClass("is-completed");
                 const timer = window.setTimeout(() => {
                     this.hideTimers.delete(timer);
-                    itemEl.style.display = "none";
+                    itemEl.addClass("hometab-hidden");
                 }, 500);
                 this.hideTimers.add(timer);
             });

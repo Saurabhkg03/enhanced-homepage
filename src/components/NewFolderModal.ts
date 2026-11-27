@@ -1,4 +1,4 @@
-import { App, Modal, Notice } from "obsidian";
+import { App, Modal } from "obsidian";
 
 export class NewFolderModal extends Modal {
     private onSubmit: (folderName: string) => void;
@@ -23,7 +23,7 @@ export class NewFolderModal extends Modal {
             cls: "hometab-prompt-input"
         });
 
-        setTimeout(() => {
+        window.setTimeout(() => {
             inputEl.focus();
             inputEl.select();
         }, 50);

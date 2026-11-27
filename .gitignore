@@ -8,7 +8,7 @@ main.js
 
 # Local user vault data & uploaded wallpapers
 data.json
-wallpapers/
+/wallpapers/
 
 # OS & logs
 .DS_Store

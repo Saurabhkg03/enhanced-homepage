@@ -229,7 +229,7 @@ export class TaskKanbanWidget extends BaseWidget {
                 continue;
             }
 
-            const frag = document.createDocumentFragment();
+            const frag = createFragment();
             for (const task of colTasks) {
                 frag.appendChild(this.createCardElement(task, cfg));
             }

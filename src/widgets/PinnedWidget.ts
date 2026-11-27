@@ -94,7 +94,7 @@ export class PinnedWidget extends BaseWidget {
             return;
         }
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         for (const item of resolved) {
             const itemEl = createDiv({ cls: "hometab-list-item" });
             const iconEl = itemEl.createDiv({ cls: "hometab-list-item-icon" });

@@ -1,4 +1,4 @@
-import { App, Modal, Notice, Setting, setIcon } from "obsidian";
+import { App, Modal, Setting, setIcon } from "obsidian";
 import { WidgetPlacement } from "../types/widget";
 import { WIDGET_CATALOG, generateUid } from "../widgets/WidgetCatalog";
 import { NoteHeadingSuggest, VaultPathSuggest } from "./SuggestInput";
@@ -206,7 +206,7 @@ export class WidgetConfigModal extends Modal {
                 break;
             case "quick-actions": {
                 const actions = this.deps.settingsManager.settings.launcherActions || [];
-                container.createEl("div", { text: "Launcher Buttons", cls: "hometab-config-section-label" });
+                container.createDiv({ text: "Launcher Buttons", cls: "hometab-config-section-label" });
                 for (const act of actions) {
                     new Setting(container)
                         .setName(act.id)
@@ -291,7 +291,7 @@ export class WidgetConfigModal extends Modal {
                     .onChange((v) => (c.columns = v))
             );
 
-        container.createEl("div", { text: "Pinned Tiles", cls: "hometab-config-section-label" });
+        container.createDiv({ text: "Pinned Tiles", cls: "hometab-config-section-label" });
         const listEl = container.createDiv({ cls: "hometab-config-list" });
 
         const renderList = () => {
@@ -499,7 +499,7 @@ export class WidgetConfigModal extends Modal {
             .setName("Custom quotes (one per line)")
             .addTextArea((ta) => {
                 ta.inputEl.rows = 6;
-                ta.inputEl.style.width = "100%";
+                ta.inputEl.addClass("hometab-fullwidth-textarea");
                 ta.setValue((c.customQuotes || []).join("\n")).onChange((v) => {
                     c.customQuotes = v
                         .split("\n")
@@ -543,7 +543,7 @@ export class WidgetConfigModal extends Modal {
                     .onChange((v) => (c.heatmapRange = v))
             );
 
-        container.createEl("div", { text: "Habit Items", cls: "hometab-config-section-label" });
+        container.createDiv({ text: "Habit Items", cls: "hometab-config-section-label" });
         const listEl = container.createDiv({ cls: "hometab-config-list" });
 
         const renderHabits = () => {
@@ -664,7 +664,7 @@ export class WidgetConfigModal extends Modal {
             ["modifiedWeek", "Modified this week"]
         ];
 
-        container.createEl("div", { text: "Visible Metrics", cls: "hometab-config-section-label" });
+        container.createDiv({ text: "Visible Metrics", cls: "hometab-config-section-label" });
         for (const [key, label] of metricDefs) {
             new Setting(container)
                 .setName(label)

@@ -52,7 +52,7 @@ export class QuickAccessWidget extends BaseWidget {
         const gridEl = this.bodyEl.createDiv({ cls: "hometab-qa-tiles-grid" });
         gridEl.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         for (const item of items) {
             const target = this.app.vault.getAbstractFileByPath(item.path);
             const isFolder = target instanceof TFolder;

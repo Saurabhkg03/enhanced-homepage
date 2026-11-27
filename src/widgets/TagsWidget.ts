@@ -69,7 +69,7 @@ export class TagsWidget extends BaseWidget {
             return;
         }
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         let colorIdx = 0;
         for (const [tag, count] of sortedTags) {
             const color = TAG_COLORS[colorIdx % TAG_COLORS.length];

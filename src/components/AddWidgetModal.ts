@@ -71,7 +71,7 @@ export class AddWidgetModal extends Modal {
                 return;
             }
 
-            const frag = document.createDocumentFragment();
+            const frag = createFragment();
             for (const entry of entries) {
                 const card = createDiv({ cls: "hometab-catalog-card" });
                 card.style.setProperty("--hometab-widget-accent", entry.accent);

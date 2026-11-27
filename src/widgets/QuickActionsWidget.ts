@@ -207,7 +207,7 @@ export class QuickActionsWidget extends BaseWidget {
         }
 
         let draggedItemId: string | null = null;
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
 
         for (const action of activeActions) {
             const btnEl = createDiv({ cls: "hometab-quick-action-btn" });

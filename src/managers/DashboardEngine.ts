@@ -380,7 +380,7 @@ export class DashboardEngine extends Component {
         const activeId = this.settingsManager.getActivePage().id;
         const showTabs = pages.length > 1 || this.settingsManager.settings.alwaysShowPageTabs;
 
-        this.pageTabsEl.style.display = showTabs ? "flex" : "none";
+        this.pageTabsEl.toggleClass("hometab-hidden", !showTabs);
         if (!showTabs) return;
 
         const isEditing = this.layoutManager.getEditMode();
@@ -672,12 +672,12 @@ export class DashboardEngine extends Component {
         this.renderedHeaderSig = this.computeHeaderSignature();
 
         if (this.settingsManager.settings.showHeaderBar === false) {
-            this.headerEl.style.display = "none";
+            this.headerEl.addClass("hometab-hidden");
             this.greetingHeadingEl = null;
             this.dateEl = null;
             return;
         }
-        this.headerEl.style.display = "flex";
+        this.headerEl.removeClass("hometab-hidden");
 
         const titleContainer = this.headerEl.createDiv({ cls: "hometab-greeting-container" });
         titleContainer.createEl("img", {
@@ -719,10 +719,10 @@ export class DashboardEngine extends Component {
         }
         this.searchAreaEl.empty();
         if (this.settingsManager.settings.showSearchBar === false) {
-            this.searchAreaEl.style.display = "none";
+            this.searchAreaEl.addClass("hometab-hidden");
             return;
         }
-        this.searchAreaEl.style.display = "block";
+        this.searchAreaEl.removeClass("hometab-hidden");
         this.searchBar = new SearchBar(this.app, this.searchAreaEl, this.settingsManager);
         this.searchBar.render();
     }
@@ -766,7 +766,7 @@ export class DashboardEngine extends Component {
     }
 
     private populateSettingsDropdown(dropdownEl: HTMLElement) {
-        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Layout & Widgets" });
+        dropdownEl.createDiv({ cls: "hometab-quick-settings-header", text: "Layout & Widgets" });
 
         const addWidgetRow = dropdownEl.createDiv({ cls: "hometab-quick-settings-item hometab-quick-settings-action" });
         const addLabel = addWidgetRow.createDiv({ cls: "hometab-quick-settings-item-label" });
@@ -797,7 +797,7 @@ export class DashboardEngine extends Component {
             if (e.target !== editCheckbox) editCheckbox.click();
         });
 
-        const widgetsSectionHeader = dropdownEl.createEl("div", {
+        const widgetsSectionHeader = dropdownEl.createDiv({
             cls: "hometab-quick-settings-subheader",
             text: "Page Widgets"
         });
@@ -805,7 +805,7 @@ export class DashboardEngine extends Component {
         this.activeWidgetsListRenderer = () => {
             widgetsListEl.empty();
             const page = this.settingsManager.getActivePage();
-            widgetsSectionHeader.style.display = page.widgets.length > 0 ? "" : "none";
+            widgetsSectionHeader.toggleClass("hometab-hidden", page.widgets.length === 0);
             if (page.widgets.length === 0) {
                 widgetsListEl.createDiv({
                     cls: "hometab-quick-settings-empty",
@@ -853,7 +853,7 @@ export class DashboardEngine extends Component {
         this.activeWidgetsListRenderer();
 
         dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
-        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Wallpaper" });
+        dropdownEl.createDiv({ cls: "hometab-quick-settings-header", text: "Wallpaper" });
 
         const bgUrlWrapper = dropdownEl.createDiv({ cls: "hometab-settings-input-wrapper hometab-wallpaper-input-wrapper" });
         const curBg = this.settingsManager.settings.backgroundImage || "";
@@ -889,7 +889,7 @@ export class DashboardEngine extends Component {
                 if (preset.id === "preset:none") {
                     setIcon(chip, "ban");
                 } else {
-                    chip.style.backgroundImage = preset.css;
+                    chip.setCssStyles({ backgroundImage: preset.css });
                 }
                 chip.addEventListener("click", async () => {
                     this.settingsManager.settings.backgroundImage = preset.id;
@@ -910,7 +910,7 @@ export class DashboardEngine extends Component {
                     attr: { title: scenic.name }
                 });
                 if (scenic.imageUrl) {
-                    thumb.style.backgroundImage = `url("${scenic.imageUrl}")`;
+                    thumb.setCssStyles({ backgroundImage: `url("${scenic.imageUrl}")` });
                 }
                 thumb.addEventListener("click", async () => {
                     this.settingsManager.settings.backgroundImage = scenic.id;
@@ -993,7 +993,7 @@ export class DashboardEngine extends Component {
         this.galleryRenderer();
 
         dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
-        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Display" });
+        dropdownEl.createDiv({ cls: "hometab-quick-settings-header", text: "Display" });
 
         const addToggleRow = (label: string, initial: boolean, onChange: (val: boolean) => Promise<void>) => {
             const itemEl = dropdownEl.createDiv({ cls: "hometab-quick-settings-item" });
@@ -1028,11 +1028,11 @@ export class DashboardEngine extends Component {
         const wallpapers = this.settingsManager.settings.recentWallpapers || [];
         if (wallpapers.length === 0) return;
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         wallpapers.forEach((url) => {
             const thumb = createDiv({ cls: "hometab-wallpaper-thumbnail" });
             if (url === this.settingsManager.settings.backgroundImage) thumb.addClass("active");
-            thumb.style.backgroundImage = `url("${resolveWallpaperUrl(url, this.app.vault.adapter)}")`;
+            thumb.setCssStyles({ backgroundImage: `url("${resolveWallpaperUrl(url, this.app.vault.adapter)}")` });
 
             thumb.addEventListener("click", async () => {
                 const settings = this.settingsManager.settings;

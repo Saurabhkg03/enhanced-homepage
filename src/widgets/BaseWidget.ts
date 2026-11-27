@@ -44,10 +44,12 @@ export abstract class BaseWidget extends Component implements IWidget {
             }
         });
 
-        this.containerEl.style.setProperty("--hometab-col-span", String(w));
-        this.containerEl.style.setProperty("--hometab-widget-accent", accent);
+        this.containerEl.setCssProps({
+            "--hometab-col-span": String(w),
+            "--hometab-widget-accent": accent
+        });
         if (placement?.minHeight && placement.minHeight > 0) {
-            this.containerEl.style.minHeight = `${placement.minHeight}px`;
+            this.containerEl.setCssStyles({ minHeight: `${placement.minHeight}px` });
             this.containerEl.setAttribute("data-min-height", String(placement.minHeight));
         }
 
@@ -67,13 +69,13 @@ export abstract class BaseWidget extends Component implements IWidget {
     public syncSizeDisplay(requestedW: number, effectiveSpan?: number, minHeight?: number) {
         const span = effectiveSpan ?? requestedW;
         this.containerEl?.setAttribute("data-w", String(requestedW));
-        this.containerEl?.style.setProperty("--hometab-col-span", String(span));
+        this.containerEl?.setCssProps({ "--hometab-col-span": String(span) });
 
         if (minHeight && minHeight > 0) {
-            this.containerEl.style.minHeight = `${minHeight}px`;
+            this.containerEl.setCssStyles({ minHeight: `${minHeight}px` });
             this.containerEl.setAttribute("data-min-height", String(minHeight));
         } else if (this.containerEl) {
-            this.containerEl.style.minHeight = "";
+            this.containerEl.setCssStyles({ minHeight: "" });
             this.containerEl.removeAttribute("data-min-height");
         }
 

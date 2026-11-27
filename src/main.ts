@@ -103,6 +103,6 @@ export default class EnhancedHometabPlugin extends Plugin {
             await leaf.setViewState({ type: VIEW_TYPE_HOMETAB, active: true });
         }
 
-        workspace.revealLeaf(leaf);
+        void workspace.revealLeaf(leaf);
     }
 }

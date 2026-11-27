@@ -70,7 +70,7 @@ export class OnThisDayWidget extends BaseWidget {
         }
 
         const listEl = this.bodyEl.createDiv({ cls: "hometab-recent-notes-list" });
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         for (const item of top) {
             const row = createDiv({ cls: "hometab-list-item" });
             const iconEl = row.createDiv({ cls: "hometab-list-item-icon" });

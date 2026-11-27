@@ -112,7 +112,7 @@ export class SearchBar {
         if (recent.length === 0 && pinned.length === 0) {
             this.resultsContainerEl.createDiv({ cls: "hometab-search-empty", text: "Start typing to search..." });
         } else {
-            const frag = document.createDocumentFragment();
+            const frag = createFragment();
             let itemIdx = 0;
 
             if (pinned.length > 0) {
@@ -271,7 +271,7 @@ export class SearchBar {
         if (results.length === 0) {
             this.resultsContainerEl.createDiv({ cls: "hometab-search-empty", text: "No results found." });
         } else {
-            const frag = document.createDocumentFragment();
+            const frag = createFragment();
             for (let i = 0; i < results.length; i++) {
                 const result = results[i];
                 const itemEl = createDiv({ cls: "hometab-search-result-item" });

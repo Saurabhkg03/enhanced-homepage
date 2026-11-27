@@ -97,7 +97,7 @@ export class RecentNotesWidget extends BaseWidget {
             return;
         }
 
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
         for (const { file, timeAgo, folder } of items) {
             const itemEl = createDiv({ cls: "hometab-list-item" });
 

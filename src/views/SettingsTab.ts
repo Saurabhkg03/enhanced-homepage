@@ -27,7 +27,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
         const sm = this.plugin.settingsManager;
         const s = sm.settings;
 
-        new Setting(containerEl).setName("General & behavior").setHeading();
+        new Setting(containerEl).setName("Startup & behavior").setHeading();
 
         new Setting(containerEl)
             .setName("Open on startup")
@@ -311,7 +311,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
             .setDesc("Paste exported JSON below and click Import to restore or migrate a layout")
             .addTextArea((ta) => {
                 ta.inputEl.rows = 6;
-                ta.inputEl.style.width = "100%";
+                ta.inputEl.addClass("hometab-fullwidth-textarea");
                 ta.setPlaceholder('{"version": 1, "pages": [...]}');
                 ta.onChange((val) => {
                     jsonBuffer = val;

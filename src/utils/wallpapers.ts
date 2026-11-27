@@ -85,26 +85,31 @@ export function applyWallpaperToElement(
     const preset = findWallpaperPreset(value);
     if (preset) {
         if (preset.id === "preset:none") {
-            el.style.backgroundImage = "none";
-            el.style.opacity = "0";
+            el.setCssStyles({ backgroundImage: "none", opacity: "0" });
             return;
         }
         if (preset.imageUrl) {
-            el.style.backgroundImage = `url("${preset.imageUrl}")`;
-            el.style.backgroundSize = fit || "cover";
-            el.style.opacity = String(opacity);
+            el.setCssStyles({
+                backgroundImage: `url("${preset.imageUrl}")`,
+                backgroundSize: fit || "cover",
+                opacity: String(opacity)
+            });
             return;
         }
-        el.style.backgroundImage = preset.css;
-        el.style.backgroundSize = "cover";
-        el.style.opacity = String(opacity);
+        el.setCssStyles({
+            backgroundImage: preset.css,
+            backgroundSize: "cover",
+            opacity: String(opacity)
+        });
         return;
     }
 
     const resolved = resolveWallpaperUrl(value, adapter);
-    el.style.backgroundImage = resolved ? `url("${resolved}")` : "none";
-    el.style.backgroundSize = fit || "cover";
-    el.style.opacity = resolved ? String(opacity) : "0";
+    el.setCssStyles({
+        backgroundImage: resolved ? `url("${resolved}")` : "none",
+        backgroundSize: fit || "cover",
+        opacity: resolved ? String(opacity) : "0"
+    });
 }
 
 export async function compressWallpaperImage(file: File): Promise<ArrayBuffer> {
@@ -113,7 +118,7 @@ export async function compressWallpaperImage(file: File): Promise<ArrayBuffer> {
         reader.onload = (event) => {
             const img = new Image();
             img.onload = () => {
-                const canvas = document.createElement("canvas");
+                const canvas = createEl("canvas");
                 const MAX_WIDTH = 1920;
                 const MAX_HEIGHT = 1080;
                 let width = img.width;

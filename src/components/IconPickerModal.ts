@@ -51,7 +51,7 @@ export class IconPickerModal extends Modal {
                 return;
             }
 
-            const frag = document.createDocumentFragment();
+            const frag = createFragment();
             for (const iconId of matches) {
                 const btn = createEl("button", {
                     cls: "hometab-icon-picker-item",

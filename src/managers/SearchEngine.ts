@@ -192,7 +192,7 @@ export class SearchEngine {
                     matches: c.matches,
                     icon: c.icon,
                     action: () => {
-                        this.app.workspace.getLeaf(false).openFile(file);
+                        void this.app.workspace.getLeaf(false).openFile(file);
                     },
                     quickActions: [
                         {
@@ -200,7 +200,7 @@ export class SearchEngine {
                             tooltip: "Open in split",
                             action: (e) => {
                                 e.stopPropagation();
-                                this.app.workspace.getLeaf("split").openFile(file);
+                                void this.app.workspace.getLeaf("split").openFile(file);
                             }
                         }
                     ]
@@ -236,7 +236,7 @@ export class SearchEngine {
                     action: () => {
                         const file = this.app.vault.getAbstractFileByPath(bookmarkPath);
                         if (file instanceof TFile) {
-                            this.app.workspace.getLeaf(false).openFile(file);
+                            void this.app.workspace.getLeaf(false).openFile(file);
                         }
                     }
                 };

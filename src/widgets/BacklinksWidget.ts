@@ -90,7 +90,7 @@ export class BacklinksWidget extends BaseWidget {
 
         this.bodyEl.empty();
         const listEl = this.bodyEl.createDiv({ cls: "hometab-backlinks-list" });
-        const frag = document.createDocumentFragment();
+        const frag = createFragment();
 
         if (items.length === 0) {
             if (fallbackFiles.length === 0) {

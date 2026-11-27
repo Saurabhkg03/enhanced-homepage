@@ -327,18 +327,19 @@ export class LayoutManager extends Component {
             cloneEl = widgetEl.cloneNode(true) as HTMLElement;
             cloneEl.addClass("hometab-widget-drag");
             cloneEl.addClass("hometab-widget-fallback");
-            cloneEl.style.position = "fixed";
-            cloneEl.style.left = `${rect.left}px`;
-            cloneEl.style.top = `${rect.top}px`;
-            cloneEl.style.width = `${rect.width}px`;
-            cloneEl.style.height = `${rect.height}px`;
-            cloneEl.style.margin = "0";
-            cloneEl.style.boxSizing = "border-box";
-            cloneEl.style.setProperty("transform", "translate3d(0px, 0px, 0) scale(1.02)", "important");
+            cloneEl.setCssStyles({
+                left: `${rect.left}px`,
+                top: `${rect.top}px`,
+                width: `${rect.width}px`,
+                height: `${rect.height}px`
+            });
+            cloneEl.setCssProps({
+                "--hometab-drag-dx": "0px",
+                "--hometab-drag-dy": "0px"
+            });
             document.body.appendChild(cloneEl);
 
-            markerEl = document.body.createDiv({ cls: "hometab-drop-marker" });
-            markerEl.style.display = "none";
+            markerEl = document.body.createDiv({ cls: "hometab-drop-marker hometab-hidden" });
 
             widgetEl.addClass("hometab-widget-ghost");
             widgetEl.addClass("hometab-widget-chosen");
@@ -394,7 +395,7 @@ export class LayoutManager extends Component {
             }
 
             if (!bestTarget) {
-                markerEl.style.display = "none";
+                markerEl.addClass("hometab-hidden");
                 targetInsertBefore = null;
                 return;
             }
@@ -402,17 +403,23 @@ export class LayoutManager extends Component {
             const tr = bestTarget.getBoundingClientRect();
             const isVerticalLayout = tr.width >= gridEl.clientWidth * 0.75;
 
-            markerEl.style.display = "block";
+            markerEl.removeClass("hometab-hidden");
+            markerEl.toggleClass("is-horizontal", isVerticalLayout);
+            markerEl.toggleClass("is-vertical", !isVerticalLayout);
             if (isVerticalLayout) {
-                markerEl.style.left = `${tr.left}px`;
-                markerEl.style.width = `${tr.width}px`;
-                markerEl.style.height = "4px";
-                markerEl.style.top = insertAfter ? `${tr.bottom + 4}px` : `${tr.top - 8}px`;
+                markerEl.setCssStyles({
+                    left: `${tr.left}px`,
+                    width: `${tr.width}px`,
+                    height: "",
+                    top: insertAfter ? `${tr.bottom + 4}px` : `${tr.top - 8}px`
+                });
             } else {
-                markerEl.style.top = `${tr.top}px`;
-                markerEl.style.height = `${tr.height}px`;
-                markerEl.style.width = "4px";
-                markerEl.style.left = insertAfter ? `${tr.right + 4}px` : `${tr.left - 8}px`;
+                markerEl.setCssStyles({
+                    top: `${tr.top}px`,
+                    height: `${tr.height}px`,
+                    width: "",
+                    left: insertAfter ? `${tr.right + 4}px` : `${tr.left - 8}px`
+                });
             }
 
             targetInsertBefore = insertAfter ? bestTarget.nextSibling : bestTarget;
@@ -423,7 +430,10 @@ export class LayoutManager extends Component {
             if (!cloneEl) return;
             const dx = pendingX - startX;
             const dy = pendingY - startY;
-            cloneEl.style.setProperty("transform", `translate3d(${dx}px, ${dy}px, 0) scale(1.02)`, "important");
+            cloneEl.setCssProps({
+                "--hometab-drag-dx": `${dx}px`,
+                "--hometab-drag-dy": `${dy}px`
+            });
             updateDropTarget();
         };
 

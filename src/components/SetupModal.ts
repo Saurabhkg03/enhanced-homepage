@@ -69,10 +69,10 @@ export class SetupModal extends Modal {
             );
 
         // Built-in Gradient & Scenic Wallpapers
-        body.createEl("div", { text: "Gradient themes", cls: "hometab-config-section-label" });
+        body.createDiv({ text: "Gradient themes", cls: "hometab-config-section-label" });
         const presetGrid = body.createDiv({ cls: "hometab-setup-presets" });
 
-        body.createEl("div", { text: "Default wallpapers", cls: "hometab-config-section-label" });
+        body.createDiv({ text: "Default wallpapers", cls: "hometab-config-section-label" });
         const scenicGrid = body.createDiv({ cls: "hometab-setup-scenic-grid" });
 
         const presetCards: HTMLElement[] = [];
@@ -94,7 +94,7 @@ export class SetupModal extends Modal {
                 swatch.addClass("is-none");
                 setIcon(swatch, "ban");
             } else {
-                swatch.style.backgroundImage = preset.css;
+                swatch.setCssStyles({ backgroundImage: preset.css });
             }
             card.createSpan({ text: preset.name, cls: "hometab-setup-preset-label" });
             card.addEventListener("click", () => {
@@ -112,7 +112,7 @@ export class SetupModal extends Modal {
             });
             const swatch = card.createDiv({ cls: "hometab-setup-preset-swatch" });
             if (scenic.imageUrl) {
-                swatch.style.backgroundImage = `url("${scenic.imageUrl}")`;
+                swatch.setCssStyles({ backgroundImage: `url("${scenic.imageUrl}")` });
             }
             card.addEventListener("click", () => {
                 this.draftBg = scenic.id;
@@ -161,7 +161,7 @@ export class SetupModal extends Modal {
         const renderCustomPreview = () => {
             if (!this.draftBg || this.draftBg.startsWith("preset:")) {
                 previewThumb.addClass("hidden");
-                previewThumb.style.backgroundImage = "";
+                previewThumb.setCssStyles({ backgroundImage: "" });
                 return;
             }
             const resolved = resolveWallpaperUrl(this.draftBg, this.app.vault.adapter);
@@ -170,7 +170,7 @@ export class SetupModal extends Modal {
                 return;
             }
             previewThumb.removeClass("hidden");
-            previewThumb.style.backgroundImage = `url("${resolved}")`;
+            previewThumb.setCssStyles({ backgroundImage: `url("${resolved}")` });
         };
 
         fileInput.addEventListener("change", async (e) => {
@@ -221,7 +221,7 @@ export class SetupModal extends Modal {
                 })
             );
 
-        body.createEl("div", { text: "Behavior & layout", cls: "hometab-config-section-label" });
+        body.createDiv({ text: "Behavior & layout", cls: "hometab-config-section-label" });
 
         new Setting(body)
             .setName("Open on startup")
