@@ -86,7 +86,11 @@ export class WidgetManager extends Component {
     public renderPage(
         containerEl: HTMLElement,
         page: DashboardPage,
-        openConfigFor: (placement: WidgetPlacement) => void
+        openConfigFor: (placement: WidgetPlacement) => void,
+        actions?: {
+            onDelete?: (placement: WidgetPlacement) => void;
+            onDuplicate?: (placement: WidgetPlacement) => void;
+        }
     ) {
         this.clearWidgets();
         containerEl.empty();
@@ -103,7 +107,9 @@ export class WidgetManager extends Component {
                         widget.refresh();
                     }
                 },
-                openConfigModal: () => openConfigFor(placement)
+                openConfigModal: () => openConfigFor(placement),
+                onDelete: actions?.onDelete ? () => actions.onDelete!(placement) : undefined,
+                onDuplicate: actions?.onDuplicate ? () => actions.onDuplicate!(placement) : undefined
             };
 
             this.instances.set(placement.id, widget);

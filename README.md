@@ -1,4 +1,4 @@
-# Enhanced Homepage
+# Enhanced Homepage 
 
 **Transform your new tab into a fast, responsive, multi-page dashboard.**
 
@@ -10,10 +10,23 @@ Enhanced Homepage replaces Obsidian's blank new tab with a customizable workspac
 
 ## Why Enhanced Homepage?
 
-- **Clean First-Run Setup**: A one-time onboarding modal lets you pick your display name, backdrop theme, glassmorphism style, and startup preferences in seconds.
-- **Responsive Row-Balanced Grid**: Cards align cleanly across 12 subcolumns on desktop, adapt to 2 columns on tablets/split panes, and stack cleanly on phones—never clipping or breaking your layout.
-- **Multi-Page Workspaces**: Organize separate pages like *Home*, *Work*, and *Focus* from the top tab bar (`+` to create, right-click to rename, duplicate, move, or delete).
-- **Zero-Bloat & Local-First**: Built with async chunked vault scanning (`yieldToMain`) so even large vaults open smoothly without UI freezes.
+Most Obsidian homepage setups require stitching together multiple plugins, writing custom Dataview queries, and fighting CSS snippets that break on mobile. **Enhanced Homepage** gives you a complete, cohesive command center out of the box:
+
+
+- **Multi-Page Workspaces**: Organize separate contexts like *Home*, *Work*, and *Focus* from the top tab bar (`+` to create, right-click to rename, duplicate, move, or delete).
+- **Effortless Widget Management**: Add, configure, duplicate, resize, or remove widgets from anywhere—via **Edit Layout** mode, a widget's **Gear** settings modal, **right-clicking** any widget header, or the **Page Widgets** list in the top-right `...` menu.
+- **Instant Global Fuzzy Search (`Ctrl+K`)**: Jump to any note, tag, or Obsidian command right from your homepage without opening another modal.
+- **Fast & Local-First on Every Device**: Built with async chunked vault scanning (`yieldToMain`) so even large vaults open smoothly without UI freezes, with full support for **Desktop** and **Obsidian Mobile (iOS / Android)**.
+
+### 16 Widgets Included — No Extra Plugins Needed
+
+| Category | Widgets |
+| :--- | :--- |
+| 🚀 **Productivity** | Workspace Launcher · Pomodoro Clock · Task Kanban · Pending Tasks · Habit Tracker · Countdown & Anniversaries |
+| 📚 **Knowledge** | Continue Working · Recent Notes · On This Day · Pinned Notes · Daily Quote · Note Embed · Most Connected Notes |
+| 🏗️ **Workspace** | Quick Access · Vault Statistics · Recently Used Tags |
+
+Every widget is configurable, resizable, and removable — no Dataview, no JavaScript, no extra plugins.
 
 ---
 
@@ -56,7 +69,7 @@ Click **Add Widget** in the top-right `...` menu to insert any widget, and click
 
 ## Layout & Customization
 
-- **Top-Right `...` Menu**: One unified menu for **Add Widget**, **Edit Layout**, **Wallpaper** (5 built-in gradient themes, 7 built-in scenic wallpapers, custom image URL, or local media upload with automatic WebP compression), and **Display** toggles (Glassmorphism UI, Greeting Header, Global Search Bar).
+- **Top-Right `...` Menu**: One unified menu for **Add Widget**, **Edit Layout**, **Page Widgets** (quick configure or remove active widgets), **Wallpaper** (7 built-in scenic wallpapers, 5 gradient themes, custom image URL, or local media upload with automatic WebP compression), and **Display** toggles (Glassmorphism UI, Greeting Header, Global Search Bar).
 - **Edit Layout Mode**:
   - Drag card headers to reorder widgets (with drop markers and edge auto-scroll).
   - Drag the bottom-right corner handle to resize card widths (`1 col`, `½ row`, `2 cols`, `Full`) or minimum height (double-click to reset to `Auto`).

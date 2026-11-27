@@ -1,4 +1,4 @@
-import { App, Component, setIcon } from "obsidian";
+import { App, Component, Menu, setIcon } from "obsidian";
 import { IWidget, WidgetConfig, WidgetInstanceContext } from "../types/widget";
 import { WIDGET_CATALOG } from "./WidgetCatalog";
 
@@ -106,6 +106,36 @@ export abstract class BaseWidget extends Component implements IWidget {
 
         const rightEl = headerEl.createDiv({ cls: "hometab-widget-header-right" });
         const customActionsEl = rightEl.createDiv({ cls: "hometab-widget-custom-actions" });
+
+        headerEl.addEventListener("contextmenu", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const menu = new Menu();
+            menu.addItem((item) =>
+                item
+                    .setTitle("Configure widget")
+                    .setIcon("settings")
+                    .onClick(() => this.context?.openConfigModal())
+            );
+            if (this.context?.onDuplicate) {
+                menu.addItem((item) =>
+                    item
+                        .setTitle("Duplicate widget")
+                        .setIcon("copy")
+                        .onClick(() => this.context?.onDuplicate?.())
+                );
+            }
+            if (this.context?.onDelete) {
+                menu.addSeparator();
+                menu.addItem((item) =>
+                    item
+                        .setTitle("Remove widget")
+                        .setIcon("trash-2")
+                        .onClick(() => this.context?.onDelete?.())
+                );
+            }
+            menu.showAtMouseEvent(e);
+        });
         this.renderHeaderActions(customActionsEl);
 
         if (this.hasViewAllAction()) {

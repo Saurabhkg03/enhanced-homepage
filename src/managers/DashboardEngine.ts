@@ -5,7 +5,7 @@ import { SettingsManager } from "./SettingsManager";
 import { LayoutManager } from "./LayoutManager";
 import { PomodoroManager } from "./PomodoroManager";
 import { WidgetKind, WidgetPlacement } from "../types/widget";
-import { createWidgetPlacement, generateUid } from "../widgets/WidgetCatalog";
+import { createWidgetPlacement, generateUid, WIDGET_CATALOG } from "../widgets/WidgetCatalog";
 import { AddWidgetModal } from "../components/AddWidgetModal";
 import { WidgetConfigModal } from "../components/WidgetConfigModal";
 import { PageModal } from "../components/PageModal";
@@ -40,6 +40,7 @@ export class DashboardEngine extends Component {
     private pageTabsEl: HTMLElement;
     private editMenuCheckbox: HTMLInputElement | null = null;
     private settingsBtnEl: HTMLButtonElement | null = null;
+    private activeWidgetsListRenderer: (() => void) | null = null;
 
     private headerEl: HTMLElement;
     private greetingHeadingEl: HTMLElement | null = null;
@@ -491,14 +492,23 @@ export class DashboardEngine extends Component {
 
     private renderActivePageGrid() {
         const page = this.settingsManager.getActivePage();
-        this.widgetManager.renderPage(this.widgetsGridEl, page, (placement) => {
-            this.openWidgetConfig(placement);
-        });
+        this.widgetManager.renderPage(
+            this.widgetsGridEl,
+            page,
+            (placement) => {
+                this.openWidgetConfig(placement);
+            },
+            {
+                onDelete: (placement) => void this.deleteWidget(placement.id),
+                onDuplicate: (placement) => void this.duplicateWidget(placement.id)
+            }
+        );
 
         this.layoutManager.bindGrid(this.widgetsGridEl, this.scrollWrapperEl);
         this.applyBalancedRowLayout();
         this.renderedPageSig = this.computePageSignature();
         this.dirtyKinds.clear();
+        this.activeWidgetsListRenderer?.();
     }
 
     private openWidgetConfig(placement: WidgetPlacement) {
@@ -515,8 +525,10 @@ export class DashboardEngine extends Component {
                 this.applyBalancedRowLayout();
                 this.widgetManager.refreshWidget(placement.id);
                 this.renderedPageSig = this.computePageSignature();
+                this.activeWidgetsListRenderer?.();
                 new Notice("Widget settings saved");
-            }
+            },
+            onDelete: () => this.deleteWidget(placement.id)
         }).open();
     }
 
@@ -732,8 +744,9 @@ export class DashboardEngine extends Component {
             if (!this.settingsMenuRendered) {
                 this.populateSettingsDropdown(dropdownEl);
                 this.settingsMenuRendered = true;
-            } else if (dropdownEl.hasClass("hidden") && this.galleryRenderer) {
-                this.galleryRenderer();
+            } else if (dropdownEl.hasClass("hidden")) {
+                this.galleryRenderer?.();
+                this.activeWidgetsListRenderer?.();
             }
             if (this.editMenuCheckbox) {
                 this.editMenuCheckbox.checked = this.layoutManager.getEditMode();
@@ -783,6 +796,61 @@ export class DashboardEngine extends Component {
         editRow.addEventListener("click", (e) => {
             if (e.target !== editCheckbox) editCheckbox.click();
         });
+
+        const widgetsSectionHeader = dropdownEl.createEl("div", {
+            cls: "hometab-quick-settings-subheader",
+            text: "Page Widgets"
+        });
+        const widgetsListEl = dropdownEl.createDiv({ cls: "hometab-quick-settings-widgets-list" });
+        this.activeWidgetsListRenderer = () => {
+            widgetsListEl.empty();
+            const page = this.settingsManager.getActivePage();
+            widgetsSectionHeader.style.display = page.widgets.length > 0 ? "" : "none";
+            if (page.widgets.length === 0) {
+                widgetsListEl.createDiv({
+                    cls: "hometab-quick-settings-empty",
+                    text: "No widgets on this page"
+                });
+                return;
+            }
+            for (const placement of page.widgets) {
+                const entry = WIDGET_CATALOG[placement.kind];
+                const row = widgetsListEl.createDiv({ cls: "hometab-quick-settings-widget-row" });
+                const label = row.createDiv({ cls: "hometab-quick-settings-item-label" });
+                setIcon(
+                    label.createSpan({ cls: "hometab-quick-settings-item-icon" }),
+                    entry?.icon || "box"
+                );
+                label.createSpan({
+                    cls: "hometab-quick-settings-widget-name",
+                    text: placement.title || entry?.name || placement.kind
+                });
+
+                const actionsEl = row.createDiv({ cls: "hometab-quick-settings-widget-actions" });
+                const configBtn = actionsEl.createEl("button", {
+                    cls: "hometab-quick-settings-widget-btn",
+                    attr: { "aria-label": "Configure widget", title: "Configure widget" }
+                });
+                setIcon(configBtn, "settings");
+                configBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    dropdownEl.classList.add("hidden");
+                    this.settingsBtnEl?.classList.remove("is-active");
+                    this.openWidgetConfig(placement);
+                });
+
+                const removeBtn = actionsEl.createEl("button", {
+                    cls: "hometab-quick-settings-widget-btn is-danger",
+                    attr: { "aria-label": "Remove widget", title: "Remove widget" }
+                });
+                setIcon(removeBtn, "trash-2");
+                removeBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    void this.deleteWidget(placement.id);
+                });
+            }
+        };
+        this.activeWidgetsListRenderer();
 
         dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
         dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Wallpaper" });

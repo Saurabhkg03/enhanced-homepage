@@ -1496,6 +1496,24 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     opacity: 0.92;
 }
 
+.hometab-prompt-btn-danger {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 0.88em;
+    font-weight: 600;
+    background-color: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: var(--text-error, #ef4444);
+    cursor: pointer;
+    margin-right: auto;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.hometab-prompt-btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.22);
+    border-color: rgba(239, 68, 68, 0.6);
+}
+
 /* Continue Working Widget */
 .hometab-widget-continue-working {
     display: flex;
@@ -3129,6 +3147,90 @@ body.is-phone .hometab-widget {
 .hometab-quick-settings-item-icon svg {
     width: 15px;
     height: 15px;
+}
+
+.hometab-quick-settings-subheader {
+    font-size: 0.72em;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 8px 10px 4px;
+}
+
+.hometab-quick-settings-widgets-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 180px;
+    overflow-y: auto;
+    margin-bottom: 4px;
+}
+
+.hometab-quick-settings-widget-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 8px 5px 10px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+}
+
+.hometab-quick-settings-widget-row:hover {
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-quick-settings-widget-name {
+    font-size: 0.86em;
+    color: var(--text-normal);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+.hometab-quick-settings-widget-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hometab-quick-settings-widget-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.hometab-quick-settings-widget-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.hometab-quick-settings-widget-btn:hover {
+    background-color: var(--background-modifier-hover);
+    color: var(--text-normal);
+}
+
+.hometab-quick-settings-widget-btn.is-danger:hover {
+    background-color: rgba(239, 68, 68, 0.16);
+    color: var(--text-error, #ef4444);
+}
+
+.hometab-quick-settings-empty {
+    font-size: 0.82em;
+    color: var(--text-muted);
+    padding: 4px 10px 6px;
 }
 
 

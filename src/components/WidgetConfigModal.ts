@@ -12,6 +12,7 @@ export interface WidgetConfigModalDeps {
     settingsManager: SettingsManager;
     pomodoroManager: PomodoroManager;
     onSave: (updated: { title?: string; w: number; minHeight?: number; config: Record<string, any> }) => Promise<void>;
+    onDelete?: () => Promise<void>;
 }
 
 export class WidgetConfigModal extends Modal {
@@ -103,6 +104,13 @@ export class WidgetConfigModal extends Modal {
         this.renderKindSpecificSettings(scrollBody);
 
         const footer = contentEl.createDiv({ cls: "hometab-prompt-btn-container hometab-config-footer" });
+        if (this.deps.onDelete) {
+            const deleteBtn = footer.createEl("button", { text: "Remove widget", cls: "hometab-prompt-btn-danger" });
+            deleteBtn.addEventListener("click", async () => {
+                await this.deps.onDelete?.();
+                this.close();
+            });
+        }
         const cancelBtn = footer.createEl("button", { text: "Cancel", cls: "hometab-prompt-btn-secondary" });
         cancelBtn.addEventListener("click", () => this.close());
 

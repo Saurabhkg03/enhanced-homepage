@@ -64,6 +64,8 @@ export interface WidgetInstanceContext {
     updateConfig: (patch: Record<string, any>, reRender?: boolean) => Promise<void>;
     openConfigModal: () => void;
     onRequestSaveLayout?: () => void;
+    onDelete?: () => void;
+    onDuplicate?: () => void;
 }
 
 export interface IWidget {
