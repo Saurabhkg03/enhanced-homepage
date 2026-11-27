@@ -1,21 +1,10 @@
 /**
  * Copy user-requested text without reading the existing system clipboard.
- * This fallback keeps the export action working in desktop and mobile views.
+ * The permission is requested only from the user's explicit button action.
  */
-export function copyText(text: string): void {
-    const textarea = document.createElement("textarea");
-    textarea.value = text;
-    textarea.setAttribute("readonly", "true");
-    textarea.style.position = "fixed";
-    textarea.style.opacity = "0";
-    document.body.appendChild(textarea);
-    textarea.select();
-
-    try {
-        if (!document.execCommand("copy")) {
-            throw new Error("Copy command was rejected.");
-        }
-    } finally {
-        textarea.remove();
+export async function copyText(text: string): Promise<void> {
+    if (!navigator.clipboard?.writeText) {
+        throw new Error("Clipboard writing is unavailable.");
     }
+    await navigator.clipboard.writeText(text);
 }

@@ -311,7 +311,7 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
                 btn.setButtonText("Copy Layout JSON").onClick(async () => {
                     const json = sm.exportLayoutJson();
                     try {
-                        copyText(json);
+                        await copyText(json);
                         new Notice("Dashboard layout JSON copied to clipboard.");
                     } catch {
                         new Notice("Unable to copy dashboard layout JSON.");
