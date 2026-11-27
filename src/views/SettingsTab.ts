@@ -18,16 +18,16 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
     constructor(app: App, plugin: EnhancedHometabPlugin) {
         super(app, plugin);
         this.plugin = plugin;
-        // Keep the settings tab working on Obsidian versions before 1.13,
-        // which do not render declarative setting definitions yet.
-        const legacyTab = this as unknown as Record<string, unknown>;
-        legacyTab["display"] = () => this.renderSettings();
     }
 
     getSettingDefinitions(): SettingDefinitionItem[] {
         // The settings page is intentionally imperative so its existing
         // controls, layout, and search behavior remain unchanged.
         return [];
+    }
+
+    display(): void {
+        this.renderSettings();
     }
 
     private renderSettings(): void {

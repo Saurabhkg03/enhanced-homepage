@@ -1,17 +1,17 @@
 /* Hometab Dashboard Styles */
 
-.hometab-dashboard-container {
-    position: relative !important;
-    height: 100% !important;
-    width: 100% !important;
-    padding: 0 !important;
-    overflow: hidden !important; /* Stop main container from scrolling */
-    box-sizing: border-box !important;
+body .hometab-dashboard-container {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    padding: 0;
+    overflow: hidden; /* Stop main container from scrolling */
+    box-sizing: border-box;
     background-color: var(--background-primary);
     color: var(--text-normal);
 }
 
-.hometab-dashboard-scroll-wrapper {
+body .hometab-dashboard-scroll-wrapper {
     position: absolute;
     inset: 0;
     overflow-y: auto;
@@ -20,12 +20,12 @@
     scrollbar-width: none; /* Firefox */
 }
 
-.hometab-dashboard-scroll-wrapper::-webkit-scrollbar {
+body .hometab-dashboard-scroll-wrapper::-webkit-scrollbar {
     display: none; /* Chrome, Safari, Electron */
 }
 
-.hometab-dashboard-content {
-    padding: 52px 48px 80px 48px !important;
+body .hometab-dashboard-content {
+    padding: 52px 48px 80px 48px;
     max-width: var(--hometab-max-width, 1400px);
     margin: 0 auto;
     position: relative;
@@ -33,7 +33,7 @@
 }
 
 /* Background Image Layer */
-.hometab-dashboard-background {
+body .hometab-dashboard-background {
     position: absolute;
     inset: 0;
     z-index: 0;
@@ -43,26 +43,26 @@
     pointer-events: none;
 }
 
-.hometab-header, .hometab-search-area, .hometab-widgets-grid {
+body .hometab-header, body .hometab-search-area, body .hometab-widgets-grid {
     position: relative;
     z-index: 10;
 }
 
 /* Mobile responsive layout - edge-to-edge */
 @media screen and (max-width: 768px) {
-    .hometab-dashboard-content {
-        padding: 24px 12px 40px 12px !important;
-        max-width: 100% !important;
+    body .hometab-dashboard-content {
+        padding: 24px 12px 40px 12px;
+        max-width: 100%;
     }
 
-    .hometab-quick-settings-btn {
-        right: 12px !important;
-        top: 12px !important;
+    body .hometab-quick-settings-btn {
+        right: 12px;
+        top: 12px;
     }
 
-    .hometab-quick-settings-dropdown {
-        right: 12px !important;
-        top: 50px !important;
+    body .hometab-quick-settings-dropdown {
+        right: 12px;
+        top: 50px;
         max-width: calc(100% - 24px);
         max-height: calc(100% - 62px);
     }
@@ -70,11 +70,11 @@
 
 body.is-phone .hometab-dashboard-content,
 body.is-mobile .hometab-dashboard-content {
-    padding: 24px 12px 40px 12px !important;
-    max-width: 100% !important;
+    padding: 24px 12px 40px 12px;
+    max-width: 100%;
 }
 
-.hometab-header {
+body .hometab-header {
     margin-bottom: 32px;
     display: flex;
     flex-direction: column;
@@ -82,7 +82,7 @@ body.is-mobile .hometab-dashboard-content {
     text-align: center;
 }
 
-.hometab-greeting-container {
+body .hometab-greeting-container {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -90,7 +90,7 @@ body.is-mobile .hometab-dashboard-content {
     margin-bottom: 10px;
 }
 
-.hometab-greeting-logo {
+body .hometab-greeting-logo {
     width: 42px;
     height: 42px;
     flex-shrink: 0;
@@ -100,36 +100,36 @@ body.is-mobile .hometab-dashboard-content {
     cursor: pointer;
 }
 
-.hometab-greeting-logo:hover {
+body .hometab-greeting-logo:hover {
     transform: scale(1.12) rotate(6deg);
     filter: drop-shadow(0 8px 20px rgba(123, 97, 255, 0.75));
 }
 
 /* Calendar Modal Overhaul */
-.hometab-calendar-modal-wrapper .modal {
-    width: 440px !important;
-    max-width: 90vw !important;
-    padding: 0 !important;
-    border-radius: 16px !important;
-    overflow: hidden !important;
+body .hometab-calendar-modal-wrapper .modal {
+    width: 440px;
+    max-width: 90vw;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
     border: 1px solid var(--background-modifier-border);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
 }
 
-.hometab-calendar-modal-container {
+body .hometab-calendar-modal-container {
     padding: 24px;
     width: 100%;
     box-sizing: border-box;
 }
 
-.hometab-cal-header {
+body .hometab-cal-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 20px;
 }
 
-.hometab-cal-title {
+body .hometab-cal-title {
     font-size: 1.35em;
     font-weight: 700;
     margin: 0;
@@ -137,7 +137,7 @@ body.is-mobile .hometab-dashboard-content {
     letter-spacing: -0.3px;
 }
 
-.hometab-cal-nav-btn {
+body .hometab-cal-nav-btn {
     width: 36px;
     height: 36px;
     border-radius: 10px;
@@ -151,19 +151,19 @@ body.is-mobile .hometab-dashboard-content {
     transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.hometab-cal-nav-btn:hover {
+body .hometab-cal-nav-btn:hover {
     color: var(--text-normal);
     background-color: var(--background-modifier-hover);
     border-color: var(--interactive-accent);
     transform: scale(1.05);
 }
 
-.hometab-cal-nav-btn svg {
+body .hometab-cal-nav-btn svg {
     width: 18px;
     height: 18px;
 }
 
-.hometab-cal-days-header {
+body .hometab-cal-days-header {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     text-align: center;
@@ -175,14 +175,14 @@ body.is-mobile .hometab-dashboard-content {
     margin-bottom: 12px;
 }
 
-.hometab-cal-grid {
+body .hometab-cal-grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 8px;
     width: 100%;
 }
 
-.hometab-cal-day {
+body .hometab-cal-day {
     aspect-ratio: 1;
     min-height: 42px;
     display: flex;
@@ -201,33 +201,33 @@ body.is-mobile .hometab-dashboard-content {
     box-sizing: border-box;
 }
 
-.hometab-cal-day.empty {
+body .hometab-cal-day.empty {
     background: transparent;
     border: none;
     cursor: default;
 }
 
-.hometab-cal-day:not(.empty):hover {
+body .hometab-cal-day:not(.empty):hover {
     background-color: var(--background-modifier-hover);
     border-color: var(--interactive-accent);
     transform: translateY(-2px) scale(1.06);
     z-index: 2;
 }
 
-.hometab-cal-day.today {
-    background-color: var(--interactive-accent) !important;
-    color: var(--text-on-accent) !important;
+body .hometab-cal-day.today {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
     font-weight: 700;
-    border-color: var(--interactive-accent) !important;
+    border-color: var(--interactive-accent);
     box-shadow: 0 4px 14px rgba(123, 97, 255, 0.45);
 }
 
-.hometab-cal-day.has-note:not(.today) {
+body .hometab-cal-day.has-note:not(.today) {
     border-color: var(--interactive-accent);
     background-color: rgba(123, 97, 255, 0.08);
 }
 
-.hometab-cal-dot {
+body .hometab-cal-dot {
     width: 4px;
     height: 4px;
     border-radius: 50%;
@@ -236,11 +236,11 @@ body.is-mobile .hometab-dashboard-content {
     bottom: 5px;
 }
 
-.hometab-cal-day.today .hometab-cal-dot {
+body .hometab-cal-day.today .hometab-cal-dot {
     background-color: var(--text-on-accent);
 }
 
-.hometab-cal-footer {
+body .hometab-cal-footer {
     margin-top: 18px;
     display: flex;
     justify-content: center;
@@ -248,7 +248,7 @@ body.is-mobile .hometab-dashboard-content {
     border-top: 1px solid var(--background-modifier-border);
 }
 
-.hometab-cal-today-btn {
+body .hometab-cal-today-btn {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -263,31 +263,31 @@ body.is-mobile .hometab-dashboard-content {
     transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.hometab-cal-today-btn:hover {
+body .hometab-cal-today-btn:hover {
     background-color: var(--background-modifier-hover);
     border-color: var(--interactive-accent);
     transform: translateY(-1px);
 }
 
-.hometab-cal-today-btn .btn-icon {
+body .hometab-cal-today-btn .btn-icon {
     display: flex;
     align-items: center;
     color: var(--interactive-accent);
 }
 
-.hometab-cal-today-btn .btn-icon svg {
+body .hometab-cal-today-btn .btn-icon svg {
     width: 14px;
     height: 14px;
 }
 
-.hometab-greeting {
+body .hometab-greeting {
     font-size: clamp(1.35rem, 3.2vw, 2.2rem);
     line-height: 1.2;
     font-weight: 700;
     margin: 0;
 }
 
-.hometab-date {
+body .hometab-date {
     font-size: 0.95em;
     color: var(--text-muted);
     margin: 0;
@@ -296,7 +296,7 @@ body.is-mobile .hometab-dashboard-content {
 }
 
 /* Search Area */
-.hometab-search-bar-container {
+body .hometab-search-bar-container {
     position: relative;
     width: 100%;
     max-width: 1000px;
@@ -306,29 +306,29 @@ body.is-mobile .hometab-dashboard-content {
     z-index: 100;
 }
 
-.hometab-search-wrapper {
+body .hometab-search-wrapper {
     position: relative;
     display: flex;
     align-items: center;
     width: 100%;
 }
 
-.hometab-search-icon {
+body .hometab-search-icon {
     position: absolute;
     left: 20px;
     color: var(--text-muted);
     display: flex;
 }
 
-.hometab-search-icon svg {
+body .hometab-search-icon svg {
     width: 22px;
     height: 22px;
 }
 
-.hometab-search-input {
+body .hometab-search-input {
     width: 100%;
-    padding: 22px 90px 22px 56px !important;
-    box-sizing: border-box !important;
+    padding: 22px 90px 22px 56px;
+    box-sizing: border-box;
     font-size: 1.2em;
     border-radius: 14px;
     border: 1px solid var(--background-modifier-border);
@@ -337,20 +337,20 @@ body.is-mobile .hometab-dashboard-content {
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
 
-.hometab-search-input:focus {
+body .hometab-search-input:focus {
     border-color: var(--interactive-accent);
     outline: none;
     box-shadow: 0 0 0 2px var(--background-modifier-border-focus);
 }
 
-.hometab-search-hint {
+body .hometab-search-hint {
     position: absolute;
     right: 16px;
     display: flex;
     align-items: center;
 }
 
-.hometab-search-hint-key {
+body .hometab-search-hint-key {
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     border-radius: 4px;
@@ -360,7 +360,7 @@ body.is-mobile .hometab-dashboard-content {
     font-weight: 600;
 }
 
-.hometab-search-results {
+body .hometab-search-results {
     position: absolute;
     top: 100%;
     left: 0;
@@ -379,18 +379,18 @@ body.is-mobile .hometab-dashboard-content {
     gap: 4px;
 }
 
-.hometab-search-results.hidden {
+body .hometab-search-results.hidden {
     display: none;
 }
 
-.hometab-search-empty {
+body .hometab-search-empty {
     padding: 16px;
     text-align: center;
     color: var(--text-muted);
     font-style: italic;
 }
 
-.hometab-search-section-title {
+body .hometab-search-section-title {
     font-size: 0.75em;
     text-transform: uppercase;
     letter-spacing: 1px;
@@ -399,7 +399,7 @@ body.is-mobile .hometab-dashboard-content {
     padding: 8px 12px 4px 12px;
 }
 
-.hometab-search-history-item {
+body .hometab-search-history-item {
     display: flex;
     align-items: center;
     padding: 8px 12px;
@@ -408,7 +408,7 @@ body.is-mobile .hometab-dashboard-content {
     gap: 12px;
 }
 
-.hometab-search-result-item {
+body .hometab-search-result-item {
     display: flex;
     align-items: center;
     padding: 12px 16px;
@@ -418,31 +418,31 @@ body.is-mobile .hometab-dashboard-content {
     border-bottom: 1px solid var(--background-modifier-border-hover);
 }
 
-.hometab-search-result-item:last-child {
+body .hometab-search-result-item:last-child {
     border-bottom: none;
 }
 
-.hometab-search-history-item:hover,
-.hometab-search-result-item:hover,
-.hometab-search-history-item.is-selected,
-.hometab-search-result-item.is-selected {
+body .hometab-search-history-item:hover,
+body .hometab-search-result-item:hover,
+body .hometab-search-history-item.is-selected,
+body .hometab-search-result-item.is-selected {
     background-color: var(--background-modifier-hover);
 }
 
 .history-icon,
-.hometab-search-result-icon {
+body .hometab-search-result-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     color: var(--text-muted);
 }
 .history-icon svg,
-.hometab-search-result-icon svg {
+body .hometab-search-result-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.hometab-search-result-content {
+body .hometab-search-result-content {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -470,7 +470,7 @@ body.is-mobile .hometab-dashboard-content {
     transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
-.hometab-search-history-item:hover .history-delete-btn {
+body .hometab-search-history-item:hover .history-delete-btn {
     opacity: 1;
 }
 
@@ -484,7 +484,7 @@ body.is-mobile .hometab-dashboard-content {
     height: 14px;
 }
 
-.hometab-search-result-title {
+body .hometab-search-result-title {
     color: var(--text-normal);
     font-size: 0.95em;
     font-weight: 500;
@@ -498,7 +498,7 @@ body.is-mobile .hometab-dashboard-content {
     font-weight: bold;
 }
 
-.hometab-search-result-subtitle {
+body .hometab-search-result-subtitle {
     color: var(--text-muted);
     font-size: 0.85em;
     margin-top: 4px;
@@ -507,19 +507,19 @@ body.is-mobile .hometab-dashboard-content {
     text-overflow: ellipsis;
 }
 
-.hometab-search-result-actions {
+body .hometab-search-result-actions {
     display: flex;
     gap: 6px;
     opacity: 0;
     transition: opacity 0.2s ease;
 }
 
-.hometab-search-result-item:hover .hometab-search-result-actions,
-.hometab-search-result-item.is-selected .hometab-search-result-actions {
+body .hometab-search-result-item:hover .hometab-search-result-actions,
+body .hometab-search-result-item.is-selected .hometab-search-result-actions {
     opacity: 1;
 }
 
-.hometab-search-qa-btn {
+body .hometab-search-qa-btn {
     padding: 6px;
     border-radius: 6px;
     color: var(--text-muted);
@@ -529,43 +529,43 @@ body.is-mobile .hometab-dashboard-content {
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
 }
-.hometab-search-qa-btn:hover {
+body .hometab-search-qa-btn:hover {
     color: var(--text-normal);
     background-color: var(--background-modifier-hover);
     border-color: var(--interactive-accent);
 }
-.hometab-search-qa-btn svg {
+body .hometab-search-qa-btn svg {
     width: 14px;
     height: 14px;
 }
 /* Quick Actions override */
-.hometab-widget.hometab-widget-quick-actions {
+body .hometab-widget.hometab-widget-quick-actions {
     background: transparent;
     border: none;
     padding: 4px 0;
     box-shadow: none;
 }
-.hometab-widget.hometab-widget-quick-actions .hometab-widget-header {
+body .hometab-widget.hometab-widget-quick-actions .hometab-widget-header {
     border-bottom: none;
     padding-bottom: 2px;
 }
-.hometab-widgets-grid.is-editing .hometab-widget.hometab-widget-quick-actions {
+body .hometab-widgets-grid.is-editing .hometab-widget.hometab-widget-quick-actions {
     background: var(--background-primary);
     border: 1px dashed var(--background-modifier-border);
     padding: 16px;
 }
-.hometab-widget.hometab-widget-quick-actions:hover {
+body .hometab-widget.hometab-widget-quick-actions:hover {
     box-shadow: none;
 }
 
-.hometab-section-header {
+body .hometab-section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin-bottom: 10px;
 }
 
-.hometab-section-menu-btn {
+body .hometab-section-menu-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -576,12 +576,12 @@ body.is-mobile .hometab-dashboard-content {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.hometab-section-menu-btn:hover {
+body .hometab-section-menu-btn:hover {
     background-color: var(--background-modifier-hover);
     color: var(--text-normal);
 }
 
-.hometab-section-title {
+body .hometab-section-title {
     font-size: 1.05em;
     font-weight: 600;
     color: var(--text-normal);
@@ -589,14 +589,14 @@ body.is-mobile .hometab-dashboard-content {
 }
 
 /* Workspace Launcher (formerly Quick Actions) */
-.hometab-quick-actions-grid {
+body .hometab-quick-actions-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 4px;
 }
 
-.hometab-quick-action-btn {
+body .hometab-quick-action-btn {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -612,25 +612,25 @@ body.is-mobile .hometab-dashboard-content {
     min-width: 75px;
 }
 
-.hometab-quick-action-btn:hover {
+body .hometab-quick-action-btn:hover {
     background-color: var(--background-secondary);
     transform: translateY(-3px) scale(1.02);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
     border-color: var(--interactive-accent);
 }
 
-.hometab-quick-action-btn.dragging {
+body .hometab-quick-action-btn.dragging {
     opacity: 0.4;
     transform: scale(0.95);
 }
 
-.hometab-quick-action-btn.drag-over {
+body .hometab-quick-action-btn.drag-over {
     border-color: var(--interactive-accent);
     background-color: var(--background-modifier-hover);
     transform: scale(1.05);
 }
 
-.hometab-quick-action-icon {
+body .hometab-quick-action-icon {
     width: 44px;
     height: 44px;
     border-radius: 50%;
@@ -641,11 +641,11 @@ body.is-mobile .hometab-dashboard-content {
     transition: transform 0.2s ease;
 }
 
-.hometab-quick-action-btn:hover .hometab-quick-action-icon {
+body .hometab-quick-action-btn:hover .hometab-quick-action-icon {
     transform: scale(1.1);
 }
 
-.hometab-quick-action-icon svg {
+body .hometab-quick-action-icon svg {
     width: 24px;
     height: 24px;
 }
@@ -655,19 +655,19 @@ body.is-mobile .hometab-dashboard-content {
 .color-orange { color: #f97316; }
 .color-blue { color: #3b82f6; }
 
-.hometab-quick-action-label {
+body .hometab-quick-action-label {
     font-size: 0.95em;
     font-weight: 500;
     text-align: center;
 }
 
 /* 12-Column Adaptive Grid */
-.hometab-grid-shell {
+body .hometab-grid-shell {
     position: relative;
     width: 100%;
 }
 
-.hometab-grid-guides {
+body .hometab-grid-guides {
     display: none;
     position: absolute;
     inset: 0;
@@ -677,18 +677,18 @@ body.is-mobile .hometab-dashboard-content {
     z-index: 1;
 }
 
-.hometab-grid-shell.is-editing .hometab-grid-guides {
+body .hometab-grid-shell.is-editing .hometab-grid-guides {
     display: grid;
 }
 
-.hometab-grid-guide-col {
+body .hometab-grid-guide-col {
     border-radius: 10px;
     border: 1px dashed rgba(139, 92, 246, 0.25);
     background: rgba(139, 92, 246, 0.04);
     height: 100%;
 }
 
-.hometab-widgets-grid {
+body .hometab-widgets-grid {
     position: relative;
     z-index: 2;
     display: grid;
@@ -699,7 +699,7 @@ body.is-mobile .hometab-dashboard-content {
     width: 100%;
 }
 
-.hometab-widget {
+body .hometab-widget {
     position: relative;
     grid-column: span var(--hometab-col-span, 4);
     background-color: var(--background-primary);
@@ -717,75 +717,75 @@ body.is-mobile .hometab-dashboard-content {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
 }
 
-.hometab-widget-body {
+body .hometab-widget-body {
     flex: 1;
     min-height: 0;
     min-width: 0;
 }
 
-.hometab-widget-task-kanban .hometab-widget-body,
-.hometab-widget-note-embed .hometab-widget-body {
+body .hometab-widget-task-kanban .hometab-widget-body,
+body .hometab-widget-note-embed .hometab-widget-body {
     max-height: 460px;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-width: thin;
 }
 
-.hometab-widget-body::-webkit-scrollbar {
+body .hometab-widget-body::-webkit-scrollbar {
     width: 4px;
 }
 
-.hometab-widget-body::-webkit-scrollbar-thumb {
+body .hometab-widget-body::-webkit-scrollbar-thumb {
     background: var(--background-modifier-border);
     border-radius: 999px;
 }
 
-.hometab-widget:hover {
+body .hometab-widget:hover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
 /* Drag and Drop Smooth Animation Styles */
 body.hometab-is-dragging * {
-    user-select: none !important;
+    user-select: none;
 }
 
-.hometab-widget-chosen {
-    opacity: 0.9 !important;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12) !important;
+body .hometab-widget-chosen {
+    opacity: 0.9;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
 }
 
-.hometab-widget-ghost {
-    opacity: 0.25 !important;
-    background-color: var(--background-secondary) !important;
-    border: 2px dashed var(--interactive-accent) !important;
-    box-shadow: none !important;
-    animation: none !important;
+body .hometab-widget-ghost {
+    opacity: 0.25;
+    background-color: var(--background-secondary);
+    border: 2px dashed var(--interactive-accent);
+    box-shadow: none;
+    animation: none;
 }
 
-.hometab-widget-drag,
-.hometab-widget-fallback {
-    opacity: 0.95 !important;
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2) !important;
-    border-color: var(--interactive-accent) !important;
-    cursor: grabbing !important;
-    z-index: 9999 !important;
-    animation: none !important;
-    transform: translate3d(var(--hometab-drag-dx, 0px), var(--hometab-drag-dy, 0px), 0) scale(1.02) !important;
-    pointer-events: none !important;
+body .hometab-widget-drag,
+body .hometab-widget-fallback {
+    opacity: 0.95;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
+    border-color: var(--interactive-accent);
+    cursor: grabbing;
+    z-index: 9999;
+    animation: none;
+    transform: translate3d(var(--hometab-drag-dx, 0px), var(--hometab-drag-dy, 0px), 0) scale(1.02);
+    pointer-events: none;
 }
 
-.hometab-widget-drag {
+body .hometab-widget-drag {
     position: fixed;
     margin: 0;
     box-sizing: border-box;
 }
 
-.hometab-is-dragging .hometab-widget {
-    animation: none !important;
-    opacity: 1 !important;
+body .hometab-is-dragging .hometab-widget {
+    animation: none;
+    opacity: 1;
 }
 
-.hometab-widget-header {
+body .hometab-widget-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -795,23 +795,23 @@ body.hometab-is-dragging * {
     flex-shrink: 0;
 }
 
-.hometab-widget-title-container {
+body .hometab-widget-title-container {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.hometab-widget-header-icon {
+body .hometab-widget-header-icon {
     color: var(--text-muted);
     display: flex;
     flex-shrink: 0;
 }
-.hometab-widget-header-icon svg {
+body .hometab-widget-header-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.hometab-widget-title {
+body .hometab-widget-title {
     font-size: 1em;
     font-weight: 600;
     margin: 0;
@@ -819,7 +819,7 @@ body.hometab-is-dragging * {
     min-width: 0;
 }
 
-.hometab-widget-action-link {
+body .hometab-widget-action-link {
     font-size: 0.84em;
     color: var(--interactive-accent);
     text-decoration: none;
@@ -828,19 +828,19 @@ body.hometab-is-dragging * {
     flex-shrink: 0;
 }
 
-.hometab-widget-action-link:hover {
+body .hometab-widget-action-link:hover {
     text-decoration: underline;
 }
 
 /* List Items (Recent Notes) */
-.hometab-recent-notes-list {
+body .hometab-recent-notes-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
     min-width: 0;
 }
 
-.hometab-list-item {
+body .hometab-list-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -850,22 +850,22 @@ body.hometab-is-dragging * {
     min-width: 0;
 }
 
-.hometab-list-item:hover {
+body .hometab-list-item:hover {
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-list-item-icon {
+body .hometab-list-item-icon {
     color: var(--text-muted);
     display: flex;
     flex-shrink: 0;
 }
 
-.hometab-list-item-icon svg {
+body .hometab-list-item-icon svg {
     width: 18px;
     height: 18px;
 }
 
-.hometab-list-item-info {
+body .hometab-list-item-info {
     flex: 1;
     min-width: 0;
     display: flex;
@@ -875,7 +875,7 @@ body.hometab-is-dragging * {
     overflow: hidden;
 }
 
-.hometab-list-item-title {
+body .hometab-list-item-title {
     font-size: 0.95em;
     color: var(--text-normal);
     font-weight: 500;
@@ -884,7 +884,7 @@ body.hometab-is-dragging * {
     text-overflow: ellipsis;
 }
 
-.hometab-list-item-meta {
+body .hometab-list-item-meta {
     font-size: 0.85em;
     color: var(--text-muted);
     flex-shrink: 0;
@@ -892,7 +892,7 @@ body.hometab-is-dragging * {
 }
 
 /* Empty States */
-.hometab-empty-state {
+body .hometab-empty-state {
     padding: 32px 16px;
     color: var(--text-muted);
     font-size: 0.9em;
@@ -904,23 +904,23 @@ body.hometab-is-dragging * {
     gap: 8px;
 }
 
-.hometab-empty-icon {
+body .hometab-empty-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     opacity: 0.5;
 }
-.hometab-empty-icon svg {
+body .hometab-empty-icon svg {
     width: 24px;
     height: 24px;
 }
 
-.hometab-empty-text {
+body .hometab-empty-text {
     font-weight: 500;
 }
 
 /* Rich Empty States */
-.hometab-rich-empty-state {
+body .hometab-rich-empty-state {
     padding: 20px 12px;
     display: flex;
     flex-direction: column;
@@ -932,7 +932,7 @@ body.hometab-is-dragging * {
     box-sizing: border-box;
 }
 
-.hometab-empty-icon-badge {
+body .hometab-empty-icon-badge {
     width: 44px;
     height: 44px;
     border-radius: 50%;
@@ -945,25 +945,25 @@ body.hometab-is-dragging * {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
-.hometab-empty-icon-badge svg {
+body .hometab-empty-icon-badge svg {
     width: 22px;
     height: 22px;
 }
 
-.hometab-empty-title {
+body .hometab-empty-title {
     font-size: 1.02em;
     font-weight: 600;
     color: var(--text-normal);
 }
 
-.hometab-empty-guidance {
+body .hometab-empty-guidance {
     font-size: 0.85em;
     color: var(--text-muted);
     line-height: 1.45;
     max-width: 280px;
 }
 
-.hometab-empty-action-btn {
+body .hometab-empty-action-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -979,34 +979,34 @@ body.hometab-is-dragging * {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-.hometab-empty-action-btn:hover {
+body .hometab-empty-action-btn:hover {
     transform: translateY(-2px) scale(1.03);
     opacity: 0.92;
 }
 
-.hometab-empty-action-btn .hometab-btn-icon {
+body .hometab-empty-action-btn .hometab-btn-icon {
     display: flex;
     align-items: center;
 }
 
-.hometab-empty-action-btn .hometab-btn-icon svg {
+body .hometab-empty-action-btn .hometab-btn-icon svg {
     width: 14px;
     height: 14px;
 }
 
-.hometab-glass-mode .hometab-empty-icon-badge {
-    background-color: rgba(255, 255, 255, 0.08) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
+body .hometab-glass-mode .hometab-empty-icon-badge {
+    background-color: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
 /* Backlinks Widget */
-.hometab-backlinks-list {
+body .hometab-backlinks-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.hometab-backlink-item {
+body .hometab-backlink-item {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -1019,13 +1019,13 @@ body.hometab-is-dragging * {
     transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.hometab-backlink-item:hover {
+body .hometab-backlink-item:hover {
     background-color: var(--background-modifier-hover);
     transform: translateX(4px);
     border-color: var(--interactive-accent);
 }
 
-.hometab-backlink-icon {
+body .hometab-backlink-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1033,12 +1033,12 @@ body.hometab-is-dragging * {
     flex-shrink: 0;
 }
 
-.hometab-backlink-icon svg {
+body .hometab-backlink-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.hometab-backlink-title {
+body .hometab-backlink-title {
     flex: 1;
     min-width: 0;
     font-size: 0.95em;
@@ -1049,7 +1049,7 @@ body.hometab-is-dragging * {
     text-overflow: ellipsis;
 }
 
-.hometab-backlink-badge {
+body .hometab-backlink-badge {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -1064,34 +1064,34 @@ body.hometab-is-dragging * {
     white-space: nowrap;
 }
 
-.hometab-backlink-badge-icon {
+body .hometab-backlink-badge-icon {
     display: flex;
     align-items: center;
 }
 
-.hometab-backlink-badge-icon svg {
+body .hometab-backlink-badge-icon svg {
     width: 11px;
     height: 11px;
 }
 
-.hometab-glass-mode .hometab-backlink-item {
-    background-color: rgba(255, 255, 255, 0.05) !important;
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+body .hometab-glass-mode .hometab-backlink-item {
+    background-color: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
-.hometab-glass-mode .hometab-backlink-item:hover {
-    background-color: rgba(255, 255, 255, 0.12) !important;
+body .hometab-glass-mode .hometab-backlink-item:hover {
+    background-color: rgba(255, 255, 255, 0.12);
 }
 
 /* Tags Widget */
-.hometab-tags-grid {
+body .hometab-tags-grid {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-items: center;
 }
 
-.hometab-tag-pill {
+body .hometab-tag-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1105,23 +1105,23 @@ body.hometab-is-dragging * {
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
-.hometab-tag-pill:hover {
+body .hometab-tag-pill:hover {
     transform: translateY(-2px) scale(1.04);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
 }
 
-.hometab-tag-icon {
+body .hometab-tag-icon {
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
 }
-.hometab-tag-icon svg {
+body .hometab-tag-icon svg {
     width: 13px;
     height: 13px;
 }
 
-.hometab-tag-name {
+body .hometab-tag-name {
     font-size: 0.88em;
     font-weight: 600;
     letter-spacing: 0.2px;
@@ -1131,7 +1131,7 @@ body.hometab-is-dragging * {
     min-width: 0;
 }
 
-.hometab-tag-count {
+body .hometab-tag-count {
     font-size: 0.75em;
     font-weight: 700;
     padding: 2px 6px;
@@ -1144,7 +1144,7 @@ body.hometab-is-dragging * {
 }
 
 /* Tasks Widget / Daily Note */
-.hometab-daily-note-subheader {
+body .hometab-daily-note-subheader {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1152,22 +1152,22 @@ body.hometab-is-dragging * {
     cursor: pointer;
 }
 
-.hometab-task-item.is-completed {
+body .hometab-task-item.is-completed {
     opacity: 0.5;
     text-decoration: line-through;
 }
 
-.hometab-daily-note-icon {
+body .hometab-daily-note-icon {
     display: flex;
     color: var(--text-muted);
 }
 
-.hometab-daily-note-icon svg {
+body .hometab-daily-note-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.hometab-add-task-btn {
+body .hometab-add-task-btn {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1179,28 +1179,28 @@ body.hometab-is-dragging * {
     border-radius: 6px;
 }
 
-.hometab-add-task-btn:hover {
+body .hometab-add-task-btn:hover {
     color: var(--text-normal);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-add-task-icon {
+body .hometab-add-task-icon {
     display: flex;
 }
 
-.hometab-add-task-icon svg {
+body .hometab-add-task-icon svg {
     width: 14px;
     height: 14px;
 }
 
-.hometab-tasks-list {
+body .hometab-tasks-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
     overflow-y: auto;
 }
 
-.hometab-task-item {
+body .hometab-task-item {
     display: flex;
     align-items: flex-start;
     gap: 12px;
@@ -1211,16 +1211,16 @@ body.hometab-is-dragging * {
     transition: background 0.15s ease, opacity 0.2s ease;
 }
 
-.hometab-task-item:hover {
+body .hometab-task-item:hover {
     background: var(--background-secondary-alt);
 }
 
-.hometab-task-checkbox {
+body .hometab-task-checkbox {
     margin-top: 2px;
     cursor: pointer;
 }
 
-.hometab-task-info {
+body .hometab-task-info {
     flex: 1;
     display: flex;
     flex-direction: column;
@@ -1228,13 +1228,13 @@ body.hometab-is-dragging * {
     cursor: pointer;
 }
 
-.hometab-task-text {
+body .hometab-task-text {
     font-size: 0.95em;
     color: var(--text-normal);
     font-weight: 500;
 }
 
-.hometab-task-meta {
+body .hometab-task-meta {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1244,13 +1244,13 @@ body.hometab-is-dragging * {
 }
 
 /* Draggable state */
-.hometab-widget.dragging {
+body .hometab-widget.dragging {
     opacity: 0.5;
     border-color: var(--interactive-accent);
 }
 
 /* Quick Settings Menu */
-.hometab-quick-settings-btn {
+body .hometab-quick-settings-btn {
     position: absolute;
     top: 16px;
     right: 24px;
@@ -1263,35 +1263,35 @@ body.hometab-is-dragging * {
     color: var(--text-normal);
     cursor: pointer;
     z-index: 1000;
-    background-color: var(--background-secondary) !important;
-    border: 1px solid var(--background-modifier-border) !important;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
     padding: 0;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.hometab-quick-settings-btn svg {
+body .hometab-quick-settings-btn svg {
     pointer-events: none;
     width: 18px;
     height: 18px;
 }
 
-.hometab-quick-settings-btn:hover {
-    background-color: var(--background-modifier-hover) !important;
-    border-color: var(--interactive-accent) !important;
+body .hometab-quick-settings-btn:hover {
+    background-color: var(--background-modifier-hover);
+    border-color: var(--interactive-accent);
     color: var(--text-normal);
     transform: translateY(-1px);
 }
 
-.hometab-quick-settings-btn.is-active {
-    background-color: var(--background-secondary) !important;
+body .hometab-quick-settings-btn.is-active {
+    background-color: var(--background-secondary);
     color: var(--text-normal);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-.hometab-quick-settings-dropdown {
+body .hometab-quick-settings-dropdown {
     position: absolute;
     top: 56px;
     right: 24px;
@@ -1308,20 +1308,20 @@ body.hometab-is-dragging * {
     z-index: 1000;
 }
 
-.hometab-quick-settings-dropdown::-webkit-scrollbar {
+body .hometab-quick-settings-dropdown::-webkit-scrollbar {
     width: 5px;
 }
 
-.hometab-quick-settings-dropdown::-webkit-scrollbar-thumb {
+body .hometab-quick-settings-dropdown::-webkit-scrollbar-thumb {
     background: var(--background-modifier-border);
     border-radius: 999px;
 }
 
-.hometab-quick-settings-dropdown.hidden {
+body .hometab-quick-settings-dropdown.hidden {
     display: none;
 }
 
-.hometab-quick-settings-header {
+body .hometab-quick-settings-header {
     padding: 8px 14px 6px 14px;
     font-size: 0.72em;
     font-weight: 600;
@@ -1330,19 +1330,19 @@ body.hometab-is-dragging * {
     letter-spacing: 0.08em;
 }
 
-.hometab-settings-divider {
+body .hometab-settings-divider {
     border: none;
     border-top: 1px solid var(--background-modifier-border);
     margin: 6px 0;
 }
 
-.hometab-settings-input-wrapper {
+body .hometab-settings-input-wrapper {
     padding: 4px 12px 8px 12px;
 }
 
-.hometab-settings-text-input {
+body .hometab-settings-text-input {
     width: 100%;
-    padding: 5px 10px !important;
+    padding: 5px 10px;
     font-size: 0.85em;
     border-radius: 6px;
     border: 1px solid var(--background-modifier-border);
@@ -1350,24 +1350,24 @@ body.hometab-is-dragging * {
     color: var(--text-normal);
 }
 
-.hometab-settings-slider-wrapper {
+body .hometab-settings-slider-wrapper {
     padding: 4px 12px 8px 12px;
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.hometab-settings-label {
+body .hometab-settings-label {
     font-size: 0.85em;
     color: var(--text-muted);
 }
 
-.hometab-settings-slider {
+body .hometab-settings-slider {
     flex-grow: 1;
     cursor: pointer;
 }
 
-.hometab-quick-settings-item {
+body .hometab-quick-settings-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1379,11 +1379,11 @@ body.hometab-is-dragging * {
     cursor: pointer;
 }
 
-.hometab-quick-settings-item:hover {
+body .hometab-quick-settings-item:hover {
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-toggle-checkbox {
+body .hometab-toggle-checkbox {
     cursor: pointer;
     width: 15px;
     height: 15px;
@@ -1391,44 +1391,44 @@ body.hometab-is-dragging * {
 }
 
 /* Glassmorphism Mode */
-.hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
-.hometab-glass-mode .hometab-search-input,
-.hometab-glass-mode .hometab-quick-action-btn {
-    background-color: rgba(0, 0, 0, 0.45) !important;
+body .hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
+body .hometab-glass-mode .hometab-search-input,
+body .hometab-glass-mode .hometab-quick-action-btn {
+    background-color: rgba(0, 0, 0, 0.45);
     backdrop-filter: blur(24px) saturate(1.2);
     -webkit-backdrop-filter: blur(24px) saturate(1.2);
-    border: 1px solid rgba(255, 255, 255, 0.1) !important;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
 }
 
-.hometab-glass-mode .hometab-quick-action-btn:hover {
-    background-color: rgba(0, 0, 0, 0.6) !important;
+body .hometab-glass-mode .hometab-quick-action-btn:hover {
+    background-color: rgba(0, 0, 0, 0.6);
 }
 
 body.theme-light .hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
 body.theme-light .hometab-glass-mode .hometab-search-input,
 body.theme-light .hometab-glass-mode .hometab-quick-action-btn {
-    background-color: rgba(255, 255, 255, 0.5) !important;
-    border: 1px solid rgba(255, 255, 255, 0.4) !important;
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1) !important;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
 }
 
 body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
-    background-color: rgba(255, 255, 255, 0.75) !important;
+    background-color: rgba(255, 255, 255, 0.75);
 }
 
 /* Prompt Modal */
-.hometab-prompt-modal-wrapper .modal {
-    width: 380px !important;
-    max-width: 90vw !important;
-    padding: 0 !important;
-    border-radius: 16px !important;
-    overflow: hidden !important;
+body .hometab-prompt-modal-wrapper .modal {
+    width: 380px;
+    max-width: 90vw;
+    padding: 0;
+    border-radius: 16px;
+    overflow: hidden;
     border: 1px solid var(--background-modifier-border);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4) !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4);
 }
 
-.hometab-prompt-modal-container {
+body .hometab-prompt-modal-container {
     padding: 24px;
     width: 100%;
     box-sizing: border-box;
@@ -1437,43 +1437,43 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     gap: 12px;
 }
 
-.hometab-prompt-title {
+body .hometab-prompt-title {
     font-size: 1.25em;
     font-weight: 700;
     margin: 0;
     color: var(--text-normal);
 }
 
-.hometab-prompt-subtitle {
+body .hometab-prompt-subtitle {
     font-size: 0.9em;
     color: var(--text-muted);
     margin: 0 0 4px 0;
 }
 
-.hometab-prompt-input {
+body .hometab-prompt-input {
     width: 100%;
-    padding: 10px 14px !important;
+    padding: 10px 14px;
     font-size: 0.95em;
     border-radius: 10px;
     border: 1px solid var(--background-modifier-border);
     background-color: var(--background-secondary);
     color: var(--text-normal);
-    box-sizing: border-box !important;
+    box-sizing: border-box;
 }
 
-.hometab-prompt-input:focus {
+body .hometab-prompt-input:focus {
     border-color: var(--interactive-accent);
     outline: none;
 }
 
-.hometab-prompt-btn-container {
+body .hometab-prompt-btn-container {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
     margin-top: 8px;
 }
 
-.hometab-prompt-btn-secondary {
+body .hometab-prompt-btn-secondary {
     padding: 8px 16px;
     border-radius: 10px;
     font-size: 0.88em;
@@ -1485,12 +1485,12 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.hometab-prompt-btn-secondary:hover {
+body .hometab-prompt-btn-secondary:hover {
     background-color: var(--background-modifier-hover);
     color: var(--text-normal);
 }
 
-.hometab-prompt-btn-primary {
+body .hometab-prompt-btn-primary {
     padding: 8px 18px;
     border-radius: 10px;
     font-size: 0.88em;
@@ -1503,12 +1503,12 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3);
 }
 
-.hometab-prompt-btn-primary:hover {
+body .hometab-prompt-btn-primary:hover {
     transform: translateY(-1px);
     opacity: 0.92;
 }
 
-.hometab-prompt-btn-danger {
+body .hometab-prompt-btn-danger {
     padding: 8px 14px;
     border-radius: 10px;
     font-size: 0.88em;
@@ -1521,25 +1521,25 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.hometab-prompt-btn-danger:hover {
+body .hometab-prompt-btn-danger:hover {
     background-color: rgba(239, 68, 68, 0.22);
     border-color: rgba(239, 68, 68, 0.6);
 }
 
 /* Continue Working Widget */
-.hometab-widget-continue-working {
+body .hometab-widget-continue-working {
     display: flex;
     flex-direction: column;
     gap: 16px;
 }
 
-.hometab-continue-working-content {
+body .hometab-continue-working-content {
     display: flex;
     flex-direction: column;
     gap: 20px;
 }
 
-.hometab-cw-hero {
+body .hometab-cw-hero {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1551,7 +1551,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     border-radius: 12px;
 }
 
-.hometab-cw-hero-info {
+body .hometab-cw-hero-info {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -1559,7 +1559,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     flex: 1 1 180px;
 }
 
-.hometab-cw-hero-badge {
+body .hometab-cw-hero-badge {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1569,19 +1569,19 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     letter-spacing: 0.5px;
 }
 
-.hometab-cw-hero-title {
+body .hometab-cw-hero-title {
     font-size: 1.35em;
     font-weight: 600;
     color: var(--text-normal);
     overflow-wrap: anywhere;
 }
 
-.hometab-cw-hero-subtitle {
+body .hometab-cw-hero-subtitle {
     font-size: 0.9em;
     color: var(--text-muted);
 }
 
-.hometab-cw-resume-btn {
+body .hometab-cw-resume-btn {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -1598,18 +1598,18 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     box-shadow: 0 4px 15px rgba(123, 97, 255, 0.3);
 }
 
-.hometab-cw-resume-btn:hover {
+body .hometab-cw-resume-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(123, 97, 255, 0.4);
 }
 
-.hometab-cw-grid {
+body .hometab-cw-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
     gap: 12px;
 }
 
-.hometab-cw-card {
+body .hometab-cw-card {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -1622,13 +1622,13 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
-.hometab-cw-card:hover {
+body .hometab-cw-card:hover {
     background: var(--background-secondary-alt);
     border-color: var(--interactive-accent);
     transform: translateY(-1px);
 }
 
-.hometab-cw-card-icon {
+body .hometab-cw-card-icon {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1640,7 +1640,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     flex-shrink: 0;
 }
 
-.hometab-cw-card-text {
+body .hometab-cw-card-text {
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -1649,13 +1649,13 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     overflow: hidden;
 }
 
-.hometab-cw-card-title {
+body .hometab-cw-card-title {
     font-size: 0.85em;
     font-weight: 600;
     color: var(--text-muted);
 }
 
-.hometab-cw-card-meta {
+body .hometab-cw-card-meta {
     font-size: 0.95em;
     color: var(--text-normal);
     white-space: nowrap;
@@ -1664,18 +1664,18 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 }
 
 /* Wallpaper Module */
-.hometab-wallpaper-input-wrapper {
+body .hometab-wallpaper-input-wrapper {
     display: flex;
     gap: 8px;
     align-items: center;
 }
 
-.hometab-wallpaper-input-wrapper .hometab-settings-text-input {
+body .hometab-wallpaper-input-wrapper .hometab-settings-text-input {
     flex: 1;
 }
 
-.hometab-wallpaper-set-btn,
-.hometab-wallpaper-local-btn {
+body .hometab-wallpaper-set-btn,
+body .hometab-wallpaper-local-btn {
     padding: 5px 10px;
     border-radius: 6px;
     background-color: var(--background-secondary);
@@ -1687,25 +1687,25 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     align-items: center;
     justify-content: center;
 }
-.hometab-wallpaper-local-btn {
+body .hometab-wallpaper-local-btn {
     padding: 5px 6px;
 }
-.hometab-wallpaper-set-btn:hover,
-.hometab-wallpaper-local-btn:hover {
+body .hometab-wallpaper-set-btn:hover,
+body .hometab-wallpaper-local-btn:hover {
     background-color: var(--background-modifier-hover);
     border-color: var(--interactive-accent);
 }
-.hometab-wallpaper-file-input {
+body .hometab-wallpaper-file-input {
     display: none;
 }
-.hometab-wallpaper-gallery {
+body .hometab-wallpaper-gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
     margin: 4px 0 8px 0;
     padding: 0 12px;
 }
-.hometab-wallpaper-thumbnail {
+body .hometab-wallpaper-thumbnail {
     aspect-ratio: 16 / 9;
     background-size: cover;
     background-position: center;
@@ -1714,13 +1714,13 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     position: relative;
     border: 2px solid transparent;
 }
-.hometab-wallpaper-thumbnail:hover {
+body .hometab-wallpaper-thumbnail:hover {
     border-color: var(--text-muted);
 }
-.hometab-wallpaper-thumbnail.active {
+body .hometab-wallpaper-thumbnail.active {
     border-color: var(--interactive-accent);
 }
-.hometab-wallpaper-delete-btn {
+body .hometab-wallpaper-delete-btn {
     position: absolute;
     top: 4px;
     right: 4px;
@@ -1734,24 +1734,24 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     justify-content: center;
     opacity: 0;
 }
-.hometab-wallpaper-thumbnail:hover .hometab-wallpaper-delete-btn {
+body .hometab-wallpaper-thumbnail:hover .hometab-wallpaper-delete-btn {
     opacity: 1;
 }
-.hometab-wallpaper-delete-btn:hover {
+body .hometab-wallpaper-delete-btn:hover {
     background: rgba(255, 60, 60, 0.9);
 }
-.hometab-wallpaper-delete-btn svg {
+body .hometab-wallpaper-delete-btn svg {
     width: 12px;
     height: 12px;
 }
-.hometab-settings-dropdown-wrapper {
+body .hometab-settings-dropdown-wrapper {
     display: flex;
     align-items: center;
     justify-content: space-between;
     margin: 4px 0;
     padding: 0 12px;
 }
-.hometab-settings-select {
+body .hometab-settings-select {
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     color: var(--text-normal);
@@ -1765,7 +1765,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
    Multi-Page Top Bar & Edit Mode Controls
    ========================================================================== */
 
-.hometab-topbar {
+body .hometab-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1775,7 +1775,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     flex-wrap: wrap;
 }
 
-.hometab-page-tabs-bar {
+body .hometab-page-tabs-bar {
     display: flex;
     align-items: center;
     gap: 6px;
@@ -1783,7 +1783,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     min-width: 0;
 }
 
-.hometab-page-tab {
+body .hometab-page-tab {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1798,28 +1798,28 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
-.hometab-page-tab:hover {
+body .hometab-page-tab:hover {
     color: var(--text-normal);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-page-tab.is-active {
+body .hometab-page-tab.is-active {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
     border-color: var(--interactive-accent);
     box-shadow: 0 3px 10px rgba(123, 97, 255, 0.28);
 }
 
-.hometab-page-tab.is-dragging {
+body .hometab-page-tab.is-dragging {
     opacity: 0.4;
 }
 
-.hometab-page-tab.is-drag-over {
+body .hometab-page-tab.is-drag-over {
     border-color: var(--interactive-accent);
     transform: scale(1.04);
 }
 
-.hometab-page-add-btn {
+body .hometab-page-add-btn {
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -1832,20 +1832,20 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     cursor: pointer;
 }
 
-.hometab-page-add-btn:hover {
+body .hometab-page-add-btn:hover {
     color: var(--text-normal);
     border-color: var(--interactive-accent);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-topbar-actions {
+body .hometab-topbar-actions {
     display: flex;
     align-items: center;
     gap: 8px;
     margin-left: auto;
 }
 
-.hometab-topbar-btn {
+body .hometab-topbar-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -1860,23 +1860,23 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
-.hometab-topbar-btn:hover {
+body .hometab-topbar-btn:hover {
     border-color: var(--interactive-accent);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-topbar-btn.is-active {
+body .hometab-topbar-btn.is-active {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
     border-color: var(--interactive-accent);
 }
 
-.hometab-topbar-btn-icon {
+body .hometab-topbar-btn-icon {
     display: inline-flex;
     align-items: center;
 }
 
-.hometab-topbar-btn-icon svg {
+body .hometab-topbar-btn-icon svg {
     width: 14px;
     height: 14px;
 }
@@ -1885,18 +1885,18 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
    Widget Card Chrome, Drag Grip, Edit Toolbar, Resize Handle & Size Badge
    ========================================================================== */
 
-.hometab-widget-title-container {
+body .hometab-widget-title-container {
     min-width: 0;
     flex: 1;
 }
 
-.hometab-widget-title {
+body .hometab-widget-title {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
-.hometab-drag-grip {
+body .hometab-drag-grip {
     display: none;
     color: var(--text-muted);
     cursor: grab;
@@ -1904,90 +1904,90 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     align-items: center;
 }
 
-.hometab-drag-grip svg {
+body .hometab-drag-grip svg {
     width: 15px;
     height: 15px;
 }
 
-.hometab-widgets-grid.is-editing .hometab-drag-grip {
+body .hometab-widgets-grid.is-editing .hometab-drag-grip {
     display: inline-flex;
 }
 
-.hometab-widgets-grid.is-editing .hometab-widget-header {
+body .hometab-widgets-grid.is-editing .hometab-widget-header {
     cursor: grab;
     touch-action: none;
 }
 
-.hometab-widget-header-right {
+body .hometab-widget-header-right {
     display: flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
 }
 
-.hometab-widget-custom-actions {
+body .hometab-widget-custom-actions {
     display: flex;
     align-items: center;
     gap: 2px;
 }
 
-.hometab-widget-icon-btn {
+body .hometab-widget-icon-btn {
     width: 26px;
     height: 26px;
     padding: 0;
     border: none;
     border-radius: 6px;
-    background: transparent !important;
+    background: transparent;
     color: var(--text-muted);
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    box-shadow: none !important;
+    box-shadow: none;
     transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
-.hometab-widget-icon-btn svg {
+body .hometab-widget-icon-btn svg {
     width: 14px;
     height: 14px;
     pointer-events: none;
 }
 
-.hometab-widget-icon-btn:hover {
-    background-color: var(--background-modifier-hover) !important;
+body .hometab-widget-icon-btn:hover {
+    background-color: var(--background-modifier-hover);
     color: var(--text-normal);
 }
 
-.hometab-widget-icon-btn.is-danger:hover {
+body .hometab-widget-icon-btn.is-danger:hover {
     color: var(--text-error, #ef4444);
-    background-color: rgba(239, 68, 68, 0.12) !important;
+    background-color: rgba(239, 68, 68, 0.12);
 }
 
-.hometab-widget-gear-btn {
+body .hometab-widget-gear-btn {
     opacity: 0.45;
 }
 
-.hometab-widget:hover .hometab-widget-gear-btn,
-.hometab-widgets-grid.is-editing .hometab-widget-gear-btn {
+body .hometab-widget:hover .hometab-widget-gear-btn,
+body .hometab-widgets-grid.is-editing .hometab-widget-gear-btn {
     opacity: 1;
 }
 
-.hometab-widget-edit-toolbar {
+body .hometab-widget-edit-toolbar {
     display: none;
     align-items: center;
     gap: 2px;
 }
 
-.hometab-widgets-grid.is-editing .hometab-widget-edit-toolbar {
+body .hometab-widgets-grid.is-editing .hometab-widget-edit-toolbar {
     display: flex;
 }
 
-.hometab-widgets-grid.is-editing .hometab-widget {
+body .hometab-widgets-grid.is-editing .hometab-widget {
     border-style: dashed;
     border-color: rgba(139, 92, 246, 0.4);
 }
 
-.hometab-widget-edit-footer {
+body .hometab-widget-edit-footer {
     display: none;
     align-items: center;
     justify-content: space-between;
@@ -1999,22 +1999,22 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     flex-shrink: 0;
 }
 
-.hometab-widgets-grid.is-editing .hometab-widget-edit-footer {
+body .hometab-widgets-grid.is-editing .hometab-widget-edit-footer {
     display: flex;
 }
 
-.hometab-size-stepper {
+body .hometab-size-stepper {
     display: inline-flex;
     align-items: center;
     gap: 4px;
 }
 
-.hometab-size-stepper-label {
+body .hometab-size-stepper-label {
     font-weight: 700;
     margin-right: 2px;
 }
 
-.hometab-size-step-btn {
+body .hometab-size-step-btn {
     width: 22px;
     height: 22px;
     padding: 0;
@@ -2029,22 +2029,22 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     justify-content: center;
 }
 
-.hometab-size-step-btn:hover {
+body .hometab-size-step-btn:hover {
     border-color: var(--interactive-accent);
 }
 
-.hometab-size-footer-readout {
+body .hometab-size-footer-readout {
     font-weight: 600;
     color: var(--text-normal);
 }
 
-.hometab-auto-h-btn {
-    width: auto !important;
-    padding: 0 8px !important;
+body .hometab-auto-h-btn {
+    width: auto;
+    padding: 0 8px;
     font-size: 0.9em;
 }
 
-.hometab-resize-handle {
+body .hometab-resize-handle {
     display: none;
     position: absolute;
     right: 7px;
@@ -2062,31 +2062,31 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     z-index: 20;
 }
 
-.hometab-resize-handle svg {
+body .hometab-resize-handle svg {
     width: 12px;
     height: 12px;
 }
 
-.hometab-resize-handle:focus {
+body .hometab-resize-handle:focus {
     outline: 2px solid var(--interactive-accent);
 }
 
-.hometab-widgets-grid.is-editing .hometab-resize-handle {
+body .hometab-widgets-grid.is-editing .hometab-resize-handle {
     display: inline-flex;
 }
 
-.hometab-widget-resizing {
-    border-color: var(--interactive-accent) !important;
-    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25) !important;
+body .hometab-widget-resizing {
+    border-color: var(--interactive-accent);
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25);
     z-index: 15;
 }
 
 body.hometab-is-resizing * {
-    user-select: none !important;
-    cursor: nwse-resize !important;
+    user-select: none;
+    cursor: nwse-resize;
 }
 
-.hometab-size-badge {
+body .hometab-size-badge {
     position: absolute;
     right: 12px;
     bottom: 32px;
@@ -2101,7 +2101,7 @@ body.hometab-is-resizing * {
     z-index: 30;
 }
 
-.hometab-drop-marker {
+body .hometab-drop-marker {
     position: fixed;
     border-radius: 999px;
     background-color: var(--interactive-accent);
@@ -2110,23 +2110,23 @@ body.hometab-is-resizing * {
     z-index: 9998;
 }
 
-.hometab-drop-marker.is-horizontal {
+body .hometab-drop-marker.is-horizontal {
     height: 4px;
 }
 
-.hometab-drop-marker.is-vertical {
+body .hometab-drop-marker.is-vertical {
     width: 4px;
 }
 
-.hometab-hidden {
-    display: none !important;
+body .hometab-hidden {
+    display: none;
 }
 
-.hometab-fullwidth-textarea {
+body .hometab-fullwidth-textarea {
     width: 100%;
 }
 
-.hometab-page-empty-state {
+body .hometab-page-empty-state {
     grid-column: 1 / -1;
     grid-row: span 6;
     display: flex;
@@ -2144,7 +2144,7 @@ body.hometab-is-resizing * {
    Recent Notes Folder Subtitle
    ========================================================================== */
 
-.hometab-list-item-text-col {
+body .hometab-list-item-text-col {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -2153,7 +2153,7 @@ body.hometab-is-resizing * {
     overflow: hidden;
 }
 
-.hometab-list-item-folder {
+body .hometab-list-item-folder {
     font-size: 0.76em;
     color: var(--text-muted);
     white-space: nowrap;
@@ -2161,36 +2161,36 @@ body.hometab-is-resizing * {
     text-overflow: ellipsis;
 }
 
-.hometab-task-item,
-.hometab-task-info,
-.hometab-task-text,
-.hometab-habit-item,
-.hometab-habit-name,
-.hometab-kanban-card-text,
-.hometab-countdown-title,
-.hometab-countdown-subtitle,
-.hometab-quote-text,
-.hometab-note-embed-body {
+body .hometab-task-item,
+body .hometab-task-info,
+body .hometab-task-text,
+body .hometab-habit-item,
+body .hometab-habit-name,
+body .hometab-kanban-card-text,
+body .hometab-countdown-title,
+body .hometab-countdown-subtitle,
+body .hometab-quote-text,
+body .hometab-note-embed-body {
     min-width: 0;
     overflow-wrap: anywhere;
     word-break: break-word;
 }
 
-.hometab-note-embed-body img,
-.hometab-note-embed-body pre,
-.hometab-note-embed-body table {
+body .hometab-note-embed-body img,
+body .hometab-note-embed-body pre,
+body .hometab-note-embed-body table {
     max-width: 100%;
     overflow-x: auto;
 }
 
-.hometab-vstat-tile {
+body .hometab-vstat-tile {
     min-width: 0;
     overflow: hidden;
 }
 
 @media screen and (max-width: 1120px) {
-    .hometab-dashboard-content {
-        padding: 36px 28px 60px 28px !important;
+    body .hometab-dashboard-content {
+        padding: 36px 28px 60px 28px;
     }
 }
 
@@ -2198,12 +2198,12 @@ body.hometab-is-resizing * {
    Quick Access Widget
    ========================================================================== */
 
-.hometab-qa-tiles-grid {
+body .hometab-qa-tiles-grid {
     display: grid;
     gap: 10px;
 }
 
-.hometab-qa-tile {
+body .hometab-qa-tile {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2218,17 +2218,17 @@ body.hometab-is-resizing * {
     transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
 }
 
-.hometab-qa-tile:hover {
+body .hometab-qa-tile:hover {
     transform: translateY(-2px);
     border-color: var(--interactive-accent);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-qa-tile.is-missing {
+body .hometab-qa-tile.is-missing {
     opacity: 0.55;
 }
 
-.hometab-qa-tile-icon {
+body .hometab-qa-tile-icon {
     width: 36px;
     height: 36px;
     border-radius: 10px;
@@ -2239,12 +2239,12 @@ body.hometab-is-resizing * {
     color: var(--interactive-accent);
 }
 
-.hometab-qa-tile-icon svg {
+body .hometab-qa-tile-icon svg {
     width: 18px;
     height: 18px;
 }
 
-.hometab-qa-tile-label {
+body .hometab-qa-tile-label {
     font-size: 0.84em;
     font-weight: 600;
     width: 100%;
@@ -2257,7 +2257,7 @@ body.hometab-is-resizing * {
    Countdown & Anniversaries Widget
    ========================================================================== */
 
-.hometab-countdown-card {
+body .hometab-countdown-card {
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -2265,7 +2265,7 @@ body.hometab-is-resizing * {
     gap: 8px;
 }
 
-.hometab-countdown-top {
+body .hometab-countdown-top {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2273,12 +2273,12 @@ body.hometab-is-resizing * {
     flex-wrap: wrap;
 }
 
-.hometab-countdown-title {
+body .hometab-countdown-title {
     font-size: 1.05em;
     font-weight: 700;
 }
 
-.hometab-countdown-date-badge {
+body .hometab-countdown-date-badge {
     font-size: 0.76em;
     padding: 3px 9px;
     border-radius: 999px;
@@ -2287,13 +2287,13 @@ body.hometab-is-resizing * {
     color: var(--text-muted);
 }
 
-.hometab-countdown-metric {
+body .hometab-countdown-metric {
     display: flex;
     align-items: baseline;
     gap: 8px;
 }
 
-.hometab-countdown-number {
+body .hometab-countdown-number {
     font-size: 2.3em;
     font-weight: 800;
     line-height: 1.1;
@@ -2301,13 +2301,13 @@ body.hometab-is-resizing * {
     font-variant-numeric: tabular-nums;
 }
 
-.hometab-countdown-unit {
+body .hometab-countdown-unit {
     font-size: 0.92em;
     font-weight: 600;
     color: var(--text-muted);
 }
 
-.hometab-countdown-subtitle {
+body .hometab-countdown-subtitle {
     font-size: 0.84em;
     color: var(--text-muted);
 }
@@ -2316,14 +2316,14 @@ body.hometab-is-resizing * {
    Pomodoro Clock Widget
    ========================================================================== */
 
-.hometab-pomo-container {
+body .hometab-pomo-container {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 10px;
 }
 
-.hometab-pomo-phases {
+body .hometab-pomo-phases {
     display: flex;
     gap: 4px;
     background-color: var(--background-secondary);
@@ -2332,7 +2332,7 @@ body.hometab-is-resizing * {
     border: 1px solid var(--background-modifier-border);
 }
 
-.hometab-pomo-phase-btn {
+body .hometab-pomo-phase-btn {
     border: none;
     background: transparent;
     color: var(--text-muted);
@@ -2344,12 +2344,12 @@ body.hometab-is-resizing * {
     box-shadow: none;
 }
 
-.hometab-pomo-phase-btn.is-active {
+body .hometab-pomo-phase-btn.is-active {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
 }
 
-.hometab-pomo-ring-wrap {
+body .hometab-pomo-ring-wrap {
     position: relative;
     width: 124px;
     height: 124px;
@@ -2358,19 +2358,19 @@ body.hometab-is-resizing * {
     justify-content: center;
 }
 
-.hometab-pomo-svg {
+body .hometab-pomo-svg {
     width: 124px;
     height: 124px;
     transform: rotate(-90deg);
 }
 
-.hometab-pomo-ring-track {
+body .hometab-pomo-ring-track {
     fill: none;
     stroke: var(--background-modifier-border);
     stroke-width: 8;
 }
 
-.hometab-pomo-ring-progress {
+body .hometab-pomo-ring-progress {
     fill: none;
     stroke: var(--interactive-accent);
     stroke-width: 8;
@@ -2378,7 +2378,7 @@ body.hometab-is-resizing * {
     transition: stroke-dashoffset 0.35s linear;
 }
 
-.hometab-pomo-center {
+body .hometab-pomo-center {
     position: absolute;
     inset: 0;
     display: flex;
@@ -2387,25 +2387,25 @@ body.hometab-is-resizing * {
     justify-content: center;
 }
 
-.hometab-pomo-time {
+body .hometab-pomo-time {
     font-size: 1.5em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
 
-.hometab-pomo-status {
+body .hometab-pomo-status {
     font-size: 0.75em;
     color: var(--text-muted);
     font-weight: 600;
 }
 
-.hometab-pomo-controls {
+body .hometab-pomo-controls {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.hometab-pomo-play-btn {
+body .hometab-pomo-play-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -2419,7 +2419,7 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-pomo-sec-btn {
+body .hometab-pomo-sec-btn {
     width: 30px;
     height: 30px;
     border-radius: 50%;
@@ -2432,7 +2432,7 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-pomo-task-chip {
+body .hometab-pomo-task-chip {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -2444,12 +2444,12 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-pomo-task-icon svg {
+body .hometab-pomo-task-icon svg {
     width: 12px;
     height: 12px;
 }
 
-.hometab-pomo-stats {
+body .hometab-pomo-stats {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -2461,7 +2461,7 @@ body.hometab-is-resizing * {
    Daily Quote Widget
    ========================================================================== */
 
-.hometab-quote-card {
+body .hometab-quote-card {
     height: 100%;
     display: flex;
     flex-direction: column;
@@ -2470,24 +2470,24 @@ body.hometab-is-resizing * {
     padding: 4px 2px;
 }
 
-.hometab-quote-glyph {
+body .hometab-quote-glyph {
     color: var(--interactive-accent);
     opacity: 0.75;
 }
 
-.hometab-quote-glyph svg {
+body .hometab-quote-glyph svg {
     width: 18px;
     height: 18px;
 }
 
-.hometab-quote-text {
+body .hometab-quote-text {
     font-size: 1em;
     line-height: 1.5;
     font-style: italic;
     color: var(--text-normal);
 }
 
-.hometab-quote-author {
+body .hometab-quote-author {
     font-size: 0.82em;
     font-weight: 600;
     color: var(--text-muted);
@@ -2498,26 +2498,26 @@ body.hometab-is-resizing * {
    Habit Tracker Widget
    ========================================================================== */
 
-.hometab-habit-root {
+body .hometab-habit-root {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-.hometab-habit-topbar {
+body .hometab-habit-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
 }
 
-.hometab-habit-metrics {
+body .hometab-habit-metrics {
     display: flex;
     align-items: center;
     gap: 8px;
 }
 
-.hometab-habit-streak-pill {
+body .hometab-habit-streak-pill {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -2529,18 +2529,18 @@ body.hometab-is-resizing * {
     font-weight: 700;
 }
 
-.hometab-habit-streak-icon svg {
+body .hometab-habit-streak-icon svg {
     width: 13px;
     height: 13px;
 }
 
-.hometab-habit-today-count {
+body .hometab-habit-today-count {
     font-size: 0.8em;
     color: var(--text-muted);
     font-weight: 600;
 }
 
-.hometab-habit-range-tabs {
+body .hometab-habit-range-tabs {
     display: inline-flex;
     gap: 3px;
     padding: 3px;
@@ -2549,7 +2549,7 @@ body.hometab-is-resizing * {
     border: 1px solid var(--background-modifier-border);
 }
 
-.hometab-habit-range-btn {
+body .hometab-habit-range-btn {
     border: none;
     background: transparent;
     color: var(--text-muted);
@@ -2561,18 +2561,18 @@ body.hometab-is-resizing * {
     box-shadow: none;
 }
 
-.hometab-habit-range-btn.is-active {
+body .hometab-habit-range-btn.is-active {
     background-color: var(--interactive-accent);
     color: var(--text-on-accent);
 }
 
-.hometab-habit-checklist {
+body .hometab-habit-checklist {
     display: flex;
     flex-direction: column;
     gap: 6px;
 }
 
-.hometab-habit-item {
+body .hometab-habit-item {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -2583,34 +2583,34 @@ body.hometab-is-resizing * {
     font-size: 0.9em;
 }
 
-.hometab-habit-item.is-checked .hometab-habit-name {
+body .hometab-habit-item.is-checked .hometab-habit-name {
     text-decoration: line-through;
     color: var(--text-muted);
 }
 
-.hometab-habit-heatmap {
+body .hometab-habit-heatmap {
     padding-top: 4px;
     overflow-x: auto;
 }
 
-.hometab-heatmap-grid {
+body .hometab-heatmap-grid {
     display: grid;
     gap: 5px;
 }
 
-.hometab-heatmap-year-grid {
+body .hometab-heatmap-year-grid {
     display: grid;
     gap: 3px;
     min-width: 340px;
 }
 
-.hometab-heatmap-col {
+body .hometab-heatmap-col {
     display: grid;
     grid-template-rows: repeat(7, 1fr);
     gap: 3px;
 }
 
-.hometab-heat-cell {
+body .hometab-heat-cell {
     aspect-ratio: 1;
     min-height: 10px;
     border-radius: 3px;
@@ -2620,12 +2620,12 @@ body.hometab-is-resizing * {
     justify-content: center;
 }
 
-.hometab-heat-cell.level-1 { background-color: rgba(16, 185, 129, 0.25); }
-.hometab-heat-cell.level-2 { background-color: rgba(16, 185, 129, 0.5); }
-.hometab-heat-cell.level-3 { background-color: rgba(16, 185, 129, 0.75); }
-.hometab-heat-cell.level-4 { background-color: #10b981; }
+body .hometab-heat-cell.level-1 { background-color: rgba(16, 185, 129, 0.25); }
+body .hometab-heat-cell.level-2 { background-color: rgba(16, 185, 129, 0.5); }
+body .hometab-heat-cell.level-3 { background-color: rgba(16, 185, 129, 0.75); }
+body .hometab-heat-cell.level-4 { background-color: #10b981; }
 
-.hometab-heat-day-lbl {
+body .hometab-heat-day-lbl {
     font-size: 0.68em;
     font-weight: 700;
     color: var(--text-normal);
@@ -2635,16 +2635,16 @@ body.hometab-is-resizing * {
    Task Kanban Widget
    ========================================================================== */
 
-.hometab-kanban-create-bar {
+body .hometab-kanban-create-bar {
     display: flex;
     gap: 8px;
     margin-bottom: 10px;
 }
 
-.hometab-kanban-add-input {
+body .hometab-kanban-add-input {
     flex: 1;
     min-width: 0;
-    padding: 6px 12px !important;
+    padding: 6px 12px;
     border-radius: 8px;
     border: 1px solid var(--background-modifier-border);
     background-color: var(--background-secondary);
@@ -2652,7 +2652,7 @@ body.hometab-is-resizing * {
     font-size: 0.88em;
 }
 
-.hometab-kanban-add-btn {
+body .hometab-kanban-add-btn {
     padding: 6px 14px;
     border-radius: 8px;
     border: none;
@@ -2663,13 +2663,13 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-kanban-board {
+body .hometab-kanban-board {
     display: grid;
     gap: 10px;
     min-height: 180px;
 }
 
-.hometab-kanban-col {
+body .hometab-kanban-col {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -2680,12 +2680,12 @@ body.hometab-is-resizing * {
     min-width: 0;
 }
 
-.hometab-kanban-col.is-drag-over {
+body .hometab-kanban-col.is-drag-over {
     border-color: var(--interactive-accent);
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-kanban-col-header {
+body .hometab-kanban-col-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2693,7 +2693,7 @@ body.hometab-is-resizing * {
     font-size: 0.86em;
 }
 
-.hometab-kanban-col-count {
+body .hometab-kanban-col-count {
     font-size: 0.82em;
     padding: 1px 7px;
     border-radius: 999px;
@@ -2701,7 +2701,7 @@ body.hometab-is-resizing * {
     color: var(--text-muted);
 }
 
-.hometab-kanban-cards {
+body .hometab-kanban-cards {
     display: flex;
     flex-direction: column;
     gap: 6px;
@@ -2709,7 +2709,7 @@ body.hometab-is-resizing * {
     max-height: 280px;
 }
 
-.hometab-kanban-empty {
+body .hometab-kanban-empty {
     font-size: 0.8em;
     color: var(--text-muted);
     text-align: center;
@@ -2718,7 +2718,7 @@ body.hometab-is-resizing * {
     border-radius: 8px;
 }
 
-.hometab-kanban-card {
+body .hometab-kanban-card {
     display: flex;
     align-items: flex-start;
     gap: 8px;
@@ -2730,47 +2730,47 @@ body.hometab-is-resizing * {
     transition: border-color 0.15s ease;
 }
 
-.hometab-kanban-card:hover {
+body .hometab-kanban-card:hover {
     border-color: var(--interactive-accent);
 }
 
-.hometab-kanban-card.is-dragging {
+body .hometab-kanban-card.is-dragging {
     opacity: 0.45;
 }
 
-.hometab-kanban-status-btn {
+body .hometab-kanban-status-btn {
     width: 18px;
     height: 18px;
     padding: 0;
     border: none;
-    background: transparent !important;
+    background: transparent;
     color: var(--text-muted);
     cursor: pointer;
     flex-shrink: 0;
     margin-top: 2px;
-    box-shadow: none !important;
+    box-shadow: none;
 }
 
-.hometab-kanban-status-btn.is-doing { color: #f59e0b; }
-.hometab-kanban-status-btn.is-done { color: #10b981; }
+body .hometab-kanban-status-btn.is-doing { color: #f59e0b; }
+body .hometab-kanban-status-btn.is-done { color: #10b981; }
 
-.hometab-kanban-status-btn svg {
+body .hometab-kanban-status-btn svg {
     width: 15px;
     height: 15px;
 }
 
-.hometab-kanban-card-content {
+body .hometab-kanban-card-content {
     min-width: 0;
     flex: 1;
 }
 
-.hometab-kanban-card-text {
+body .hometab-kanban-card-text {
     font-size: 0.86em;
     line-height: 1.35;
     word-break: break-word;
 }
 
-.hometab-kanban-card-source {
+body .hometab-kanban-card-source {
     font-size: 0.72em;
     color: var(--text-muted);
     margin-top: 3px;
@@ -2780,12 +2780,12 @@ body.hometab-is-resizing * {
    Vault Statistics Widget
    ========================================================================== */
 
-.hometab-vstats-grid {
+body .hometab-vstats-grid {
     display: grid;
     gap: 10px;
 }
 
-.hometab-vstat-tile {
+body .hometab-vstat-tile {
     padding: 10px 12px;
     border-radius: 10px;
     background-color: var(--background-secondary);
@@ -2795,23 +2795,23 @@ body.hometab-is-resizing * {
     gap: 4px;
 }
 
-.hometab-vstat-icon {
+body .hometab-vstat-icon {
     color: var(--vstat-color, var(--interactive-accent));
     display: flex;
 }
 
-.hometab-vstat-icon svg {
+body .hometab-vstat-icon svg {
     width: 16px;
     height: 16px;
 }
 
-.hometab-vstat-value {
+body .hometab-vstat-value {
     font-size: 1.35em;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
 }
 
-.hometab-vstat-label {
+body .hometab-vstat-label {
     font-size: 0.76em;
     color: var(--text-muted);
     font-weight: 600;
@@ -2821,15 +2821,15 @@ body.hometab-is-resizing * {
    Note Embed Widget
    ========================================================================== */
 
-.hometab-note-embed-body {
+body .hometab-note-embed-body {
     font-size: 0.92em;
     line-height: 1.55;
     padding: 2px 4px;
 }
 
-.hometab-note-embed-body h1:first-child,
-.hometab-note-embed-body h2:first-child,
-.hometab-note-embed-body h3:first-child {
+body .hometab-note-embed-body h1:first-child,
+body .hometab-note-embed-body h2:first-child,
+body .hometab-note-embed-body h3:first-child {
     margin-top: 0;
 }
 
@@ -2837,25 +2837,25 @@ body.hometab-is-resizing * {
    Modals (Add Widget Catalog, Widget Config, Icon Picker)
    ========================================================================== */
 
-.hometab-add-widget-modal-wrapper .modal {
-    width: 720px !important;
-    max-width: 92vw !important;
-    max-height: 85vh !important;
+body .hometab-add-widget-modal-wrapper .modal {
+    width: 720px;
+    max-width: 92vw;
+    max-height: 85vh;
 }
 
-.hometab-add-widget-modal {
+body .hometab-add-widget-modal {
     display: flex;
     flex-direction: column;
     gap: 12px;
 }
 
-.hometab-add-widget-cats {
+body .hometab-add-widget-cats {
     display: flex;
     gap: 6px;
     flex-wrap: wrap;
 }
 
-.hometab-cat-pill {
+body .hometab-cat-pill {
     padding: 5px 12px;
     border-radius: 999px;
     border: 1px solid var(--background-modifier-border);
@@ -2866,13 +2866,13 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-cat-pill.is-active {
+body .hometab-cat-pill.is-active {
     background: var(--interactive-accent);
     color: var(--text-on-accent);
     border-color: var(--interactive-accent);
 }
 
-.hometab-add-widget-grid {
+body .hometab-add-widget-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
     gap: 10px;
@@ -2881,7 +2881,7 @@ body.hometab-is-resizing * {
     padding-right: 4px;
 }
 
-.hometab-catalog-card {
+body .hometab-catalog-card {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -2891,13 +2891,13 @@ body.hometab-is-resizing * {
     border: 1px solid var(--background-modifier-border);
 }
 
-.hometab-catalog-card-top {
+body .hometab-catalog-card-top {
     display: flex;
     align-items: center;
     gap: 10px;
 }
 
-.hometab-catalog-icon {
+body .hometab-catalog-icon {
     width: 34px;
     height: 34px;
     border-radius: 10px;
@@ -2909,24 +2909,24 @@ body.hometab-is-resizing * {
     flex-shrink: 0;
 }
 
-.hometab-catalog-name {
+body .hometab-catalog-name {
     font-weight: 700;
     font-size: 0.94em;
 }
 
-.hometab-catalog-meta {
+body .hometab-catalog-meta {
     font-size: 0.74em;
     color: var(--text-muted);
 }
 
-.hometab-catalog-desc {
+body .hometab-catalog-desc {
     font-size: 0.8em;
     color: var(--text-muted);
     line-height: 1.4;
     flex: 1;
 }
 
-.hometab-catalog-add-btn {
+body .hometab-catalog-add-btn {
     width: 100%;
     padding: 6px 10px;
     border-radius: 8px;
@@ -2938,30 +2938,30 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-widget-config-modal-wrapper .modal {
-    width: 620px !important;
-    max-width: 92vw !important;
+body .hometab-widget-config-modal-wrapper .modal {
+    width: 620px;
+    max-width: 92vw;
 }
 
-.hometab-config-header {
+body .hometab-config-header {
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: 10px;
 }
 
-.hometab-config-header-icon {
+body .hometab-config-header-icon {
     color: var(--interactive-accent);
     display: flex;
 }
 
-.hometab-config-scroll-body {
+body .hometab-config-scroll-body {
     max-height: 62vh;
     overflow-y: auto;
     padding-right: 6px;
 }
 
-.hometab-config-section-label {
+body .hometab-config-section-label {
     font-size: 0.82em;
     font-weight: 700;
     text-transform: uppercase;
@@ -2970,21 +2970,21 @@ body.hometab-is-resizing * {
     margin: 14px 0 8px 0;
 }
 
-.hometab-config-list {
+body .hometab-config-list {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 8px;
 }
 
-.hometab-config-list-row {
+body .hometab-config-list-row {
     display: flex;
     align-items: center;
     gap: 6px;
     flex-wrap: wrap;
 }
 
-.hometab-config-inline-input {
+body .hometab-config-inline-input {
     flex: 1;
     min-width: 130px;
     padding: 5px 8px;
@@ -2994,12 +2994,12 @@ body.hometab-is-resizing * {
     color: var(--text-normal);
 }
 
-.hometab-config-inline-input.is-short {
+body .hometab-config-inline-input.is-short {
     flex: 0.65;
     min-width: 90px;
 }
 
-.hometab-config-icon-btn {
+body .hometab-config-icon-btn {
     width: 30px;
     height: 30px;
     border-radius: 6px;
@@ -3011,14 +3011,14 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-config-add-btn {
+body .hometab-config-add-btn {
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
     margin-top: 6px;
 }
 
-.hometab-icon-picker-grid {
+body .hometab-icon-picker-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
     gap: 6px;
@@ -3027,7 +3027,7 @@ body.hometab-is-resizing * {
     margin-top: 10px;
 }
 
-.hometab-icon-picker-item {
+body .hometab-icon-picker-item {
     height: 38px;
     border-radius: 8px;
     border: 1px solid var(--background-modifier-border);
@@ -3038,7 +3038,7 @@ body.hometab-is-resizing * {
     cursor: pointer;
 }
 
-.hometab-icon-picker-item:hover {
+body .hometab-icon-picker-item:hover {
     border-color: var(--interactive-accent);
     color: var(--interactive-accent);
 }
@@ -3047,82 +3047,82 @@ body.hometab-is-resizing * {
    Glassmorphism & Mobile Responsive Reflow
    ========================================================================== */
 
-.hometab-glass-mode .hometab-page-tab:not(.is-active),
-.hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
-    background-color: rgba(0, 0, 0, 0.35) !important;
+body .hometab-glass-mode .hometab-page-tab:not(.is-active),
+body .hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
+    background-color: rgba(0, 0, 0, 0.35);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-color: rgba(255, 255, 255, 0.14) !important;
+    border-color: rgba(255, 255, 255, 0.14);
 }
 
 body.theme-light .hometab-glass-mode .hometab-page-tab:not(.is-active),
 body.theme-light .hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
-    background-color: rgba(255, 255, 255, 0.55) !important;
-    border-color: rgba(255, 255, 255, 0.45) !important;
+    background-color: rgba(255, 255, 255, 0.55);
+    border-color: rgba(255, 255, 255, 0.45);
 }
 
 @media screen and (max-width: 680px) {
-    .hometab-header {
+    body .hometab-header {
         margin-bottom: 20px;
     }
 
-    .hometab-greeting-container {
+    body .hometab-greeting-container {
         flex-direction: column;
         gap: 8px;
         margin-bottom: 8px;
     }
 
-    .hometab-greeting-logo {
+    body .hometab-greeting-logo {
         width: 38px;
         height: 38px;
     }
 
-    .hometab-greeting {
+    body .hometab-greeting {
         font-size: 1.38rem;
         line-height: 1.25;
     }
 
-    .hometab-date {
+    body .hometab-date {
         font-size: 0.82em;
     }
 
-    .hometab-search-bar-container {
+    body .hometab-search-bar-container {
         margin-bottom: 24px;
     }
 
-    .hometab-search-input {
-        padding: 14px 16px 14px 44px !important;
+    body .hometab-search-input {
+        padding: 14px 16px 14px 44px;
         font-size: 1em;
     }
 
-    .hometab-search-icon {
+    body .hometab-search-icon {
         left: 14px;
     }
 
-    .hometab-search-icon svg {
+    body .hometab-search-icon svg {
         width: 18px;
         height: 18px;
     }
 
-    .hometab-search-hint {
+    body .hometab-search-hint {
         display: none;
     }
 
-    .hometab-widgets-grid {
-        grid-template-columns: 1fr !important;
+    body .hometab-widgets-grid {
+        grid-template-columns: 1fr;
     }
 
-    .hometab-widget {
-        grid-column: 1 / -1 !important;
+    body .hometab-widget {
+        grid-column: 1 / -1;
         padding: 16px;
     }
 
-    .hometab-grid-guides {
-        display: none !important;
+    body .hometab-grid-guides {
+        display: none;
     }
 
-    .hometab-kanban-board {
-        grid-template-columns: 1fr !important;
+    body .hometab-kanban-board {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -3147,37 +3147,37 @@ body.is-phone .hometab-search-hint {
 }
 
 body.is-phone .hometab-widgets-grid {
-    grid-template-columns: 1fr !important;
+    grid-template-columns: 1fr;
 }
 
 body.is-phone .hometab-widget {
-    grid-column: 1 / -1 !important;
+    grid-column: 1 / -1;
 }
 
 
-.hometab-quick-settings-btn.is-editing {
-    color: var(--interactive-accent) !important;
-    background-color: rgba(139, 92, 246, 0.14) !important;
+body .hometab-quick-settings-btn.is-editing {
+    color: var(--interactive-accent);
+    background-color: rgba(139, 92, 246, 0.14);
 }
 
-.hometab-quick-settings-item-label {
+body .hometab-quick-settings-item-label {
     display: inline-flex;
     align-items: center;
     gap: 8px;
 }
 
-.hometab-quick-settings-item-icon {
+body .hometab-quick-settings-item-icon {
     display: inline-flex;
     align-items: center;
     color: var(--text-muted);
 }
 
-.hometab-quick-settings-item-icon svg {
+body .hometab-quick-settings-item-icon svg {
     width: 15px;
     height: 15px;
 }
 
-.hometab-quick-settings-subheader {
+body .hometab-quick-settings-subheader {
     font-size: 0.72em;
     font-weight: 600;
     letter-spacing: 0.05em;
@@ -3186,7 +3186,7 @@ body.is-phone .hometab-widget {
     padding: 8px 10px 4px;
 }
 
-.hometab-quick-settings-widgets-list {
+body .hometab-quick-settings-widgets-list {
     display: flex;
     flex-direction: column;
     gap: 2px;
@@ -3195,7 +3195,7 @@ body.is-phone .hometab-widget {
     margin-bottom: 4px;
 }
 
-.hometab-quick-settings-widget-row {
+body .hometab-quick-settings-widget-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3205,11 +3205,11 @@ body.is-phone .hometab-widget {
     transition: background-color 0.15s ease;
 }
 
-.hometab-quick-settings-widget-row:hover {
+body .hometab-quick-settings-widget-row:hover {
     background-color: var(--background-modifier-hover);
 }
 
-.hometab-quick-settings-widget-name {
+body .hometab-quick-settings-widget-name {
     font-size: 0.86em;
     color: var(--text-normal);
     white-space: nowrap;
@@ -3218,14 +3218,14 @@ body.is-phone .hometab-widget {
     max-width: 150px;
 }
 
-.hometab-quick-settings-widget-actions {
+body .hometab-quick-settings-widget-actions {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     flex-shrink: 0;
 }
 
-.hometab-quick-settings-widget-btn {
+body .hometab-quick-settings-widget-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -3240,22 +3240,22 @@ body.is-phone .hometab-widget {
     transition: background-color 0.15s ease, color 0.15s ease;
 }
 
-.hometab-quick-settings-widget-btn svg {
+body .hometab-quick-settings-widget-btn svg {
     width: 14px;
     height: 14px;
 }
 
-.hometab-quick-settings-widget-btn:hover {
+body .hometab-quick-settings-widget-btn:hover {
     background-color: var(--background-modifier-hover);
     color: var(--text-normal);
 }
 
-.hometab-quick-settings-widget-btn.is-danger:hover {
+body .hometab-quick-settings-widget-btn.is-danger:hover {
     background-color: rgba(239, 68, 68, 0.16);
     color: var(--text-error, #ef4444);
 }
 
-.hometab-quick-settings-empty {
+body .hometab-quick-settings-empty {
     font-size: 0.82em;
     color: var(--text-muted);
     padding: 4px 10px 6px;
@@ -3266,18 +3266,18 @@ body.is-phone .hometab-widget {
    First-Run Setup Modal & Built-in Wallpaper Presets
    ========================================================================== */
 
-.hometab-setup-modal-wrapper .modal {
-    width: 560px !important;
-    max-width: 92vw !important;
+body .hometab-setup-modal-wrapper .modal {
+    width: 560px;
+    max-width: 92vw;
 }
 
-.hometab-setup-modal {
+body .hometab-setup-modal {
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
 
-.hometab-setup-header {
+body .hometab-setup-header {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3285,7 +3285,7 @@ body.is-phone .hometab-widget {
     gap: 6px;
 }
 
-.hometab-setup-logo-badge {
+body .hometab-setup-logo-badge {
     width: 44px;
     height: 44px;
     border-radius: 12px;
@@ -3296,25 +3296,25 @@ body.is-phone .hometab-widget {
     justify-content: center;
 }
 
-.hometab-setup-logo-badge svg {
+body .hometab-setup-logo-badge svg {
     width: 22px;
     height: 22px;
 }
 
-.hometab-setup-body {
+body .hometab-setup-body {
     max-height: 58vh;
     overflow-y: auto;
     padding-right: 4px;
 }
 
-.hometab-setup-presets {
+body .hometab-setup-presets {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
 }
 
-.hometab-setup-preset-card {
+body .hometab-setup-preset-card {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3327,15 +3327,15 @@ body.is-phone .hometab-widget {
     transition: border-color 0.15s ease, transform 0.15s ease;
 }
 
-.hometab-setup-preset-card:hover {
+body .hometab-setup-preset-card:hover {
     transform: translateY(-1px);
 }
 
-.hometab-setup-preset-card.is-active {
+body .hometab-setup-preset-card.is-active {
     border-color: var(--interactive-accent);
 }
 
-.hometab-setup-preset-swatch {
+body .hometab-setup-preset-swatch {
     width: 100%;
     aspect-ratio: 16 / 10;
     border-radius: 6px;
@@ -3343,7 +3343,7 @@ body.is-phone .hometab-widget {
     background-position: center;
 }
 
-.hometab-setup-preset-swatch.is-none {
+body .hometab-setup-preset-swatch.is-none {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3352,19 +3352,19 @@ body.is-phone .hometab-widget {
     color: var(--text-muted);
 }
 
-.hometab-setup-preset-label {
+body .hometab-setup-preset-label {
     font-size: 0.78em;
     font-weight: 600;
 }
 
-.hometab-wallpaper-presets-row {
+body .hometab-wallpaper-presets-row {
     display: flex;
     align-items: center;
     gap: 6px;
     padding: 0 12px 6px 12px;
 }
 
-.hometab-preset-chip {
+body .hometab-preset-chip {
     flex: 1;
     height: 24px;
     border-radius: 6px;
@@ -3379,29 +3379,29 @@ body.is-phone .hometab-widget {
     color: var(--text-muted);
 }
 
-.hometab-preset-chip.is-active {
+body .hometab-preset-chip.is-active {
     border-color: var(--interactive-accent);
 }
 
-.hometab-setup-scenic-grid {
+body .hometab-setup-scenic-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
 }
 
-.hometab-setup-preset-card.is-scenic {
+body .hometab-setup-preset-card.is-scenic {
     padding: 4px;
 }
 
-.hometab-setup-media-row {
+body .hometab-setup-media-row {
     display: flex;
     flex-direction: column;
     gap: 8px;
     margin-bottom: 10px;
 }
 
-.hometab-setup-custom-preview {
+body .hometab-setup-custom-preview {
     width: 100%;
     height: 92px;
     border-radius: 10px;
@@ -3410,6 +3410,6 @@ body.is-phone .hometab-widget {
     border: 2px solid var(--interactive-accent);
 }
 
-.hometab-setup-custom-preview.hidden {
+body .hometab-setup-custom-preview.hidden {
     display: none;
 }
