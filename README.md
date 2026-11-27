@@ -85,6 +85,8 @@ Click **Add Widget** in the top-right `...` menu to insert any widget, and click
 - **No Accounts, No Subscriptions, No Telemetry**: Free, open-source (MIT), with zero analytics or background tracking.
 - **Network Usage**: Makes **no background network requests**. Remote network requests only occur if you manually enter a remote image URL as a custom wallpaper.
 - **Vault-Only File Access**: Only reads and writes files inside your Obsidian vault.
+- **Vault Search Scope**: Global search and vault-backed widgets inspect note metadata and paths across the vault only when those features are used; no vault data is sent outside Obsidian.
+- **Clipboard Scope**: The layout export button writes the generated JSON only after you click it; the plugin does not read the existing clipboard.
 
 ---
 

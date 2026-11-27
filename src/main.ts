@@ -10,6 +10,7 @@ export default class EnhancedHometabPlugin extends Plugin {
     public settingsManager: SettingsManager;
     public activityTracker: ActivityTracker;
     public pomodoroManager: PomodoroManager;
+    private homeViewTransitions = new WeakMap<WorkspaceLeaf, Promise<boolean>>();
 
     onload() {
         this.settingsManager = new SettingsManager(this);
@@ -56,7 +57,7 @@ export default class EnhancedHometabPlugin extends Plugin {
                     leaf.getRoot() === this.app.workspace.rootSplit &&
                     leaf.view?.getViewType() === "empty"
                 ) {
-                    void leaf.setViewState({ type: VIEW_TYPE_HOMETAB, active: true });
+                    void this.openHomepageInLeaf(leaf, true);
                 }
             })
         );
@@ -69,8 +70,9 @@ export default class EnhancedHometabPlugin extends Plugin {
                 if (leaf.getRoot() !== this.app.workspace.rootSplit) continue;
                 const isCurrent = leaf === activeLeaf;
                 if (isCurrent || (!leaf.isDeferred && leaf.view?.containerEl?.isShown())) {
-                    await leaf.setViewState({ type: VIEW_TYPE_HOMETAB, active: isCurrent });
-                    openedOnStartup = true;
+                    if (await this.openHomepageInLeaf(leaf, isCurrent)) {
+                        openedOnStartup = true;
+                    }
                 }
             }
         }
@@ -82,7 +84,12 @@ export default class EnhancedHometabPlugin extends Plugin {
             }
         }
 
-        void this.settingsManager.migrateBase64Wallpapers();
+        // Migrate legacy embedded wallpapers after the initial dashboard has
+        // had a chance to paint; decoding a large image can otherwise block
+        // Obsidian's startup thread.
+        window.setTimeout(() => {
+            void this.settingsManager.migrateBase64Wallpapers();
+        }, 0);
     }
 
     onunload() {
@@ -100,9 +107,25 @@ export default class EnhancedHometabPlugin extends Plugin {
             leaf = leaves[0];
         } else {
             leaf = workspace.getLeaf(useNewTab ? "tab" : false);
-            await leaf.setViewState({ type: VIEW_TYPE_HOMETAB, active: true });
+            await this.openHomepageInLeaf(leaf, true);
         }
 
         void workspace.revealLeaf(leaf);
+    }
+
+    private openHomepageInLeaf(leaf: WorkspaceLeaf, active: boolean): Promise<boolean> {
+        if (leaf.view?.getViewType() === VIEW_TYPE_HOMETAB) return Promise.resolve(false);
+
+        const inFlight = this.homeViewTransitions.get(leaf);
+        if (inFlight) return inFlight;
+
+        const transition = leaf
+            .setViewState({ type: VIEW_TYPE_HOMETAB, active })
+            .then(() => true)
+            .finally(() => {
+                this.homeViewTransitions.delete(leaf);
+            });
+        this.homeViewTransitions.set(leaf, transition);
+        return transition;
     }
 }

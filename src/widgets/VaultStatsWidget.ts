@@ -53,6 +53,9 @@ export class VaultStatsWidget extends BaseWidget {
         const excludes = (cfg.excludeFolders || []).map((f) => f.replace(/^\/+|\/+$/g, "")).filter(Boolean);
         const m = cfg.metrics || {};
 
+        this.showLoading("Calculating vault statistics...");
+        await yieldToMain();
+
         const isExcluded = (path: string) =>
             excludes.some((exc) => path === exc || path.startsWith(exc + "/"));
 

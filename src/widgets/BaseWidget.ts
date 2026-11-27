@@ -10,6 +10,9 @@ export abstract class BaseWidget extends Component implements IWidget {
     protected context?: WidgetInstanceContext;
     private titleEl: HTMLElement | null = null;
     private sizeLabelEl: HTMLElement | null = null;
+    private renderRetryTimer: number | null = null;
+    private renderRunId = 0;
+    private renderRetryCount = 0;
 
     constructor(config: WidgetConfig) {
         super();
@@ -18,6 +21,11 @@ export abstract class BaseWidget extends Component implements IWidget {
 
     protected getPlacementConfig<T extends object>(): T {
         return (this.context?.placement?.config || {}) as T;
+    }
+
+    protected showLoading(text = "Loading..."): void {
+        this.bodyEl.empty();
+        this.bodyEl.createDiv({ cls: "hometab-loading", text });
     }
 
     mount(app: App, parentEl: HTMLElement, context?: WidgetInstanceContext): void {
@@ -56,10 +64,15 @@ export abstract class BaseWidget extends Component implements IWidget {
         this.renderHeader(w);
         this.bodyEl = this.containerEl.createDiv({ cls: "hometab-widget-body" });
         this.renderEditChrome(w, minW, placement?.minHeight);
-        void this.render();
+        this.renderSafely();
     }
 
     onunload(): void {
+        this.renderRunId++;
+        if (this.renderRetryTimer !== null) {
+            window.clearTimeout(this.renderRetryTimer);
+            this.renderRetryTimer = null;
+        }
         if (this.containerEl) {
             this.containerEl.empty();
             this.containerEl.remove();
@@ -242,7 +255,38 @@ export abstract class BaseWidget extends Component implements IWidget {
     refresh(): void {
         if (!this.bodyEl) return;
         this.bodyEl.empty();
-        void this.render();
+        this.renderSafely();
+    }
+
+    private renderSafely(): void {
+        const runId = ++this.renderRunId;
+        this.renderRetryCount = 0;
+        this.invokeRender(runId);
+    }
+
+    private invokeRender(runId: number): void {
+        try {
+            const result = this.render();
+            if (result) {
+                void result.catch((error: unknown) => this.handleRenderError(runId, error));
+            }
+        } catch (error: unknown) {
+            this.handleRenderError(runId, error);
+        }
+    }
+
+    private handleRenderError(runId: number, error: unknown): void {
+        if (runId !== this.renderRunId) return;
+        if (this.renderRetryCount < 1) {
+            this.renderRetryCount++;
+            this.bodyEl?.empty();
+            this.renderRetryTimer = window.setTimeout(() => {
+                this.renderRetryTimer = null;
+                if (runId === this.renderRunId) this.invokeRender(runId);
+            }, 250);
+            return;
+        }
+        console.error(`Enhanced Homepage: Failed to render widget ${this.config.kind}`, error);
     }
 
     public updateTitleDisplay(newTitle?: string) {

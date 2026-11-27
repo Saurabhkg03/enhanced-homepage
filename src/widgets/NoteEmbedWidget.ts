@@ -45,6 +45,7 @@ export class NoteEmbedWidget extends BaseWidget {
     async render(): Promise<void> {
         const seq = ++this.renderSeq;
         const cfg = this.getPlacementConfig<NoteEmbedConfig>();
+        this.showLoading("Loading note...");
         const path = cfg.notePath?.trim() || "";
 
         if (!path) {

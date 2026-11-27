@@ -1,6 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile } from "obsidian";
-import { selectTopK } from "../utils/performance";
+import { selectTopK, yieldToMain } from "../utils/performance";
 import { AppWithInternals } from "../types/obsidian-internal";
 
 interface RecentNotesConfig {
@@ -37,15 +37,17 @@ export class RecentNotesWidget extends BaseWidget {
     }
 
     refresh(): void {
-        this.renderIntoContainer(true);
+        void this.renderIntoContainer(true);
     }
 
-    render(): void {
+    async render(): Promise<void> {
         this.lastSignature = "";
-        this.renderIntoContainer(false);
+        await this.renderIntoContainer(false);
     }
 
-    private renderIntoContainer(isRefresh: boolean): void {
+    private async renderIntoContainer(isRefresh: boolean): Promise<void> {
+        this.showLoading("Loading notes...");
+        await yieldToMain();
         const cfg = this.getPlacementConfig<RecentNotesConfig>();
         const limit = Math.max(1, Math.min(30, Number(cfg.limit) || 6));
         const sortBy = cfg.sortBy === "ctime" ? "ctime" : "mtime";

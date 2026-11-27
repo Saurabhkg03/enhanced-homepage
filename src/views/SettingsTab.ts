@@ -2,6 +2,7 @@ import { App, Notice, PluginSettingTab, Setting, SettingDefinitionItem } from "o
 import EnhancedHometabPlugin from "../main";
 import { PageModal } from "../components/PageModal";
 import { SetupModal } from "../components/SetupModal";
+import { copyText } from "../utils/clipboard";
 import {
     DEFAULT_GRID_GAP,
     DEFAULT_MAX_CONTENT_WIDTH,
@@ -309,8 +310,12 @@ export class EnhancedHometabSettingTab extends PluginSettingTab {
             .addButton((btn) =>
                 btn.setButtonText("Copy Layout JSON").onClick(async () => {
                     const json = sm.exportLayoutJson();
-                    await navigator.clipboard.writeText(json);
-                    new Notice("Dashboard layout JSON copied to clipboard.");
+                    try {
+                        copyText(json);
+                        new Notice("Dashboard layout JSON copied to clipboard.");
+                    } catch {
+                        new Notice("Unable to copy dashboard layout JSON.");
+                    }
                 })
             );
 

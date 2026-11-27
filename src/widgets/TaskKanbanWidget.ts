@@ -345,6 +345,7 @@ export class TaskKanbanWidget extends BaseWidget {
     }
 
     private async scanTasks(cfg: TaskKanbanConfig, seq: number): Promise<KanbanTask[]> {
+        await yieldToMain();
         const mode = cfg.sourceMode || "vault";
         const sourcePath = (cfg.sourcePath || "").trim().replace(/^\/+|\/+$/g, "");
         const maxPerCol = Math.max(5, Math.min(60, Number(cfg.maxTasksPerCol) || 25));

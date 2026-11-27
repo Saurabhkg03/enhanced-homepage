@@ -1,5 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile } from "obsidian";
+import { yieldToMain } from "../utils/performance";
 
 interface OnThisDayConfig {
     limit?: number;
@@ -29,7 +30,9 @@ export class OnThisDayWidget extends BaseWidget {
         });
     }
 
-    render(): void {
+    async render(): Promise<void> {
+        this.showLoading("Looking for memories...");
+        await yieldToMain();
         const cfg = this.getPlacementConfig<OnThisDayConfig>();
         const limit = Math.max(1, Math.min(20, Number(cfg.limit) || 6));
         const propKey = cfg.dateProperty?.trim() || "date";

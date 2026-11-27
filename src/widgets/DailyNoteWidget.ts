@@ -182,6 +182,7 @@ export class DailyNoteWidget extends BaseWidget {
     }
 
     private async fetchTasks(version: number, limit: number): Promise<Task[]> {
+        await yieldToMain();
         const tasks: Task[] = [];
         const files = this.app.vault.getMarkdownFiles();
         const cutoff = Date.now() - SEVEN_DAYS_MS;
