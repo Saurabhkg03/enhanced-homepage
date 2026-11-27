@@ -1,283 +1,802 @@
-import { App, Component, EventRef, setIcon } from "obsidian";
+import { App, Component, Menu, Notice, setIcon, TFile } from "obsidian";
 import { WidgetManager } from "./WidgetManager";
 import { SearchBar } from "../components/SearchBar";
-import { QuickActionsWidget } from "../widgets/QuickActionsWidget";
-import { PinnedWidget } from "../widgets/PinnedWidget";
-import { RecentNotesWidget } from "../widgets/RecentNotesWidget";
-import { DailyNoteWidget } from "../widgets/DailyNoteWidget";
-import { TagsWidget } from "../widgets/TagsWidget";
-import { BacklinksWidget } from "../widgets/BacklinksWidget";
-import { ContinueWorkingWidget } from "../widgets/ContinueWorkingWidget";
 import { SettingsManager } from "./SettingsManager";
 import { LayoutManager } from "./LayoutManager";
+import { PomodoroManager } from "./PomodoroManager";
+import { WidgetKind, WidgetPlacement } from "../types/widget";
+import { createWidgetPlacement, generateUid } from "../widgets/WidgetCatalog";
+import { AddWidgetModal } from "../components/AddWidgetModal";
+import { WidgetConfigModal } from "../components/WidgetConfigModal";
+import { PageModal } from "../components/PageModal";
+import { SetupModal } from "../components/SetupModal";
+import { GRID_COLUMNS } from "../constants";
+import { computeBalancedGridSpans } from "../utils/gridLayout";
+import { applyWallpaperToElement, GRADIENT_PRESETS, resolveWallpaperUrl, saveUploadedWallpaper, SCENIC_PRESETS } from "../utils/wallpapers";
+import logoUrl from "../assets/logo.webp";
+
+const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+});
+
+const TIME_FORMATTER = new Intl.DateTimeFormat(undefined, {
+    hour: "numeric",
+    minute: "2-digit",
+    second: "2-digit"
+});
 
 export class DashboardEngine extends Component {
     private app: App;
     private containerEl: HTMLElement;
     private settingsManager: SettingsManager;
-    private settingsEventRef: EventRef;
-    
+    private pomodoroManager: PomodoroManager;
+
+    private scrollWrapperEl: HTMLElement;
+    private contentWrapperEl: HTMLElement;
+    private topBarEl: HTMLElement;
+    private pageTabsEl: HTMLElement;
+    private editMenuCheckbox: HTMLInputElement | null = null;
+    private settingsBtnEl: HTMLButtonElement | null = null;
+
     private headerEl: HTMLElement;
+    private greetingHeadingEl: HTMLElement | null = null;
+    private dateEl: HTMLElement | null = null;
+    private lastDateText = "";
+    private lastGreetingText = "";
+
     private searchAreaEl: HTMLElement;
+    private gridShellEl: HTMLElement;
     private widgetsGridEl: HTMLElement;
     private bgEl: HTMLElement | null = null;
-    
+
     public widgetManager: WidgetManager;
     private layoutManager: LayoutManager;
-    private searchBar: SearchBar;
+    private searchBar: SearchBar | null = null;
     private clockInterval: number | null = null;
     private vaultTimer: number | null = null;
-    private documentClickHandler: ((e: MouseEvent) => void) | null = null;
 
-    constructor(app: App, containerEl: HTMLElement, settingsManager: SettingsManager) {
+    private dirtyKinds = new Set<WidgetKind>();
+    private wasShown = true;
+    private settingsMenuRendered = false;
+    private galleryRenderer: (() => void) | null = null;
+
+    private renderedPageSig = "";
+    private renderedHeaderSig = "";
+    private gridResizeObserver: ResizeObserver | null = null;
+    private lastObservedWidth = 0;
+
+    constructor(
+        app: App,
+        containerEl: HTMLElement,
+        settingsManager: SettingsManager,
+        pomodoroManager: PomodoroManager
+    ) {
         super();
         this.app = app;
         this.containerEl = containerEl;
         this.settingsManager = settingsManager;
-        
-        this.widgetManager = new WidgetManager(this.app);
-        this.layoutManager = new LayoutManager(this.app, this.settingsManager, this.widgetManager);
-        
-        this.setupWidgets();
-        
+        this.pomodoroManager = pomodoroManager;
+
+        this.widgetManager = new WidgetManager(this.app, {
+            settingsManager: this.settingsManager,
+            pomodoroManager: this.pomodoroManager
+        });
+
+        this.layoutManager = new LayoutManager(this.app, this.settingsManager, {
+            onMoveWidget: (id, delta) => void this.moveWidget(id, delta),
+            onDuplicateWidget: (id) => void this.duplicateWidget(id),
+            onDeleteWidget: (id) => void this.deleteWidget(id),
+            onPreviewResize: (id, w, minH) => this.previewWidgetResize(id, w, minH),
+            onResizeWidget: (id, w, minH) => void this.resizeWidget(id, w, minH),
+            onReorderWidgets: (ids) => void this.reorderWidgets(ids)
+        });
+
         this.addChild(this.widgetManager);
         this.addChild(this.layoutManager);
     }
 
-    private setupWidgets() {
-        const settings = this.settingsManager.settings.widgets;
-        if (settings["continue-working"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new ContinueWorkingWidget(this.settingsManager));
-        }
-        if (settings["quick-actions"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new QuickActionsWidget());
-        }
-        if (settings["pinned"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new PinnedWidget());
-        }
-        if (settings["recent-notes"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new RecentNotesWidget());
-        }
-        if (settings["daily-note"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new DailyNoteWidget());
-        }
-        if (settings["tags"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new TagsWidget());
-        }
-        if (settings["backlinks"]?.enabled !== false) {
-            this.widgetManager.registerWidget(new BacklinksWidget());
-        }
-    }
-
     onload() {
         this.render();
+        this.wasShown = this.containerEl.isShown();
         this.registerVaultObservers();
 
-        this.settingsEventRef = (this.app.workspace as any).on("enhanced-hometab:settings-updated", () => {
-            this.handleSettingsUpdated();
-        });
-    }
+        this.registerEvent(
+            (this.app.workspace as any).on("enhanced-homepage:settings-updated", () => {
+                this.handleSettingsUpdated();
+            })
+        );
 
-    private registerVaultObservers() {
-        const triggerWidgetRefresh = () => {
-            // Prevent background CPU burn if the dashboard isn't actively on screen
-            if (!this.containerEl.isShown()) return;
-
-            if (this.vaultTimer) window.clearTimeout(this.vaultTimer);
-            this.vaultTimer = window.setTimeout(() => {
-                this.widgetManager.refreshWidget("recent-notes");
-                this.widgetManager.refreshWidget("daily-note");
-                this.widgetManager.refreshWidget("continue-working");
-                this.widgetManager.refreshWidget("backlinks");
-                this.widgetManager.refreshWidget("tags");
-                this.widgetManager.refreshWidget("pinned");
-            }, 500);
-        };
-
-        this.registerEvent(this.app.vault.on("modify", triggerWidgetRefresh));
-        this.registerEvent(this.app.vault.on("create", triggerWidgetRefresh));
-        this.registerEvent(this.app.vault.on("delete", triggerWidgetRefresh));
-        this.registerEvent(this.app.vault.on("rename", triggerWidgetRefresh));
-        this.registerEvent(this.app.metadataCache.on("changed", triggerWidgetRefresh));
-        this.registerEvent(this.app.workspace.on("active-leaf-change", triggerWidgetRefresh));
-    }
-
-    private resolveWallpaperUrl(url: string): string {
-        if (!url) return "";
-        if (url.startsWith("local:")) {
-            const filePath = url.substring(6);
-            return this.app.vault.adapter.getResourcePath(filePath);
-        }
-        return url;
-    }
-
-    private handleSettingsUpdated() {
-        // Toggle Glassmorphism class directly without rebuilding page
-        this.containerEl.toggleClass("hometab-glass-mode", !!this.settingsManager.settings.enableGlassmorphism);
-
-        // Update Background directly
-        if (this.bgEl) {
-            let bgUrl = this.settingsManager.settings.backgroundImage;
-            if (bgUrl) {
-                bgUrl = this.resolveWallpaperUrl(bgUrl);
-                this.bgEl.style.backgroundImage = `url("${bgUrl}")`;
-                this.bgEl.style.opacity = this.settingsManager.settings.backgroundOpacity.toString();
-                this.bgEl.style.backgroundSize = this.settingsManager.settings.wallpaperFit || "cover";
-            } else {
-                this.bgEl.remove();
-                this.bgEl = null;
-            }
-        } else if (this.settingsManager.settings.backgroundImage) {
-            this.renderBackground();
-        }
-
-        // Re-render ONLY the widget grid container in-place
-        this.removeChild(this.widgetManager);
-        this.widgetManager.onunload();
-
-        this.widgetManager = new WidgetManager(this.app);
-        this.setupWidgets();
-        this.addChild(this.widgetManager);
-
-        if (this.widgetsGridEl) {
-            this.widgetManager.renderWidgets(this.widgetsGridEl, this.settingsManager.settings.widgetOrder);
-            this.layoutManager.bindDraggable(this.widgetsGridEl);
+        if (!this.settingsManager.settings.hasCompletedSetup && !this.settingsManager.setupModalShown) {
+            this.settingsManager.setupModalShown = true;
+            window.setTimeout(() => {
+                if (!this.settingsManager.settings.hasCompletedSetup) {
+                    new SetupModal(this.app, this.settingsManager, () => {
+                        this.handleSettingsUpdated();
+                    }).open();
+                }
+            }, 150);
         }
     }
 
     onunload() {
-        if (this.clockInterval) {
+        if (this.clockInterval !== null) {
             window.clearInterval(this.clockInterval);
             this.clockInterval = null;
         }
-        if (this.vaultTimer) {
+        if (this.vaultTimer !== null) {
             window.clearTimeout(this.vaultTimer);
             this.vaultTimer = null;
         }
         if (this.searchBar) {
             this.searchBar.destroy();
+            this.searchBar = null;
         }
+        if (this.gridResizeObserver) {
+            this.gridResizeObserver.disconnect();
+            this.gridResizeObserver = null;
+        }
+        this.dirtyKinds.clear();
+        this.galleryRenderer = null;
         this.containerEl.empty();
-        if (this.settingsEventRef) {
-            this.app.workspace.offref(this.settingsEventRef);
+    }
+
+    private computePageSignature(): string {
+        const page = this.settingsManager.getActivePage();
+        return `${page.id}::${page.widgets.map((w) => `${w.id}:${w.kind}:${w.w}:${w.minHeight || 0}:${w.title || ""}`).join(",")}`;
+    }
+
+    private computeHeaderSignature(): string {
+        const s = this.settingsManager.settings;
+        return `${s.greetingName || "User"}::${s.showDate ? 1 : 0}::${s.showHeaderBar !== false ? 1 : 0}::${s.showSearchBar !== false ? 1 : 0}`;
+    }
+
+    private markKindsDirty(...kinds: WidgetKind[]) {
+        for (const k of kinds) this.dirtyKinds.add(k);
+        if (!this.containerEl.isShown()) return;
+
+        if (this.vaultTimer !== null) {
+            window.clearTimeout(this.vaultTimer);
         }
-        if (this.documentClickHandler) {
-            document.removeEventListener("click", this.documentClickHandler);
-            this.documentClickHandler = null;
+        this.vaultTimer = window.setTimeout(() => {
+            this.vaultTimer = null;
+            this.flushDirtyKinds();
+        }, 450);
+    }
+
+    private flushDirtyKinds() {
+        if (this.dirtyKinds.size === 0) return;
+        this.widgetManager.refreshByKinds(...this.dirtyKinds);
+        this.dirtyKinds.clear();
+    }
+
+    private registerVaultObservers() {
+        this.registerEvent(
+            this.app.vault.on("modify", (file) => {
+                if (!(file instanceof TFile)) return;
+                if (file.extension === "md") {
+                    this.markKindsDirty("recent-notes", "continue-working", "daily-note", "task-kanban", "note-embed", "vault-stats", "habit-tracker");
+                } else if (file.extension === "canvas") {
+                    this.markKindsDirty("continue-working");
+                }
+            })
+        );
+
+        const onStructureChange = () => {
+            this.markKindsDirty(
+                "recent-notes",
+                "daily-note",
+                "continue-working",
+                "backlinks",
+                "tags",
+                "pinned",
+                "task-kanban",
+                "vault-stats",
+                "on-this-day",
+                "note-embed"
+            );
+        };
+        this.registerEvent(this.app.vault.on("create", onStructureChange));
+        this.registerEvent(this.app.vault.on("delete", onStructureChange));
+        this.registerEvent(this.app.vault.on("rename", onStructureChange));
+
+        this.registerEvent(
+            this.app.metadataCache.on("changed", () => {
+                this.markKindsDirty("tags", "backlinks", "pinned", "daily-note", "task-kanban", "on-this-day");
+            })
+        );
+
+        this.registerEvent(
+            this.app.metadataCache.on("resolved", () => {
+                this.markKindsDirty("tags", "backlinks", "pinned", "daily-note", "task-kanban", "vault-stats", "on-this-day");
+            })
+        );
+
+        const bookmarksInstance = (this.app as any).internalPlugins?.plugins?.bookmarks?.instance;
+        if (bookmarksInstance && typeof bookmarksInstance.on === "function") {
+            this.registerEvent(
+                bookmarksInstance.on("changed", () => {
+                    this.markKindsDirty("pinned");
+                })
+            );
+        }
+
+        this.registerEvent(
+            this.app.workspace.on("file-open", () => {
+                this.markKindsDirty("continue-working");
+            })
+        );
+
+        this.registerEvent(
+            this.app.workspace.on("active-leaf-change", () => {
+                const isShown = this.containerEl.isShown();
+                if (isShown && !this.wasShown) {
+                    this.updateClockDisplay();
+                    this.dirtyKinds.add("pinned");
+                    this.dirtyKinds.add("continue-working");
+                    if (this.vaultTimer !== null) {
+                        window.clearTimeout(this.vaultTimer);
+                        this.vaultTimer = null;
+                    }
+                    this.flushDirtyKinds();
+                }
+                this.wasShown = isShown;
+            })
+        );
+    }
+
+    private applyGridCssVars() {
+        const s = this.settingsManager.settings;
+        this.containerEl.style.setProperty("--hometab-row-height", `${s.rowHeight || 40}px`);
+        this.containerEl.style.setProperty("--hometab-grid-gap", `${s.gridGap || 16}px`);
+        this.containerEl.style.setProperty(
+            "--hometab-max-width",
+            s.maxContentWidth && s.maxContentWidth > 0 ? `${s.maxContentWidth}px` : "none"
+        );
+    }
+
+    private handleSettingsUpdated() {
+        this.containerEl.toggleClass("hometab-glass-mode", !!this.settingsManager.settings.enableGlassmorphism);
+        this.applyGridCssVars();
+
+        const bgVal = this.settingsManager.settings.backgroundImage;
+        if (this.bgEl) {
+            if (bgVal && bgVal !== "preset:none") {
+                applyWallpaperToElement(
+                    this.bgEl,
+                    bgVal,
+                    this.settingsManager.settings.backgroundOpacity,
+                    this.settingsManager.settings.wallpaperFit || "cover",
+                    this.app.vault.adapter
+                );
+            } else {
+                this.bgEl.remove();
+                this.bgEl = null;
+            }
+        } else if (bgVal && bgVal !== "preset:none") {
+            this.renderBackground();
+        }
+
+        this.renderPageTabs();
+
+        const nextHeaderSig = this.computeHeaderSignature();
+        if (nextHeaderSig !== this.renderedHeaderSig) {
+            this.renderHeader();
+            this.renderSearchArea();
+        }
+
+        const nextPageSig = this.computePageSignature();
+        if (nextPageSig !== this.renderedPageSig) {
+            this.renderActivePageGrid();
         }
     }
 
     private render() {
-        if (this.clockInterval) {
+        if (this.clockInterval !== null) {
             window.clearInterval(this.clockInterval);
             this.clockInterval = null;
         }
         this.containerEl.empty();
         this.containerEl.addClass("hometab-dashboard-container");
         this.containerEl.toggleClass("hometab-glass-mode", !!this.settingsManager.settings.enableGlassmorphism);
+        this.applyGridCssVars();
 
         this.renderBackground();
         this.renderSettingsMenu();
 
-        const scrollWrapper = this.containerEl.createDiv({ cls: "hometab-dashboard-scroll-wrapper" });
-        const contentWrapper = scrollWrapper.createDiv({ cls: "hometab-dashboard-content" });
+        this.scrollWrapperEl = this.containerEl.createDiv({ cls: "hometab-dashboard-scroll-wrapper" });
+        this.contentWrapperEl = this.scrollWrapperEl.createDiv({ cls: "hometab-dashboard-content" });
 
-        this.headerEl = contentWrapper.createDiv({ cls: "hometab-header" });
+        // Top Multi-Page Tabs
+        this.topBarEl = this.contentWrapperEl.createDiv({ cls: "hometab-topbar" });
+        this.pageTabsEl = this.topBarEl.createDiv({ cls: "hometab-page-tabs-bar" });
+        this.renderPageTabs();
+
+        this.headerEl = this.contentWrapperEl.createDiv({ cls: "hometab-header" });
         this.renderHeader();
 
-        this.searchAreaEl = contentWrapper.createDiv({ cls: "hometab-search-area" });
+        this.searchAreaEl = this.contentWrapperEl.createDiv({ cls: "hometab-search-area" });
         this.renderSearchArea();
 
-        this.widgetsGridEl = contentWrapper.createDiv({ cls: "hometab-widgets-grid" });
-        this.widgetManager.renderWidgets(this.widgetsGridEl, this.settingsManager.settings.widgetOrder);
-        this.layoutManager.bindDraggable(this.widgetsGridEl);
+        this.gridShellEl = this.contentWrapperEl.createDiv({ cls: "hometab-grid-shell" });
+        const guidesEl = this.gridShellEl.createDiv({ cls: "hometab-grid-guides" });
+        for (let c = 0; c < GRID_COLUMNS; c++) {
+            guidesEl.createDiv({ cls: "hometab-grid-guide-col" });
+        }
+
+        this.widgetsGridEl = this.gridShellEl.createDiv({ cls: "hometab-widgets-grid" });
+        this.setupGridResizeObserver();
+        this.renderActivePageGrid();
+    }
+
+    private setupGridResizeObserver() {
+        if (this.gridResizeObserver) {
+            this.gridResizeObserver.disconnect();
+            this.gridResizeObserver = null;
+        }
+        if (typeof ResizeObserver !== "undefined" && this.widgetsGridEl) {
+            this.gridResizeObserver = new ResizeObserver((entries) => {
+                const width = entries[0]?.contentRect?.width ?? this.widgetsGridEl.clientWidth;
+                if (width > 0 && Math.abs(width - this.lastObservedWidth) >= 4) {
+                    this.lastObservedWidth = width;
+                    this.applyBalancedRowLayout();
+                }
+            });
+            this.gridResizeObserver.observe(this.widgetsGridEl);
+        }
+    }
+
+    private applyBalancedRowLayout() {
+        if (!this.widgetsGridEl) return;
+        const page = this.settingsManager.getActivePage();
+        const width = this.widgetsGridEl.clientWidth || window.innerWidth;
+        const spans = computeBalancedGridSpans(page.widgets, width);
+        for (const placement of page.widgets) {
+            const effectiveSpan = spans.get(placement.id) ?? placement.w;
+            this.widgetManager.syncWidgetVisual(placement.id, placement, effectiveSpan);
+        }
+    }
+
+    private toggleEditMode(forceState?: boolean) {
+        const next = forceState ?? !this.layoutManager.getEditMode();
+        this.layoutManager.setEditMode(next);
+        this.gridShellEl?.toggleClass("is-editing", next);
+        this.contentWrapperEl?.toggleClass("is-editing", next);
+        if (this.editMenuCheckbox) {
+            this.editMenuCheckbox.checked = next;
+        }
+        this.settingsBtnEl?.toggleClass("is-editing", next);
+        this.renderPageTabs();
+    }
+
+    private renderPageTabs() {
+        if (!this.pageTabsEl) return;
+        this.pageTabsEl.empty();
+
+        const pages = this.settingsManager.settings.pages;
+        const activeId = this.settingsManager.getActivePage().id;
+        const showTabs = pages.length > 1 || this.settingsManager.settings.alwaysShowPageTabs;
+
+        this.pageTabsEl.style.display = showTabs ? "flex" : "none";
+        if (!showTabs) return;
+
+        const isEditing = this.layoutManager.getEditMode();
+        let draggedPageId: string | null = null;
+
+        for (let i = 0; i < pages.length; i++) {
+            const page = pages[i];
+            const tab = this.pageTabsEl.createEl("button", {
+                cls: `hometab-page-tab${page.id === activeId ? " is-active" : ""}`,
+                attr: { "data-page-id": page.id }
+            });
+            tab.createSpan({ text: page.name, cls: "hometab-page-tab-label" });
+
+            tab.addEventListener("click", async () => {
+                if (page.id === this.settingsManager.settings.activePageId) return;
+                await this.settingsManager.setActivePage(page.id, true);
+                this.renderPageTabs();
+                this.renderActivePageGrid();
+            });
+
+            tab.addEventListener("contextmenu", (e) => {
+                e.preventDefault();
+                const menu = new Menu();
+                menu.addItem((item) =>
+                    item.setTitle("Rename").setIcon("pencil").onClick(() => {
+                        new PageModal(this.app, {
+                            title: "Rename Page",
+                            subtitle: "Enter a new name for this dashboard page:",
+                            initialValue: page.name,
+                            confirmLabel: "Rename",
+                            onSubmit: (val) => this.settingsManager.renamePage(page.id, val)
+                        }).open();
+                    })
+                );
+                menu.addItem((item) =>
+                    item.setTitle("Duplicate").setIcon("copy").onClick(() => {
+                        void this.settingsManager.duplicatePage(page.id);
+                    })
+                );
+                if (i > 0) {
+                    menu.addItem((item) =>
+                        item.setTitle("Move left").setIcon("arrow-left").onClick(() => {
+                            void this.settingsManager.movePage(page.id, -1);
+                        })
+                    );
+                }
+                if (i < pages.length - 1) {
+                    menu.addItem((item) =>
+                        item.setTitle("Move right").setIcon("arrow-right").onClick(() => {
+                            void this.settingsManager.movePage(page.id, 1);
+                        })
+                    );
+                }
+                if (pages.length > 1) {
+                    menu.addSeparator();
+                    menu.addItem((item) =>
+                        item.setTitle("Delete").setIcon("trash-2").onClick(() => {
+                            void this.settingsManager.deletePage(page.id);
+                        })
+                    );
+                }
+                menu.showAtMouseEvent(e);
+            });
+
+            if (isEditing) {
+                tab.setAttribute("draggable", "true");
+                tab.addEventListener("dragstart", (e) => {
+                    draggedPageId = page.id;
+                    tab.addClass("is-dragging");
+                    e.dataTransfer?.setData("text/plain", page.id);
+                });
+                tab.addEventListener("dragend", () => {
+                    tab.removeClass("is-dragging");
+                    draggedPageId = null;
+                    this.pageTabsEl.querySelectorAll(".hometab-page-tab").forEach((el) => el.removeClass("is-drag-over"));
+                });
+                tab.addEventListener("dragover", (e) => {
+                    e.preventDefault();
+                    if (draggedPageId && draggedPageId !== page.id) tab.addClass("is-drag-over");
+                });
+                tab.addEventListener("dragleave", () => tab.removeClass("is-drag-over"));
+                tab.addEventListener("drop", async (e) => {
+                    e.preventDefault();
+                    tab.removeClass("is-drag-over");
+                    if (draggedPageId && draggedPageId !== page.id) {
+                        await this.settingsManager.reorderPage(draggedPageId, page.id);
+                    }
+                });
+            }
+        }
+
+        const addPageBtn = this.pageTabsEl.createEl("button", {
+            cls: "hometab-page-add-btn clickable-icon",
+            attr: { title: "Create new page", "aria-label": "Create new page" }
+        });
+        setIcon(addPageBtn, "plus");
+        addPageBtn.addEventListener("click", () => {
+            new PageModal(this.app, {
+                title: "New Dashboard Page",
+                subtitle: "Create a new page (e.g. Work Dashboard, Life Log, Project Hub):",
+                initialValue: "",
+                confirmLabel: "Create Page",
+                onSubmit: async (name) => {
+                    await this.settingsManager.addPage(name, false);
+                }
+            }).open();
+        });
+    }
+
+    private renderActivePageGrid() {
+        const page = this.settingsManager.getActivePage();
+        this.widgetManager.renderPage(this.widgetsGridEl, page, (placement) => {
+            this.openWidgetConfig(placement);
+        });
+
+        this.layoutManager.bindGrid(this.widgetsGridEl, this.scrollWrapperEl);
+        this.applyBalancedRowLayout();
+        this.renderedPageSig = this.computePageSignature();
+        this.dirtyKinds.clear();
+    }
+
+    private openWidgetConfig(placement: WidgetPlacement) {
+        new WidgetConfigModal(this.app, {
+            placement,
+            settingsManager: this.settingsManager,
+            pomodoroManager: this.pomodoroManager,
+            onSave: async (updated) => {
+                placement.title = updated.title;
+                placement.w = updated.w;
+                placement.minHeight = updated.minHeight;
+                placement.config = updated.config;
+                await this.settingsManager.saveSettings(true);
+                this.applyBalancedRowLayout();
+                this.widgetManager.refreshWidget(placement.id);
+                this.renderedPageSig = this.computePageSignature();
+                new Notice("Widget settings saved");
+            }
+        }).open();
+    }
+
+    private async addWidgetToActivePage(kind: WidgetKind) {
+        const page = this.settingsManager.getActivePage();
+        const placement = createWidgetPlacement(kind);
+        page.widgets.push(placement);
+        await this.settingsManager.saveSettings(true);
+        this.renderActivePageGrid();
+    }
+
+    private async moveWidget(widgetId: string, delta: -1 | 1) {
+        const page = this.settingsManager.getActivePage();
+        const idx = page.widgets.findIndex((w) => w.id === widgetId);
+        if (idx === -1) return;
+        const targetIdx = idx + delta;
+        if (targetIdx < 0 || targetIdx >= page.widgets.length) return;
+        const [moved] = page.widgets.splice(idx, 1);
+        page.widgets.splice(targetIdx, 0, moved);
+        await this.settingsManager.saveSettings(true);
+        this.renderActivePageGrid();
+    }
+
+    private async duplicateWidget(widgetId: string) {
+        const page = this.settingsManager.getActivePage();
+        const idx = page.widgets.findIndex((w) => w.id === widgetId);
+        if (idx === -1) return;
+        const src = page.widgets[idx];
+        const copy: WidgetPlacement = {
+            ...src,
+            id: generateUid(src.kind),
+            config: JSON.parse(JSON.stringify(src.config || {}))
+        };
+        page.widgets.splice(idx + 1, 0, copy);
+        await this.settingsManager.saveSettings(true);
+        this.renderActivePageGrid();
+    }
+
+    private async deleteWidget(widgetId: string) {
+        const page = this.settingsManager.getActivePage();
+        const idx = page.widgets.findIndex((w) => w.id === widgetId);
+        if (idx === -1) return;
+        page.widgets.splice(idx, 1);
+        await this.settingsManager.saveSettings(true);
+        this.renderActivePageGrid();
+    }
+
+    private previewWidgetResize(widgetId: string, w: number, minHeight?: number) {
+        const page = this.settingsManager.getActivePage();
+        const item = page.widgets.find((x) => x.id === widgetId);
+        if (!item) return;
+        item.w = w;
+        item.minHeight = minHeight;
+        this.applyBalancedRowLayout();
+    }
+
+    private async resizeWidget(widgetId: string, w: number, minHeight?: number) {
+        const page = this.settingsManager.getActivePage();
+        const item = page.widgets.find((x) => x.id === widgetId);
+        if (!item) return;
+        item.w = w;
+        item.minHeight = minHeight;
+        this.applyBalancedRowLayout();
+        this.renderedPageSig = this.computePageSignature();
+        await this.settingsManager.saveSettings(true);
+    }
+
+    private async reorderWidgets(newOrderIds: string[]) {
+        const page = this.settingsManager.getActivePage();
+        const map = new Map(page.widgets.map((w) => [w.id, w]));
+        const next: WidgetPlacement[] = [];
+        for (const id of newOrderIds) {
+            const w = map.get(id);
+            if (w) {
+                next.push(w);
+                map.delete(id);
+            }
+        }
+        for (const leftover of map.values()) {
+            next.push(leftover);
+        }
+        page.widgets = next;
+        this.applyBalancedRowLayout();
+        this.renderedPageSig = this.computePageSignature();
+        await this.settingsManager.saveSettings(true);
     }
 
     private renderBackground() {
-        let bgUrl = this.settingsManager.settings.backgroundImage;
-        if (!bgUrl) return;
-
-        bgUrl = this.resolveWallpaperUrl(bgUrl);
+        const bgVal = this.settingsManager.settings.backgroundImage;
+        if (!bgVal || bgVal === "preset:none") return;
 
         this.bgEl = this.containerEl.createDiv({ cls: "hometab-dashboard-background" });
-        this.bgEl.style.backgroundImage = `url("${bgUrl}")`;
-        this.bgEl.style.opacity = this.settingsManager.settings.backgroundOpacity.toString();
-        this.bgEl.style.backgroundSize = this.settingsManager.settings.wallpaperFit || "cover";
+        applyWallpaperToElement(
+            this.bgEl,
+            bgVal,
+            this.settingsManager.settings.backgroundOpacity,
+            this.settingsManager.settings.wallpaperFit || "cover",
+            this.app.vault.adapter
+        );
+        if (this.containerEl.firstChild && this.containerEl.firstChild !== this.bgEl) {
+            this.containerEl.insertBefore(this.bgEl, this.containerEl.firstChild);
+        }
+    }
+
+    private getGreetingText(now: Date): string {
+        const greetingName = this.settingsManager.settings.greetingName || "User";
+        const hour = now.getHours();
+        let greetingPrefix = "Good night";
+        if (hour >= 5 && hour < 12) greetingPrefix = "Good morning";
+        else if (hour >= 12 && hour < 17) greetingPrefix = "Good afternoon";
+        else if (hour >= 17 && hour < 22) greetingPrefix = "Good evening";
+        return `${greetingPrefix}, ${greetingName} 👋`;
+    }
+
+    private updateClockDisplay() {
+        const now = new Date();
+        if (this.greetingHeadingEl) {
+            const greeting = this.getGreetingText(now);
+            if (greeting !== this.lastGreetingText) {
+                this.lastGreetingText = greeting;
+                this.greetingHeadingEl.setText(greeting);
+            }
+        }
+        if (this.dateEl) {
+            const nextText = `${DATE_FORMATTER.format(now)} • ${TIME_FORMATTER.format(now)}`;
+            if (nextText !== this.lastDateText) {
+                this.lastDateText = nextText;
+                this.dateEl.setText(nextText);
+            }
+        }
     }
 
     private renderHeader() {
-        const greetingName = this.settingsManager.settings.greetingName || "Explorer";
-        
-        const date = new Date();
-        const hour = date.getHours();
-        let greetingPrefix = "Good morning";
-        if (hour >= 5 && hour < 12) {
-            greetingPrefix = "Good morning";
-        } else if (hour >= 12 && hour < 17) {
-            greetingPrefix = "Good afternoon";
-        } else if (hour >= 17 && hour < 22) {
-            greetingPrefix = "Good evening";
-        } else {
-            greetingPrefix = "Good night";
+        if (this.clockInterval !== null) {
+            window.clearInterval(this.clockInterval);
+            this.clockInterval = null;
         }
-        
+        this.headerEl.empty();
+        this.lastDateText = "";
+        this.lastGreetingText = "";
+        this.renderedHeaderSig = this.computeHeaderSignature();
+
+        if (this.settingsManager.settings.showHeaderBar === false) {
+            this.headerEl.style.display = "none";
+            this.greetingHeadingEl = null;
+            this.dateEl = null;
+            return;
+        }
+        this.headerEl.style.display = "flex";
+
         const titleContainer = this.headerEl.createDiv({ cls: "hometab-greeting-container" });
-        
-        const logoPath = this.app.vault.adapter.getResourcePath(".obsidian/plugins/enhanced-hometab/obsidianlogo.webp");
         titleContainer.createEl("img", {
             cls: "hometab-greeting-logo",
             attr: {
-                src: logoPath,
-                alt: "Obsidian Logo"
+                src: logoUrl,
+                alt: "Obsidian Logo",
+                width: "44",
+                height: "44",
+                decoding: "async"
             }
         });
-        
-        titleContainer.createEl("h1", { text: `${greetingPrefix}, ${greetingName} 👋`, cls: "hometab-greeting" });
-        
-        if (this.settingsManager.settings.showDate) {
-            const dateEl = this.headerEl.createEl("p", { cls: "hometab-date" });
-            
-            const updateTime = () => {
-                const now = new Date();
-                const dateString = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-                const timeString = now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-                dateEl.setText(`${dateString} • ${timeString}`);
-            };
 
-            updateTime();
-            this.clockInterval = window.setInterval(updateTime, 1000);
+        const now = new Date();
+        this.lastGreetingText = this.getGreetingText(now);
+        this.greetingHeadingEl = titleContainer.createEl("h1", {
+            text: this.lastGreetingText,
+            cls: "hometab-greeting"
+        });
+
+        if (this.settingsManager.settings.showDate) {
+            this.dateEl = this.headerEl.createEl("p", { cls: "hometab-date" });
+            this.updateClockDisplay();
+
+            this.clockInterval = window.setInterval(() => {
+                if (this.containerEl.isShown()) {
+                    this.updateClockDisplay();
+                }
+            }, 1000);
+        } else {
+            this.dateEl = null;
         }
     }
 
     private renderSearchArea() {
         if (this.searchBar) {
             this.searchBar.destroy();
+            this.searchBar = null;
         }
+        this.searchAreaEl.empty();
+        if (this.settingsManager.settings.showSearchBar === false) {
+            this.searchAreaEl.style.display = "none";
+            return;
+        }
+        this.searchAreaEl.style.display = "block";
         this.searchBar = new SearchBar(this.app, this.searchAreaEl, this.settingsManager);
         this.searchBar.render();
     }
 
     private renderSettingsMenu() {
-        const settingsBtnEl = this.containerEl.createEl("button", { cls: "hometab-quick-settings-btn" });
+        const settingsBtnEl = this.containerEl.createEl("button", {
+            cls: "hometab-quick-settings-btn clickable-icon",
+            attr: { "aria-label": "Dashboard menu" }
+        });
+        this.settingsBtnEl = settingsBtnEl;
         setIcon(settingsBtnEl, "more-horizontal");
-        
+
         const dropdownEl = this.containerEl.createDiv({ cls: "hometab-quick-settings-dropdown hidden" });
-        
-        // --- Background Image Settings ---
+        this.settingsMenuRendered = false;
+
+        settingsBtnEl.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!this.settingsMenuRendered) {
+                this.populateSettingsDropdown(dropdownEl);
+                this.settingsMenuRendered = true;
+            } else if (dropdownEl.hasClass("hidden") && this.galleryRenderer) {
+                this.galleryRenderer();
+            }
+            if (this.editMenuCheckbox) {
+                this.editMenuCheckbox.checked = this.layoutManager.getEditMode();
+            }
+            const isOpen = !dropdownEl.classList.toggle("hidden");
+            settingsBtnEl.classList.toggle("is-active", isOpen);
+        });
+
+        this.registerDomEvent(document, "click", (e: MouseEvent) => {
+            if (dropdownEl.hasClass("hidden")) return;
+            const target = e.target as Node;
+            if (!dropdownEl.contains(target) && !settingsBtnEl.contains(target)) {
+                dropdownEl.classList.add("hidden");
+                settingsBtnEl.classList.remove("is-active");
+            }
+        });
+    }
+
+    private populateSettingsDropdown(dropdownEl: HTMLElement) {
+        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Layout & Widgets" });
+
+        const addWidgetRow = dropdownEl.createDiv({ cls: "hometab-quick-settings-item hometab-quick-settings-action" });
+        const addLabel = addWidgetRow.createDiv({ cls: "hometab-quick-settings-item-label" });
+        setIcon(addLabel.createSpan({ cls: "hometab-quick-settings-item-icon" }), "plus");
+        addLabel.createSpan({ text: "Add Widget" });
+        addWidgetRow.addEventListener("click", () => {
+            dropdownEl.classList.add("hidden");
+            this.settingsBtnEl?.classList.remove("is-active");
+            new AddWidgetModal(this.app, (kind) => void this.addWidgetToActivePage(kind)).open();
+        });
+
+        const editRow = dropdownEl.createDiv({ cls: "hometab-quick-settings-item" });
+        const editLabel = editRow.createDiv({ cls: "hometab-quick-settings-item-label" });
+        setIcon(editLabel.createSpan({ cls: "hometab-quick-settings-item-icon" }), "layout-grid");
+        editLabel.createSpan({ text: "Edit Layout" });
+        const editToggleWrapper = editRow.createDiv({ cls: "hometab-toggle-wrapper" });
+        const editCheckbox = editToggleWrapper.createEl("input", { type: "checkbox", cls: "hometab-toggle-checkbox" });
+        editCheckbox.checked = this.layoutManager.getEditMode();
+        this.editMenuCheckbox = editCheckbox;
+        editCheckbox.addEventListener("change", () => {
+            this.toggleEditMode(editCheckbox.checked);
+            if (editCheckbox.checked) {
+                dropdownEl.classList.add("hidden");
+                this.settingsBtnEl?.classList.remove("is-active");
+            }
+        });
+        editRow.addEventListener("click", (e) => {
+            if (e.target !== editCheckbox) editCheckbox.click();
+        });
+
+        dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
         dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Wallpaper" });
 
-        // URL Input & Set Button
         const bgUrlWrapper = dropdownEl.createDiv({ cls: "hometab-settings-input-wrapper hometab-wallpaper-input-wrapper" });
-        const bgUrlInput = bgUrlWrapper.createEl("input", { 
-            type: "text", 
+        const curBg = this.settingsManager.settings.backgroundImage || "";
+        const bgUrlInput = bgUrlWrapper.createEl("input", {
+            type: "text",
             placeholder: "Image URL...",
-            value: this.settingsManager.settings.backgroundImage || "",
+            value: curBg.startsWith("preset:") ? "" : curBg,
             cls: "hometab-settings-text-input"
         });
-        
+
         const setBgBtn = bgUrlWrapper.createEl("button", { text: "Set", cls: "hometab-wallpaper-set-btn" });
-        
-        // Local Media Picker
         const localPickerBtn = bgUrlWrapper.createEl("button", { cls: "hometab-wallpaper-local-btn", title: "Upload Local Image" });
         setIcon(localPickerBtn, "image-plus");
         const fileInput = bgUrlWrapper.createEl("input", {
@@ -288,204 +807,152 @@ export class DashboardEngine extends Component {
 
         localPickerBtn.addEventListener("click", () => fileInput.click());
 
+        const presetsRow = dropdownEl.createDiv({ cls: "hometab-wallpaper-presets-row" });
+        const scenicRow = dropdownEl.createDiv({ cls: "hometab-wallpaper-gallery" });
+        const galleryContainer = dropdownEl.createDiv({ cls: "hometab-wallpaper-gallery" });
+
+        const renderPresetChips = () => {
+            presetsRow.empty();
+            for (const preset of GRADIENT_PRESETS) {
+                const chip = presetsRow.createEl("button", {
+                    cls: `hometab-preset-chip${this.settingsManager.settings.backgroundImage === preset.id ? " is-active" : ""}`,
+                    attr: { title: preset.name }
+                });
+                if (preset.id === "preset:none") {
+                    setIcon(chip, "ban");
+                } else {
+                    chip.style.backgroundImage = preset.css;
+                }
+                chip.addEventListener("click", async () => {
+                    this.settingsManager.settings.backgroundImage = preset.id;
+                    bgUrlInput.value = "";
+                    await this.settingsManager.saveSettings();
+                    renderPresetChips();
+                    renderScenicThumbs();
+                    this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                });
+            }
+        };
+
+        const renderScenicThumbs = () => {
+            scenicRow.empty();
+            for (const scenic of SCENIC_PRESETS) {
+                const thumb = scenicRow.createDiv({
+                    cls: `hometab-wallpaper-thumbnail${this.settingsManager.settings.backgroundImage === scenic.id ? " active" : ""}`,
+                    attr: { title: scenic.name }
+                });
+                if (scenic.imageUrl) {
+                    thumb.style.backgroundImage = `url("${scenic.imageUrl}")`;
+                }
+                thumb.addEventListener("click", async () => {
+                    this.settingsManager.settings.backgroundImage = scenic.id;
+                    bgUrlInput.value = "";
+                    await this.settingsManager.saveSettings();
+                    renderPresetChips();
+                    renderScenicThumbs();
+                    this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+                });
+            }
+        };
+
+        renderPresetChips();
+        renderScenicThumbs();
+
         const addWallpaperToHistory = async (url: string) => {
             if (!url) return;
             const settings = this.settingsManager.settings;
             settings.backgroundImage = url;
-            // Remove if already exists to move to front
-            settings.recentWallpapers = settings.recentWallpapers.filter(w => w !== url);
+            settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
             settings.recentWallpapers.unshift(url);
             if (settings.recentWallpapers.length > 9) {
                 settings.recentWallpapers = settings.recentWallpapers.slice(0, 9);
             }
             await this.settingsManager.saveSettings();
-            (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
             this.renderWallpaperGallery(galleryContainer, bgUrlInput);
         };
 
-        setBgBtn.addEventListener("click", () => {
-            addWallpaperToHistory(bgUrlInput.value.trim());
-        });
-
+        setBgBtn.addEventListener("click", () => void addWallpaperToHistory(bgUrlInput.value.trim()));
         bgUrlInput.addEventListener("keydown", (e) => {
-            if (e.key === "Enter") {
-                addWallpaperToHistory(bgUrlInput.value.trim());
-            }
+            if (e.key === "Enter") void addWallpaperToHistory(bgUrlInput.value.trim());
         });
 
         fileInput.addEventListener("change", async (e) => {
             const files = (e.target as HTMLInputElement).files;
             if (files && files.length > 0) {
-                const file = files[0];
-                
-                // Helper to compress image
-                const compressImage = async (file: File): Promise<ArrayBuffer> => {
-                    return new Promise((resolve, reject) => {
-                        const reader = new FileReader();
-                        reader.onload = (event) => {
-                            const img = new Image();
-                            img.onload = () => {
-                                const canvas = document.createElement("canvas");
-                                const MAX_WIDTH = 1920;
-                                const MAX_HEIGHT = 1080;
-                                let width = img.width;
-                                let height = img.height;
-
-                                if (width > height) {
-                                    if (width > MAX_WIDTH) {
-                                        height *= MAX_WIDTH / width;
-                                        width = MAX_WIDTH;
-                                    }
-                                } else {
-                                    if (height > MAX_HEIGHT) {
-                                        width *= MAX_HEIGHT / height;
-                                        height = MAX_HEIGHT;
-                                    }
-                                }
-
-                                canvas.width = width;
-                                canvas.height = height;
-                                const ctx = canvas.getContext("2d");
-                                if (!ctx) return reject(new Error("No canvas context"));
-                                ctx.drawImage(img, 0, 0, width, height);
-
-                                canvas.toBlob(async (blob) => {
-                                    if (blob) {
-                                        resolve(await blob.arrayBuffer());
-                                    } else {
-                                        resolve(await file.arrayBuffer()); // fallback
-                                    }
-                                }, "image/webp", 0.8);
-                            };
-                            img.onerror = () => resolve(file.arrayBuffer()); // fallback
-                            img.src = event.target?.result as string;
-                        };
-                        reader.onerror = () => resolve(file.arrayBuffer()); // fallback
-                        reader.readAsDataURL(file);
-                    });
-                };
-
-                const arrayBuffer = await compressImage(file);
-                const configDir = this.app.vault.configDir;
-                const wallpaperDir = `${configDir}/plugins/enhanced-hometab/wallpapers`;
-                
-                // Ensure folder exists
-                if (!(await this.app.vault.adapter.exists(wallpaperDir))) {
-                    await this.app.vault.adapter.mkdir(wallpaperDir);
-                }
-
-                const fileName = `wallpaper_${Date.now()}.webp`;
-                const filePath = `${wallpaperDir}/${fileName}`;
-                
-                // Save binary file locally
-                await this.app.vault.adapter.writeBinary(filePath, arrayBuffer);
-
+                const localRef = await saveUploadedWallpaper(
+                    this.app.vault.adapter,
+                    this.settingsManager.getWallpaperDir(),
+                    files[0]
+                );
                 bgUrlInput.value = "";
-                addWallpaperToHistory("local:" + filePath);
+                await addWallpaperToHistory(localRef);
+                renderPresetChips();
+                renderScenicThumbs();
             }
         });
 
-        // Fit setting
         const fitWrapper = dropdownEl.createDiv({ cls: "hometab-settings-dropdown-wrapper" });
         fitWrapper.createSpan({ text: "Fit:", cls: "hometab-settings-label" });
         const fitSelect = fitWrapper.createEl("select", { cls: "hometab-settings-select" });
         fitSelect.createEl("option", { value: "cover", text: "Cover" });
         fitSelect.createEl("option", { value: "contain", text: "Contain" });
         fitSelect.value = this.settingsManager.settings.wallpaperFit || "cover";
-
         fitSelect.addEventListener("change", async () => {
             this.settingsManager.settings.wallpaperFit = fitSelect.value;
             await this.settingsManager.saveSettings();
-            (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
         });
 
-        // Opacity setting
         const bgOpacityWrapper = dropdownEl.createDiv({ cls: "hometab-settings-slider-wrapper" });
         bgOpacityWrapper.createSpan({ text: "Opacity:", cls: "hometab-settings-label" });
-        const bgOpacityInput = bgOpacityWrapper.createEl("input", { 
-            type: "range", 
+        const bgOpacityInput = bgOpacityWrapper.createEl("input", {
+            type: "range",
             attr: { min: "0", max: "1", step: "0.05" },
             cls: "hometab-settings-slider"
         });
         bgOpacityInput.value = this.settingsManager.settings.backgroundOpacity.toString();
-        
         bgOpacityInput.addEventListener("change", async () => {
             this.settingsManager.settings.backgroundOpacity = parseFloat(bgOpacityInput.value);
             await this.settingsManager.saveSettings();
-            (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
         });
 
-        // Gallery container
-        const galleryContainer = dropdownEl.createDiv({ cls: "hometab-wallpaper-gallery" });
-        this.renderWallpaperGallery(galleryContainer, bgUrlInput);
-
-        // --- Glassmorphism Toggle ---
-        const glassItemEl = dropdownEl.createDiv({ cls: "hometab-quick-settings-item" });
-        glassItemEl.createSpan({ text: "Glassmorphism UI" });
-        
-        const glassToggleWrapper = glassItemEl.createDiv({ cls: "hometab-toggle-wrapper" });
-        const glassToggleEl = glassToggleWrapper.createEl("input", { type: "checkbox", cls: "hometab-toggle-checkbox" });
-        glassToggleEl.checked = this.settingsManager.settings.enableGlassmorphism;
-        
-        glassToggleEl.addEventListener("change", async () => {
-            this.settingsManager.settings.enableGlassmorphism = glassToggleEl.checked;
-            await this.settingsManager.saveSettings();
-            (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
-        });
+        dropdownEl.appendChild(scenicRow);
+        dropdownEl.appendChild(galleryContainer);
+        this.galleryRenderer = () => {
+            renderPresetChips();
+            renderScenicThumbs();
+            this.renderWallpaperGallery(galleryContainer, bgUrlInput);
+        };
+        this.galleryRenderer();
 
         dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
+        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Display" });
 
-        // --- Widget Settings ---
-        dropdownEl.createEl("div", { cls: "hometab-quick-settings-header", text: "Dashboard Widgets" });
-
-        const widgetsToToggle = [
-            { id: "continue-working", name: "Continue Working" },
-            { id: "quick-actions", name: "Quick Actions" },
-            { id: "pinned", name: "Pinned Notes" },
-            { id: "recent-notes", name: "Recent Notes" },
-            { id: "daily-note", name: "Tasks" },
-            { id: "tags", name: "Recently Used Tags" },
-            { id: "backlinks", name: "Backlinks" }
-        ];
-
-        widgetsToToggle.forEach(widget => {
+        const addToggleRow = (label: string, initial: boolean, onChange: (val: boolean) => Promise<void>) => {
             const itemEl = dropdownEl.createDiv({ cls: "hometab-quick-settings-item" });
-            itemEl.createSpan({ text: widget.name });
-            
+            itemEl.createSpan({ text: label });
             const toggleWrapper = itemEl.createDiv({ cls: "hometab-toggle-wrapper" });
             const toggleEl = toggleWrapper.createEl("input", { type: "checkbox", cls: "hometab-toggle-checkbox" });
-            toggleEl.checked = this.settingsManager.settings.widgets[widget.id]?.enabled !== false;
-            
-            toggleEl.addEventListener("change", async () => {
-                if (!this.settingsManager.settings.widgets[widget.id]) {
-                    this.settingsManager.settings.widgets[widget.id] = { enabled: true };
-                }
-                this.settingsManager.settings.widgets[widget.id].enabled = toggleEl.checked;
-                await this.settingsManager.saveSettings();
-                (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
+            toggleEl.checked = initial;
+            toggleEl.addEventListener("change", () => void onChange(toggleEl.checked));
+            itemEl.addEventListener("click", (e) => {
+                if (e.target !== toggleEl) toggleEl.click();
             });
-        });
-
-        settingsBtnEl.addEventListener("click", (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            dropdownEl.classList.toggle("hidden");
-        });
-
-        if (this.documentClickHandler) {
-            document.removeEventListener("click", this.documentClickHandler);
-        }
-
-        this.documentClickHandler = (e: MouseEvent) => {
-            const target = e.target as Node;
-            if (dropdownEl && settingsBtnEl) {
-                if (!dropdownEl.contains(target) && !settingsBtnEl.contains(target)) {
-                    dropdownEl.classList.add("hidden");
-                }
-            }
         };
-        
-        document.addEventListener("click", this.documentClickHandler);
+
+        addToggleRow("Glassmorphism UI", !!this.settingsManager.settings.enableGlassmorphism, async (val) => {
+            this.settingsManager.settings.enableGlassmorphism = val;
+            await this.settingsManager.saveSettings();
+        });
+
+        addToggleRow("Show Greeting Header", this.settingsManager.settings.showHeaderBar !== false, async (val) => {
+            this.settingsManager.settings.showHeaderBar = val;
+            await this.settingsManager.saveSettings();
+        });
+
+        addToggleRow("Show Search Bar", this.settingsManager.settings.showSearchBar !== false, async (val) => {
+            this.settingsManager.settings.showSearchBar = val;
+            await this.settingsManager.saveSettings();
+        });
     }
 
     private renderWallpaperGallery(container: HTMLElement, urlInput: HTMLInputElement) {
@@ -493,25 +960,19 @@ export class DashboardEngine extends Component {
         const wallpapers = this.settingsManager.settings.recentWallpapers || [];
         if (wallpapers.length === 0) return;
 
+        const frag = document.createDocumentFragment();
         wallpapers.forEach((url) => {
-            const thumb = container.createDiv({ cls: "hometab-wallpaper-thumbnail" });
-            if (url === this.settingsManager.settings.backgroundImage) {
-                thumb.addClass("active");
-            }
-            
-            const displayUrl = this.resolveWallpaperUrl(url);
-            thumb.style.backgroundImage = `url("${displayUrl}")`;
+            const thumb = createDiv({ cls: "hometab-wallpaper-thumbnail" });
+            if (url === this.settingsManager.settings.backgroundImage) thumb.addClass("active");
+            thumb.style.backgroundImage = `url("${resolveWallpaperUrl(url, this.app.vault.adapter)}")`;
 
             thumb.addEventListener("click", async () => {
-                this.settingsManager.settings.backgroundImage = url;
-                // Move to front
                 const settings = this.settingsManager.settings;
-                settings.recentWallpapers = settings.recentWallpapers.filter(w => w !== url);
+                settings.backgroundImage = url;
+                settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
                 settings.recentWallpapers.unshift(url);
                 urlInput.value = url.startsWith("data:") ? "" : url;
-                
                 await this.settingsManager.saveSettings();
-                (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
                 this.renderWallpaperGallery(container, urlInput);
             });
 
@@ -520,15 +981,16 @@ export class DashboardEngine extends Component {
             deleteBtn.addEventListener("click", async (e) => {
                 e.stopPropagation();
                 const settings = this.settingsManager.settings;
-                settings.recentWallpapers = settings.recentWallpapers.filter(w => w !== url);
+                settings.recentWallpapers = settings.recentWallpapers.filter((w) => w !== url);
                 if (settings.backgroundImage === url) {
                     settings.backgroundImage = "";
                     urlInput.value = "";
                 }
                 await this.settingsManager.saveSettings();
-                (this.app.workspace as any).trigger("enhanced-hometab:settings-updated");
                 this.renderWallpaperGallery(container, urlInput);
             });
+            frag.appendChild(thumb);
         });
+        container.appendChild(frag);
     }
 }

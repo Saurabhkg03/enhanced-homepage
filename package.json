@@ -1,7 +1,7 @@
 {
-  "name": "enhanced-hometab",
-  "version": "1.0.0",
-  "description": "An intelligent, high-performance dashboard and homepage for Obsidian.",
+  "name": "enhanced-homepage",
+  "version": "1.1.0",
+  "description": "A modular, responsive multi-page homepage dashboard with customizable widgets and global search for Obsidian.",
   "main": "main.js",
   "scripts": {
     "dev": "node esbuild.config.mjs",
@@ -14,20 +14,14 @@
     "dashboard",
     "homepage"
   ],
-  "author": "Antigravity",
+  "author": "Saurabh",
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^18.15.11",
-    "@types/sortablejs": "^1.15.9",
-    "@typescript-eslint/eslint-plugin": "^5.59.1",
-    "@typescript-eslint/parser": "^5.59.1",
     "builtin-modules": "^3.3.0",
     "esbuild": "0.17.15",
     "obsidian": "^1.6.0",
     "tslib": "^2.5.0",
     "typescript": "^5.0.4"
-  },
-  "dependencies": {
-    "sortablejs": "^1.15.7"
   }
 }

@@ -2,9 +2,10 @@
 
 .hometab-dashboard-container {
     position: relative !important;
-    height: 100%;
-    width: 100%;
-    overflow: hidden; /* Stop main container from scrolling */
+    height: 100% !important;
+    width: 100% !important;
+    padding: 0 !important;
+    overflow: hidden !important; /* Stop main container from scrolling */
     box-sizing: border-box !important;
     background-color: var(--background-primary);
     color: var(--text-normal);
@@ -24,8 +25,8 @@
 }
 
 .hometab-dashboard-content {
-    padding: 68px 60px 80px 60px !important;
-    max-width: 1400px;
+    padding: 52px 48px 80px 48px !important;
+    max-width: var(--hometab-max-width, 1400px);
     margin: 0 auto;
     position: relative;
     /* z-index is handled by scroll wrapper now */
@@ -55,13 +56,15 @@
     }
 
     .hometab-quick-settings-btn {
-        right: 16px !important;
-        top: 16px !important;
+        right: 12px !important;
+        top: 12px !important;
     }
 
     .hometab-quick-settings-dropdown {
-        right: 16px !important;
-        top: 56px !important;
+        right: 12px !important;
+        top: 50px !important;
+        max-width: calc(100% - 24px);
+        max-height: calc(100% - 62px);
     }
 }
 
@@ -144,7 +147,7 @@ body.is-mobile .hometab-dashboard-content {
     justify-content: center;
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
 .hometab-cal-nav-btn:hover {
@@ -193,7 +196,7 @@ body.is-mobile .hometab-dashboard-content {
     position: relative;
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
     box-sizing: border-box;
 }
 
@@ -256,7 +259,7 @@ body.is-mobile .hometab-dashboard-content {
     border: 1px solid var(--background-modifier-border);
     color: var(--text-normal);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .hometab-cal-today-btn:hover {
@@ -298,8 +301,6 @@ body.is-mobile .hometab-dashboard-content {
     margin: 0 auto 36px auto; /* 36px bottom margin to space out widgets */
     display: flex;
     justify-content: center;
-    opacity: 0;
-    animation: fadeSlideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
     z-index: 100;
 }
 
@@ -359,16 +360,17 @@ body.is-mobile .hometab-dashboard-content {
 
 .hometab-search-results {
     position: absolute;
-    top: calc(100% + 8px);
+    top: 100%;
     left: 0;
     right: 0;
+    margin-top: 8px;
     background-color: var(--background-primary);
     border: 1px solid var(--background-modifier-border);
     border-radius: 12px;
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
     max-height: 400px;
     overflow-y: auto;
-    z-index: 100;
+    z-index: 999;
     padding: 8px;
     display: flex;
     flex-direction: column;
@@ -395,14 +397,27 @@ body.is-mobile .hometab-dashboard-content {
     padding: 8px 12px 4px 12px;
 }
 
-.hometab-search-history-item,
-.hometab-search-result-item {
+.hometab-search-history-item {
     display: flex;
     align-items: center;
     padding: 8px 12px;
     border-radius: 8px;
     cursor: pointer;
     gap: 12px;
+}
+
+.hometab-search-result-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    gap: 12px;
+    border-bottom: 1px solid var(--background-modifier-border-hover);
+}
+
+.hometab-search-result-item:last-child {
+    border-bottom: none;
 }
 
 .hometab-search-history-item:hover,
@@ -450,7 +465,7 @@ body.is-mobile .hometab-dashboard-content {
     border-radius: 4px;
     color: var(--text-muted);
     opacity: 0;
-    transition: all 0.2s ease;
+    transition: opacity 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 
 .hometab-search-history-item:hover .history-delete-btn {
@@ -483,7 +498,8 @@ body.is-mobile .hometab-dashboard-content {
 
 .hometab-search-result-subtitle {
     color: var(--text-muted);
-    font-size: 0.8em;
+    font-size: 0.85em;
+    margin-top: 4px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -522,11 +538,19 @@ body.is-mobile .hometab-dashboard-content {
 }
 /* Quick Actions override */
 .hometab-widget.hometab-widget-quick-actions {
-    grid-column: 1 / -1;
     background: transparent;
     border: none;
-    padding: 0;
+    padding: 4px 0;
     box-shadow: none;
+}
+.hometab-widget.hometab-widget-quick-actions .hometab-widget-header {
+    border-bottom: none;
+    padding-bottom: 2px;
+}
+.hometab-widgets-grid.is-editing .hometab-widget.hometab-widget-quick-actions {
+    background: var(--background-primary);
+    border: 1px dashed var(--background-modifier-border);
+    padding: 16px;
 }
 .hometab-widget.hometab-widget-quick-actions:hover {
     box-shadow: none;
@@ -547,7 +571,7 @@ body.is-mobile .hometab-dashboard-content {
     border-radius: 6px;
     color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .hometab-section-menu-btn:hover {
@@ -581,7 +605,7 @@ body.is-mobile .hometab-dashboard-content {
     border-radius: 12px;
     border: 1px solid var(--background-modifier-border);
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     flex: 1 1 85px;
     min-width: 75px;
 }
@@ -624,11 +648,6 @@ body.is-mobile .hometab-dashboard-content {
     height: 24px;
 }
 
-.hometab-quick-action-label {
-    font-size: 0.82em;
-    font-weight: 500;
-}
-
 .color-purple { color: #8b5cf6; }
 .color-green { color: #10b981; }
 .color-orange { color: #f97316; }
@@ -639,37 +658,83 @@ body.is-mobile .hometab-dashboard-content {
     font-weight: 500;
 }
 
-/* Widgets Grid */
-.hometab-widgets-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 24px;
+/* 12-Column Adaptive Grid */
+.hometab-grid-shell {
+    position: relative;
     width: 100%;
 }
 
-@keyframes fadeSlideUp {
-    0% {
-        opacity: 0;
-        transform: translateY(12px);
-    }
-    100% {
-        opacity: 1;
-        transform: translateY(0);
-    }
+.hometab-grid-guides {
+    display: none;
+    position: absolute;
+    inset: 0;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--hometab-grid-gap, 16px);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.hometab-grid-shell.is-editing .hometab-grid-guides {
+    display: grid;
+}
+
+.hometab-grid-guide-col {
+    border-radius: 10px;
+    border: 1px dashed rgba(139, 92, 246, 0.25);
+    background: rgba(139, 92, 246, 0.04);
+    height: 100%;
+}
+
+.hometab-widgets-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-items: stretch;
+    gap: var(--hometab-grid-gap, 20px);
+    width: 100%;
 }
 
 .hometab-widget {
+    position: relative;
+    grid-column: span var(--hometab-col-span, 4);
     background-color: var(--background-primary);
     border: 1px solid var(--background-modifier-border);
     border-radius: 16px;
-    padding: 28px;
+    padding: 20px 22px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    opacity: 0;
-    animation: fadeSlideUp 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    gap: 14px;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+    contain: layout style;
     transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.hometab-widget-body {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+.hometab-widget-task-kanban .hometab-widget-body,
+.hometab-widget-note-embed .hometab-widget-body {
+    max-height: 460px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+}
+
+.hometab-widget-body::-webkit-scrollbar {
+    width: 4px;
+}
+
+.hometab-widget-body::-webkit-scrollbar-thumb {
+    background: var(--background-modifier-border);
+    border-radius: 999px;
 }
 
 .hometab-widget:hover {
@@ -715,9 +780,10 @@ body.hometab-is-dragging * {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4px;
-    padding-bottom: 16px;
+    gap: 8px;
+    padding-bottom: 10px;
     border-bottom: 1px solid var(--background-modifier-border-hover);
+    flex-shrink: 0;
 }
 
 .hometab-widget-title-container {
@@ -729,6 +795,7 @@ body.hometab-is-dragging * {
 .hometab-widget-header-icon {
     color: var(--text-muted);
     display: flex;
+    flex-shrink: 0;
 }
 .hometab-widget-header-icon svg {
     width: 16px;
@@ -736,17 +803,20 @@ body.hometab-is-dragging * {
 }
 
 .hometab-widget-title {
-    font-size: 1.05em;
+    font-size: 1em;
     font-weight: 600;
     margin: 0;
     color: var(--text-normal);
+    min-width: 0;
 }
 
 .hometab-widget-action-link {
-    font-size: 0.85em;
+    font-size: 0.84em;
     color: var(--interactive-accent);
     text-decoration: none;
     font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
 }
 
 .hometab-widget-action-link:hover {
@@ -757,16 +827,18 @@ body.hometab-is-dragging * {
 .hometab-recent-notes-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    min-width: 0;
 }
 
 .hometab-list-item {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 10px 8px;
+    gap: 12px;
+    padding: 8px;
     border-radius: 8px;
     cursor: pointer;
+    min-width: 0;
 }
 
 .hometab-list-item:hover {
@@ -776,6 +848,7 @@ body.hometab-is-dragging * {
 .hometab-list-item-icon {
     color: var(--text-muted);
     display: flex;
+    flex-shrink: 0;
 }
 
 .hometab-list-item-icon svg {
@@ -784,21 +857,29 @@ body.hometab-is-dragging * {
 }
 
 .hometab-list-item-info {
-    flex-grow: 1;
+    flex: 1;
+    min-width: 0;
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 10px;
+    overflow: hidden;
 }
 
 .hometab-list-item-title {
     font-size: 0.95em;
     color: var(--text-normal);
     font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .hometab-list-item-meta {
     font-size: 0.85em;
     color: var(--text-muted);
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 /* Empty States */
@@ -885,7 +966,7 @@ body.hometab-is-dragging * {
     font-size: 0.85em;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -925,7 +1006,8 @@ body.hometab-is-dragging * {
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    min-width: 0;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .hometab-backlink-item:hover {
@@ -939,6 +1021,7 @@ body.hometab-is-dragging * {
     align-items: center;
     justify-content: center;
     color: var(--text-muted);
+    flex-shrink: 0;
 }
 
 .hometab-backlink-icon svg {
@@ -948,6 +1031,7 @@ body.hometab-is-dragging * {
 
 .hometab-backlink-title {
     flex: 1;
+    min-width: 0;
     font-size: 0.95em;
     font-weight: 500;
     color: var(--text-normal);
@@ -967,6 +1051,8 @@ body.hometab-is-dragging * {
     font-size: 0.78em;
     font-weight: 600;
     color: var(--text-muted);
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .hometab-backlink-badge-icon {
@@ -1004,7 +1090,9 @@ body.hometab-is-dragging * {
     border-radius: 20px;
     border: 1px solid var(--background-modifier-border);
     cursor: pointer;
-    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    max-width: 100%;
+    min-width: 0;
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
@@ -1017,6 +1105,7 @@ body.hometab-is-dragging * {
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
 .hometab-tag-icon svg {
     width: 13px;
@@ -1027,6 +1116,10 @@ body.hometab-is-dragging * {
     font-size: 0.88em;
     font-weight: 600;
     letter-spacing: 0.2px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
 }
 
 .hometab-tag-count {
@@ -1038,6 +1131,7 @@ body.hometab-is-dragging * {
     color: var(--text-normal);
     min-width: 14px;
     text-align: center;
+    flex-shrink: 0;
 }
 
 /* Tasks Widget / Daily Note */
@@ -1087,32 +1181,36 @@ body.hometab-is-dragging * {
 .hometab-tasks-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    overflow-y: auto;
 }
 
 .hometab-task-item {
     display: flex;
     align-items: flex-start;
-    gap: 14px;
-    padding: 10px 8px;
-    border-radius: 8px;
+    gap: 12px;
+    padding: 12px;
+    background: var(--background-secondary);
+    border-radius: var(--radius-m);
     cursor: pointer;
-    transition: opacity 0.2s ease;
+    transition: background 0.15s ease, opacity 0.2s ease;
 }
 
 .hometab-task-item:hover {
-    background-color: var(--background-modifier-hover);
+    background: var(--background-secondary-alt);
 }
 
 .hometab-task-checkbox {
-    margin-top: 4px;
+    margin-top: 2px;
     cursor: pointer;
 }
 
 .hometab-task-info {
-    flex-grow: 1;
+    flex: 1;
     display: flex;
     flex-direction: column;
+    gap: 4px;
+    cursor: pointer;
 }
 
 .hometab-task-text {
@@ -1122,62 +1220,12 @@ body.hometab-is-dragging * {
 }
 
 .hometab-task-meta {
-    font-size: 0.85em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
     color: var(--text-muted);
     margin-top: 4px;
-}
-
-/* Search results dropdown */
-.hometab-search-results {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    margin-top: 8px;
-    background-color: var(--background-primary);
-    border: 1px solid var(--background-modifier-border);
-    border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    max-height: 400px;
-    overflow-y: auto;
-    z-index: 999;
-}
-
-.hometab-search-results.hidden {
-    display: none;
-}
-
-.hometab-search-result-item {
-    padding: 12px 16px;
-    cursor: pointer;
-    border-bottom: 1px solid var(--background-modifier-border-hover);
-}
-
-.hometab-search-result-item:last-child {
-    border-bottom: none;
-}
-
-.hometab-search-result-item:hover,
-.hometab-search-result-item.is-selected {
-    background-color: var(--background-modifier-hover);
-}
-
-.hometab-search-result-title {
-    font-size: 0.95em;
-    font-weight: 500;
-    color: var(--text-normal);
-}
-
-.hometab-search-result-subtitle {
-    font-size: 0.85em;
-    color: var(--text-muted);
-    margin-top: 4px;
-}
-
-.hometab-search-empty {
-    padding: 16px;
-    color: var(--text-muted);
-    text-align: center;
 }
 
 /* Draggable state */
@@ -1189,44 +1237,69 @@ body.hometab-is-dragging * {
 /* Quick Settings Menu */
 .hometab-quick-settings-btn {
     position: absolute;
-    top: 24px;
-    right: 48px;
-    width: 40px;
-    height: 40px;
+    top: 16px;
+    right: 24px;
+    width: 36px;
+    height: 36px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
-    color: var(--text-muted);
+    border-radius: 10px;
+    color: var(--text-normal);
     cursor: pointer;
-    transition: all 0.2s ease;
     z-index: 1000;
-    background: transparent;
-    border: none;
+    background-color: var(--background-secondary) !important;
+    border: 1px solid var(--background-modifier-border) !important;
     padding: 0;
-    box-shadow: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.22) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .hometab-quick-settings-btn svg {
     pointer-events: none;
+    width: 18px;
+    height: 18px;
 }
 
 .hometab-quick-settings-btn:hover {
-    background-color: var(--background-modifier-hover);
+    background-color: var(--background-modifier-hover) !important;
+    border-color: var(--interactive-accent) !important;
     color: var(--text-normal);
+    transform: translateY(-1px);
+}
+
+.hometab-quick-settings-btn.is-active {
+    background-color: var(--background-secondary) !important;
+    color: var(--text-normal);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
 }
 
 .hometab-quick-settings-dropdown {
     position: absolute;
-    top: 68px;
-    right: 48px;
-    width: 320px;
+    top: 56px;
+    right: 24px;
+    width: 280px;
+    max-height: calc(100% - 72px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    padding: 6px 0;
     background-color: var(--background-primary);
     border: 1px solid var(--background-modifier-border);
-    border-radius: 12px;
-    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
     z-index: 1000;
-    overflow: hidden;
+}
+
+.hometab-quick-settings-dropdown::-webkit-scrollbar {
+    width: 5px;
+}
+
+.hometab-quick-settings-dropdown::-webkit-scrollbar-thumb {
+    background: var(--background-modifier-border);
+    border-radius: 999px;
 }
 
 .hometab-quick-settings-dropdown.hidden {
@@ -1234,43 +1307,43 @@ body.hometab-is-dragging * {
 }
 
 .hometab-quick-settings-header {
-    padding: 20px 16px 12px 16px;
-    font-size: 0.8em;
-    font-weight: 700;
+    padding: 8px 14px 6px 14px;
+    font-size: 0.72em;
+    font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.08em;
 }
 
 .hometab-settings-divider {
     border: none;
     border-top: 1px solid var(--background-modifier-border);
-    margin: 8px 0;
+    margin: 6px 0;
 }
 
 .hometab-settings-input-wrapper {
-    padding: 12px 16px;
+    padding: 4px 12px 8px 12px;
 }
 
 .hometab-settings-text-input {
     width: 100%;
-    padding: 8px 12px !important;
-    font-size: 0.9em;
-    border-radius: 8px;
+    padding: 5px 10px !important;
+    font-size: 0.85em;
+    border-radius: 6px;
     border: 1px solid var(--background-modifier-border);
     background-color: var(--background-secondary);
     color: var(--text-normal);
 }
 
 .hometab-settings-slider-wrapper {
-    padding: 0 16px 12px 16px;
+    padding: 4px 12px 8px 12px;
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
 }
 
 .hometab-settings-label {
-    font-size: 0.9em;
+    font-size: 0.85em;
     color: var(--text-muted);
 }
 
@@ -1283,37 +1356,29 @@ body.hometab-is-dragging * {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
-    font-size: 0.95em;
+    padding: 7px 10px;
+    margin: 1px 6px;
+    border-radius: 6px;
+    font-size: 0.88em;
     color: var(--text-normal);
-    border-bottom: 1px solid transparent;
-}
-
-.hometab-quick-settings-item:last-child {
-    border-bottom: none;
-    margin-bottom: 8px;
+    cursor: pointer;
 }
 
 .hometab-quick-settings-item:hover {
     background-color: var(--background-modifier-hover);
-    border-radius: 8px;
-    margin: 0 8px;
-    padding: 10px 8px;
-    width: calc(100% - 16px);
 }
 
 .hometab-toggle-checkbox {
     cursor: pointer;
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     accent-color: var(--interactive-accent);
 }
 
 /* Glassmorphism Mode */
 .hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
 .hometab-glass-mode .hometab-search-input,
-.hometab-glass-mode .hometab-quick-action-btn,
-.hometab-glass-mode .hometab-quick-settings-dropdown {
+.hometab-glass-mode .hometab-quick-action-btn {
     background-color: rgba(0, 0, 0, 0.45) !important;
     backdrop-filter: blur(24px) saturate(1.2);
     -webkit-backdrop-filter: blur(24px) saturate(1.2);
@@ -1327,8 +1392,7 @@ body.hometab-is-dragging * {
 
 body.theme-light .hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
 body.theme-light .hometab-glass-mode .hometab-search-input,
-body.theme-light .hometab-glass-mode .hometab-quick-action-btn,
-body.theme-light .hometab-glass-mode .hometab-quick-settings-dropdown {
+body.theme-light .hometab-glass-mode .hometab-quick-action-btn {
     background-color: rgba(255, 255, 255, 0.5) !important;
     border: 1px solid rgba(255, 255, 255, 0.4) !important;
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1) !important;
@@ -1403,7 +1467,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     border: 1px solid var(--background-modifier-border);
     color: var(--text-muted);
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .hometab-prompt-btn-secondary:hover {
@@ -1420,7 +1484,7 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     color: var(--text-on-accent);
     border: none;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: transform 0.2s ease, opacity 0.2s ease;
     box-shadow: 0 4px 12px rgba(123, 97, 255, 0.3);
 }
 
@@ -1446,7 +1510,9 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 24px;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 20px;
     background: linear-gradient(135deg, rgba(123, 97, 255, 0.1), rgba(123, 97, 255, 0.05));
     border: 1px solid rgba(123, 97, 255, 0.2);
     border-radius: 12px;
@@ -1455,7 +1521,9 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 .hometab-cw-hero-info {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 180px;
 }
 
 .hometab-cw-hero-badge {
@@ -1469,9 +1537,10 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 }
 
 .hometab-cw-hero-title {
-    font-size: 1.4em;
+    font-size: 1.35em;
     font-weight: 600;
     color: var(--text-normal);
+    overflow-wrap: anywhere;
 }
 
 .hometab-cw-hero-subtitle {
@@ -1483,15 +1552,16 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 12px 24px;
-    font-size: 1.1em;
+    padding: 10px 20px;
+    font-size: 1em;
     font-weight: 600;
     background: var(--interactive-accent);
     color: white;
     border: none;
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    flex-shrink: 0;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
     box-shadow: 0 4px 15px rgba(123, 97, 255, 0.3);
 }
 
@@ -1502,20 +1572,21 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 
 .hometab-cw-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+    gap: 12px;
 }
 
 .hometab-cw-card {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 16px;
+    padding: 14px;
     background: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     border-radius: 8px;
     cursor: pointer;
-    transition: all 0.2s ease;
+    min-width: 0;
+    transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
 }
 
 .hometab-cw-card:hover {
@@ -1533,12 +1604,15 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     border-radius: 8px;
     background: rgba(123, 97, 255, 0.1);
     color: var(--interactive-accent);
+    flex-shrink: 0;
 }
 
 .hometab-cw-card-text {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
+    flex: 1;
     overflow: hidden;
 }
 
@@ -1569,20 +1643,19 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 
 .hometab-wallpaper-set-btn,
 .hometab-wallpaper-local-btn {
-    padding: 6px 12px;
+    padding: 5px 10px;
     border-radius: 6px;
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     color: var(--text-normal);
     cursor: pointer;
-    font-size: 0.9em;
+    font-size: 0.85em;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.2s ease;
 }
 .hometab-wallpaper-local-btn {
-    padding: 6px;
+    padding: 5px 6px;
 }
 .hometab-wallpaper-set-btn:hover,
 .hometab-wallpaper-local-btn:hover {
@@ -1595,24 +1668,21 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
 .hometab-wallpaper-gallery {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin-top: 12px;
-    margin-bottom: 16px;
-    padding: 0 16px;
+    gap: 6px;
+    margin: 4px 0 8px 0;
+    padding: 0 12px;
 }
 .hometab-wallpaper-thumbnail {
     aspect-ratio: 16 / 9;
     background-size: cover;
     background-position: center;
-    border-radius: 8px;
+    border-radius: 6px;
     cursor: pointer;
     position: relative;
     border: 2px solid transparent;
-    transition: all 0.2s ease;
 }
 .hometab-wallpaper-thumbnail:hover {
-    transform: scale(1.05);
-    z-index: 2;
+    border-color: var(--text-muted);
 }
 .hometab-wallpaper-thumbnail.active {
     border-color: var(--interactive-accent);
@@ -1630,7 +1700,6 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     align-items: center;
     justify-content: center;
     opacity: 0;
-    transition: opacity 0.2s ease;
 }
 .hometab-wallpaper-thumbnail:hover .hometab-wallpaper-delete-btn {
     opacity: 1;
@@ -1646,63 +1715,1502 @@ body.theme-light .hometab-glass-mode .hometab-quick-action-btn:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin: 8px 0;
-    padding: 0 16px;
+    margin: 4px 0;
+    padding: 0 12px;
 }
 .hometab-settings-select {
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
     color: var(--text-normal);
     border-radius: 6px;
-    padding: 4px 8px;
-    font-size: 0.9em;
+    padding: 3px 8px;
+    font-size: 0.85em;
 }
 
-/* --- Tasks Widget --- */
-.hometab-tasks-list {
+
+/* ==========================================================================
+   Multi-Page Top Bar & Edit Mode Controls
+   ========================================================================== */
+
+.hometab-topbar {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-}
-.hometab-task-item {
-    display: flex;
-    align-items: flex-start;
+    align-items: center;
+    justify-content: space-between;
     gap: 12px;
-    padding: 12px;
-    background: var(--background-secondary);
-    border-radius: var(--radius-m);
-    transition: background 0.15s ease;
+    margin-bottom: 18px;
+    padding-right: 44px; /* leave room for top-right quick settings button */
+    flex-wrap: wrap;
 }
-.hometab-task-item:hover {
-    background: var(--background-secondary-alt);
-}
-.hometab-task-checkbox {
-    margin-top: 2px;
-    cursor: pointer;
-}
-.hometab-task-info {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    cursor: pointer;
-}
-.hometab-task-title {
-    color: var(--text-normal);
-    font-size: 14px;
-    line-height: 1.4;
-    transition: all 0.2s ease;
-}
-.hometab-task-meta {
+
+.hometab-page-tabs-bar {
     display: flex;
     align-items: center;
     gap: 6px;
-    color: var(--text-muted);
-    font-size: 12px;
+    flex-wrap: wrap;
+    min-width: 0;
 }
-.hometab-task-meta-icon {
+
+.hometab-page-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-muted);
+    font-size: 0.85em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+.hometab-page-tab:hover {
+    color: var(--text-normal);
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-page-tab.is-active {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border-color: var(--interactive-accent);
+    box-shadow: 0 3px 10px rgba(123, 97, 255, 0.28);
+}
+
+.hometab-page-tab.is-dragging {
+    opacity: 0.4;
+}
+
+.hometab-page-tab.is-drag-over {
+    border-color: var(--interactive-accent);
+    transform: scale(1.04);
+}
+
+.hometab-page-add-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px dashed var(--background-modifier-border);
+    background: transparent;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.hometab-page-add-btn:hover {
+    color: var(--text-normal);
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-topbar-actions {
     display: flex;
     align-items: center;
-    opacity: 0.7;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.hometab-topbar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-primary);
+    color: var(--text-normal);
+    font-size: 0.84em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hometab-topbar-btn:hover {
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-topbar-btn.is-active {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border-color: var(--interactive-accent);
+}
+
+.hometab-topbar-btn-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+.hometab-topbar-btn-icon svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* ==========================================================================
+   Widget Card Chrome, Drag Grip, Edit Toolbar, Resize Handle & Size Badge
+   ========================================================================== */
+
+.hometab-widget-title-container {
+    min-width: 0;
+    flex: 1;
+}
+
+.hometab-widget-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hometab-drag-grip {
+    display: none;
+    color: var(--text-muted);
+    cursor: grab;
+    touch-action: none;
+    align-items: center;
+}
+
+.hometab-drag-grip svg {
+    width: 15px;
+    height: 15px;
+}
+
+.hometab-widgets-grid.is-editing .hometab-drag-grip {
+    display: inline-flex;
+}
+
+.hometab-widgets-grid.is-editing .hometab-widget-header {
+    cursor: grab;
+    touch-action: none;
+}
+
+.hometab-widget-header-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+}
+
+.hometab-widget-custom-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.hometab-widget-icon-btn {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: transparent !important;
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+}
+
+.hometab-widget-icon-btn svg {
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+}
+
+.hometab-widget-icon-btn:hover {
+    background-color: var(--background-modifier-hover) !important;
+    color: var(--text-normal);
+}
+
+.hometab-widget-icon-btn.is-danger:hover {
+    color: var(--text-error, #ef4444);
+    background-color: rgba(239, 68, 68, 0.12) !important;
+}
+
+.hometab-widget-gear-btn {
+    opacity: 0.45;
+}
+
+.hometab-widget:hover .hometab-widget-gear-btn,
+.hometab-widgets-grid.is-editing .hometab-widget-gear-btn {
+    opacity: 1;
+}
+
+.hometab-widget-edit-toolbar {
+    display: none;
+    align-items: center;
+    gap: 2px;
+}
+
+.hometab-widgets-grid.is-editing .hometab-widget-edit-toolbar {
+    display: flex;
+}
+
+.hometab-widgets-grid.is-editing .hometab-widget {
+    border-style: dashed;
+    border-color: rgba(139, 92, 246, 0.4);
+}
+
+.hometab-widget-edit-footer {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--background-modifier-border-hover);
+    font-size: 0.78em;
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.hometab-widgets-grid.is-editing .hometab-widget-edit-footer {
+    display: flex;
+}
+
+.hometab-size-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.hometab-size-stepper-label {
+    font-weight: 700;
+    margin-right: 2px;
+}
+
+.hometab-size-step-btn {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hometab-size-step-btn:hover {
+    border-color: var(--interactive-accent);
+}
+
+.hometab-size-footer-readout {
+    font-weight: 600;
+    color: var(--text-normal);
+}
+
+.hometab-auto-h-btn {
+    width: auto !important;
+    padding: 0 8px !important;
+    font-size: 0.9em;
+}
+
+.hometab-resize-handle {
+    display: none;
+    position: absolute;
+    right: 7px;
+    bottom: 7px;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    color: var(--interactive-accent);
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    align-items: center;
+    justify-content: center;
+    cursor: nwse-resize;
+    touch-action: none;
+    z-index: 20;
+}
+
+.hometab-resize-handle svg {
+    width: 12px;
+    height: 12px;
+}
+
+.hometab-resize-handle:focus {
+    outline: 2px solid var(--interactive-accent);
+}
+
+.hometab-widgets-grid.is-editing .hometab-resize-handle {
+    display: inline-flex;
+}
+
+.hometab-widget-resizing {
+    border-color: var(--interactive-accent) !important;
+    box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.25) !important;
+    z-index: 15;
+}
+
+body.hometab-is-resizing * {
+    user-select: none !important;
+    cursor: nwse-resize !important;
+}
+
+.hometab-size-badge {
+    position: absolute;
+    right: 12px;
+    bottom: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-size: 0.78em;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    pointer-events: none;
+    z-index: 30;
+}
+
+.hometab-drop-marker {
+    position: fixed;
+    border-radius: 999px;
+    background-color: var(--interactive-accent);
+    box-shadow: 0 0 12px var(--interactive-accent);
+    pointer-events: none;
+    z-index: 9998;
+}
+
+.hometab-page-empty-state {
+    grid-column: 1 / -1;
+    grid-row: span 6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 2px dashed var(--background-modifier-border);
+    border-radius: 16px;
+    padding: 32px;
+    text-align: center;
+}
+
+/* ==========================================================================
+   Recent Notes Folder Subtitle
+   ========================================================================== */
+
+.hometab-list-item-text-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.hometab-list-item-folder {
+    font-size: 0.76em;
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.hometab-task-item,
+.hometab-task-info,
+.hometab-task-text,
+.hometab-habit-item,
+.hometab-habit-name,
+.hometab-kanban-card-text,
+.hometab-countdown-title,
+.hometab-countdown-subtitle,
+.hometab-quote-text,
+.hometab-note-embed-body {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.hometab-note-embed-body img,
+.hometab-note-embed-body pre,
+.hometab-note-embed-body table {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+.hometab-vstat-tile {
+    min-width: 0;
+    overflow: hidden;
+}
+
+@media screen and (max-width: 1120px) {
+    .hometab-dashboard-content {
+        padding: 36px 28px 60px 28px !important;
+    }
+}
+
+/* ==========================================================================
+   Quick Access Widget
+   ========================================================================== */
+
+.hometab-qa-tiles-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.hometab-qa-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 10px;
+    border-radius: 12px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.hometab-qa-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-qa-tile.is-missing {
+    opacity: 0.55;
+}
+
+.hometab-qa-tile-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(139, 92, 246, 0.12);
+    color: var(--interactive-accent);
+}
+
+.hometab-qa-tile-icon svg {
+    width: 18px;
+    height: 18px;
+}
+
+.hometab-qa-tile-label {
+    font-size: 0.84em;
+    font-weight: 600;
+    width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* ==========================================================================
+   Countdown & Anniversaries Widget
+   ========================================================================== */
+
+.hometab-countdown-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+}
+
+.hometab-countdown-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hometab-countdown-title {
+    font-size: 1.05em;
+    font-weight: 700;
+}
+
+.hometab-countdown-date-badge {
+    font-size: 0.76em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    color: var(--text-muted);
+}
+
+.hometab-countdown-metric {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.hometab-countdown-number {
+    font-size: 2.3em;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--interactive-accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.hometab-countdown-unit {
+    font-size: 0.92em;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.hometab-countdown-subtitle {
+    font-size: 0.84em;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Pomodoro Clock Widget
+   ========================================================================== */
+
+.hometab-pomo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.hometab-pomo-phases {
+    display: flex;
+    gap: 4px;
+    background-color: var(--background-secondary);
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--background-modifier-border);
+}
+
+.hometab-pomo-phase-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.76em;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.hometab-pomo-phase-btn.is-active {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+.hometab-pomo-ring-wrap {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hometab-pomo-svg {
+    width: 124px;
+    height: 124px;
+    transform: rotate(-90deg);
+}
+
+.hometab-pomo-ring-track {
+    fill: none;
+    stroke: var(--background-modifier-border);
+    stroke-width: 8;
+}
+
+.hometab-pomo-ring-progress {
+    fill: none;
+    stroke: var(--interactive-accent);
+    stroke-width: 8;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.35s linear;
+}
+
+.hometab-pomo-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.hometab-pomo-time {
+    font-size: 1.5em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.hometab-pomo-status {
+    font-size: 0.75em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.hometab-pomo-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hometab-pomo-play-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: none;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    font-size: 0.86em;
+    cursor: pointer;
+}
+
+.hometab-pomo-sec-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.hometab-pomo-task-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    font-size: 0.78em;
+    cursor: pointer;
+}
+
+.hometab-pomo-task-icon svg {
+    width: 12px;
+    height: 12px;
+}
+
+.hometab-pomo-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78em;
+    color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Daily Quote Widget
+   ========================================================================== */
+
+.hometab-quote-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 4px 2px;
+}
+
+.hometab-quote-glyph {
+    color: var(--interactive-accent);
+    opacity: 0.75;
+}
+
+.hometab-quote-glyph svg {
+    width: 18px;
+    height: 18px;
+}
+
+.hometab-quote-text {
+    font-size: 1em;
+    line-height: 1.5;
+    font-style: italic;
+    color: var(--text-normal);
+}
+
+.hometab-quote-author {
+    font-size: 0.82em;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+/* ==========================================================================
+   Habit Tracker Widget
+   ========================================================================== */
+
+.hometab-habit-root {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hometab-habit-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.hometab-habit-metrics {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hometab-habit-streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background-color: rgba(16, 185, 129, 0.14);
+    color: #10b981;
+    font-size: 0.78em;
+    font-weight: 700;
+}
+
+.hometab-habit-streak-icon svg {
+    width: 13px;
+    height: 13px;
+}
+
+.hometab-habit-today-count {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.hometab-habit-range-tabs {
+    display: inline-flex;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 8px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+}
+
+.hometab-habit-range-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 0.74em;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    box-shadow: none;
+}
+
+.hometab-habit-range-btn.is-active {
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+.hometab-habit-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hometab-habit-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background-color: var(--background-secondary);
+    cursor: pointer;
+    font-size: 0.9em;
+}
+
+.hometab-habit-item.is-checked .hometab-habit-name {
+    text-decoration: line-through;
+    color: var(--text-muted);
+}
+
+.hometab-habit-heatmap {
+    padding-top: 4px;
+    overflow-x: auto;
+}
+
+.hometab-heatmap-grid {
+    display: grid;
+    gap: 5px;
+}
+
+.hometab-heatmap-year-grid {
+    display: grid;
+    gap: 3px;
+    min-width: 340px;
+}
+
+.hometab-heatmap-col {
+    display: grid;
+    grid-template-rows: repeat(7, 1fr);
+    gap: 3px;
+}
+
+.hometab-heat-cell {
+    aspect-ratio: 1;
+    min-height: 10px;
+    border-radius: 3px;
+    background-color: var(--background-modifier-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hometab-heat-cell.level-1 { background-color: rgba(16, 185, 129, 0.25); }
+.hometab-heat-cell.level-2 { background-color: rgba(16, 185, 129, 0.5); }
+.hometab-heat-cell.level-3 { background-color: rgba(16, 185, 129, 0.75); }
+.hometab-heat-cell.level-4 { background-color: #10b981; }
+
+.hometab-heat-day-lbl {
+    font-size: 0.68em;
+    font-weight: 700;
+    color: var(--text-normal);
+}
+
+/* ==========================================================================
+   Task Kanban Widget
+   ========================================================================== */
+
+.hometab-kanban-create-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.hometab-kanban-add-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 12px !important;
+    border-radius: 8px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+    font-size: 0.88em;
+}
+
+.hometab-kanban-add-btn {
+    padding: 6px 14px;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    font-size: 0.85em;
+    cursor: pointer;
+}
+
+.hometab-kanban-board {
+    display: grid;
+    gap: 10px;
+    min-height: 180px;
+}
+
+.hometab-kanban-col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    min-width: 0;
+}
+
+.hometab-kanban-col.is-drag-over {
+    border-color: var(--interactive-accent);
+    background-color: var(--background-modifier-hover);
+}
+
+.hometab-kanban-col-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    font-size: 0.86em;
+}
+
+.hometab-kanban-col-count {
+    font-size: 0.82em;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: var(--background-primary);
+    color: var(--text-muted);
+}
+
+.hometab-kanban-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    max-height: 280px;
+}
+
+.hometab-kanban-empty {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 16px 8px;
+    border: 1px dashed var(--background-modifier-border);
+    border-radius: 8px;
+}
+
+.hometab-kanban-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background-color: var(--background-primary);
+    border: 1px solid var(--background-modifier-border);
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.hometab-kanban-card:hover {
+    border-color: var(--interactive-accent);
+}
+
+.hometab-kanban-card.is-dragging {
+    opacity: 0.45;
+}
+
+.hometab-kanban-status-btn {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: none;
+    background: transparent !important;
+    color: var(--text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-top: 2px;
+    box-shadow: none !important;
+}
+
+.hometab-kanban-status-btn.is-doing { color: #f59e0b; }
+.hometab-kanban-status-btn.is-done { color: #10b981; }
+
+.hometab-kanban-status-btn svg {
+    width: 15px;
+    height: 15px;
+}
+
+.hometab-kanban-card-content {
+    min-width: 0;
+    flex: 1;
+}
+
+.hometab-kanban-card-text {
+    font-size: 0.86em;
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+.hometab-kanban-card-source {
+    font-size: 0.72em;
+    color: var(--text-muted);
+    margin-top: 3px;
+}
+
+/* ==========================================================================
+   Vault Statistics Widget
+   ========================================================================== */
+
+.hometab-vstats-grid {
+    display: grid;
+    gap: 10px;
+}
+
+.hometab-vstat-tile {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.hometab-vstat-icon {
+    color: var(--vstat-color, var(--interactive-accent));
+    display: flex;
+}
+
+.hometab-vstat-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+.hometab-vstat-value {
+    font-size: 1.35em;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.hometab-vstat-label {
+    font-size: 0.76em;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+/* ==========================================================================
+   Note Embed Widget
+   ========================================================================== */
+
+.hometab-note-embed-body {
+    font-size: 0.92em;
+    line-height: 1.55;
+    padding: 2px 4px;
+}
+
+.hometab-note-embed-body h1:first-child,
+.hometab-note-embed-body h2:first-child,
+.hometab-note-embed-body h3:first-child {
+    margin-top: 0;
+}
+
+/* ==========================================================================
+   Modals (Add Widget Catalog, Widget Config, Icon Picker)
+   ========================================================================== */
+
+.hometab-add-widget-modal-wrapper .modal {
+    width: 720px !important;
+    max-width: 92vw !important;
+    max-height: 85vh !important;
+}
+
+.hometab-add-widget-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.hometab-add-widget-cats {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hometab-cat-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--background-modifier-border);
+    background: var(--background-secondary);
+    color: var(--text-muted);
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.hometab-cat-pill.is-active {
+    background: var(--interactive-accent);
+    color: var(--text-on-accent);
+    border-color: var(--interactive-accent);
+}
+
+.hometab-add-widget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 10px;
+    max-height: 52vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hometab-catalog-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border-radius: 12px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+}
+
+.hometab-catalog-card-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.hometab-catalog-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(139, 92, 246, 0.14);
+    color: var(--hometab-widget-accent, var(--interactive-accent));
+    flex-shrink: 0;
+}
+
+.hometab-catalog-name {
+    font-weight: 700;
+    font-size: 0.94em;
+}
+
+.hometab-catalog-meta {
+    font-size: 0.74em;
+    color: var(--text-muted);
+}
+
+.hometab-catalog-desc {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    line-height: 1.4;
+    flex: 1;
+}
+
+.hometab-catalog-add-btn {
+    width: 100%;
+    padding: 6px 10px;
+    border-radius: 8px;
+    border: none;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    font-size: 0.84em;
+    cursor: pointer;
+}
+
+.hometab-widget-config-modal-wrapper .modal {
+    width: 620px !important;
+    max-width: 92vw !important;
+}
+
+.hometab-config-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.hometab-config-header-icon {
+    color: var(--interactive-accent);
+    display: flex;
+}
+
+.hometab-config-scroll-body {
+    max-height: 62vh;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.hometab-config-section-label {
+    font-size: 0.82em;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin: 14px 0 8px 0;
+}
+
+.hometab-config-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.hometab-config-list-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.hometab-config-inline-input {
+    flex: 1;
+    min-width: 130px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    color: var(--text-normal);
+}
+
+.hometab-config-inline-input.is-short {
+    flex: 0.65;
+    min-width: 90px;
+}
+
+.hometab-config-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.hometab-config-add-btn {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+}
+
+.hometab-icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 6px;
+    max-height: 46vh;
+    overflow-y: auto;
+    margin-top: 10px;
+}
+
+.hometab-icon-picker-item {
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid var(--background-modifier-border);
+    background: var(--background-secondary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.hometab-icon-picker-item:hover {
+    border-color: var(--interactive-accent);
+    color: var(--interactive-accent);
+}
+
+/* ==========================================================================
+   Glassmorphism & Mobile Responsive Reflow
+   ========================================================================== */
+
+.hometab-glass-mode .hometab-page-tab:not(.is-active),
+.hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
+    background-color: rgba(0, 0, 0, 0.35) !important;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+body.theme-light .hometab-glass-mode .hometab-page-tab:not(.is-active),
+body.theme-light .hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
+    background-color: rgba(255, 255, 255, 0.55) !important;
+    border-color: rgba(255, 255, 255, 0.45) !important;
+}
+
+@media screen and (max-width: 680px) {
+    .hometab-widgets-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .hometab-widget {
+        grid-column: 1 / -1 !important;
+        padding: 16px;
+    }
+
+    .hometab-grid-guides {
+        display: none !important;
+    }
+
+    .hometab-kanban-board {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+body.is-phone .hometab-widgets-grid {
+    grid-template-columns: 1fr !important;
+}
+
+body.is-phone .hometab-widget {
+    grid-column: 1 / -1 !important;
+}
+
+
+.hometab-quick-settings-btn.is-editing {
+    color: var(--interactive-accent) !important;
+    background-color: rgba(139, 92, 246, 0.14) !important;
+}
+
+.hometab-quick-settings-item-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hometab-quick-settings-item-icon {
+    display: inline-flex;
+    align-items: center;
+    color: var(--text-muted);
+}
+
+.hometab-quick-settings-item-icon svg {
+    width: 15px;
+    height: 15px;
+}
+
+
+/* ==========================================================================
+   First-Run Setup Modal & Built-in Wallpaper Presets
+   ========================================================================== */
+
+.hometab-setup-modal-wrapper .modal {
+    width: 560px !important;
+    max-width: 92vw !important;
+}
+
+.hometab-setup-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.hometab-setup-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+}
+
+.hometab-setup-logo-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(139, 92, 246, 0.16);
+    color: var(--interactive-accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hometab-setup-logo-badge svg {
+    width: 22px;
+    height: 22px;
+}
+
+.hometab-setup-body {
+    max-height: 58vh;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.hometab-setup-presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hometab-setup-preset-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    border: 2px solid transparent;
+    background-color: var(--background-secondary);
+    cursor: pointer;
+    transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.hometab-setup-preset-card:hover {
+    transform: translateY(-1px);
+}
+
+.hometab-setup-preset-card.is-active {
+    border-color: var(--interactive-accent);
+}
+
+.hometab-setup-preset-swatch {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    background-size: cover;
+    background-position: center;
+}
+
+.hometab-setup-preset-swatch.is-none {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--background-primary);
+    border: 1px dashed var(--background-modifier-border);
+    color: var(--text-muted);
+}
+
+.hometab-setup-preset-label {
+    font-size: 0.78em;
+    font-weight: 600;
+}
+
+.hometab-wallpaper-presets-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 6px 12px;
+}
+
+.hometab-preset-chip {
+    flex: 1;
+    height: 24px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    background-color: var(--background-secondary);
+    background-size: cover;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: var(--text-muted);
+}
+
+.hometab-preset-chip.is-active {
+    border-color: var(--interactive-accent);
+}
+
+.hometab-setup-scenic-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.hometab-setup-preset-card.is-scenic {
+    padding: 4px;
+}
+
+.hometab-setup-media-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.hometab-setup-custom-preview {
+    width: 100%;
+    height: 92px;
+    border-radius: 10px;
+    background-size: cover;
+    background-position: center;
+    border: 2px solid var(--interactive-accent);
+}
+
+.hometab-setup-custom-preview.hidden {
+    display: none;
 }

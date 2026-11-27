@@ -1,62 +1,102 @@
-# Enhanced Hometab for Obsidian
+# Enhanced Homepage
 
-Welcome to **Enhanced Hometab**, the definitive dashboard plugin for Obsidian. It replaces the boring blank home tab with an intelligent, highly-customizable, and performant dashboard that integrates seamlessly with your vault.
+**Transform your new tab into a fast, responsive, multi-page dashboard.**
 
-## Features
+Enhanced Homepage replaces Obsidian's blank new tab with a customizable workspace featuring 16 built-in productivity and knowledge widgets, global fuzzy search (`Ctrl+K`), multi-page tabs, and built-in backdrop presets—running 100% locally on both **Desktop** and **Obsidian Mobile (iOS / Android)**.
 
-- 🚀 **Performant**: Built with asynchronous chunking to ensure zero UI freezes, even on massive vaults with tens of thousands of notes.
-- 🎨 **Beautiful & Native**: Strict adherence to Obsidian's native UI/UX paradigms with smooth CSS-accelerated staggered load animations. No bloated external CSS frameworks.
-- 🧩 **Modular Widget System**: A robust widget architecture that allows you to enable, disable, and reorder widgets via native HTML5 drag-and-drop.
-- 🔍 **Omni-Bar Search Engine**: Fuzzy search across your vault with virtualized rendering for instant typing response.
-- ⚡ **Quick Actions**: Instantly create notes, folders, or open settings.
-- ✅ **Tasks Integration**: Automatically parses your recently modified notes for open checkboxes, seamlessly allowing you to check them off directly from the dashboard.
+![Enhanced Homepage Dashboard Overview](docs/images/dashboard-overview.png)
+
+---
+
+## Why Enhanced Homepage?
+
+- **Clean First-Run Setup**: A one-time onboarding modal lets you pick your display name, backdrop theme, glassmorphism style, and startup preferences in seconds.
+- **Responsive Row-Balanced Grid**: Cards align cleanly across 12 subcolumns on desktop, adapt to 2 columns on tablets/split panes, and stack cleanly on phones—never clipping or breaking your layout.
+- **Multi-Page Workspaces**: Organize separate pages like *Home*, *Work*, and *Focus* from the top tab bar (`+` to create, right-click to rename, duplicate, move, or delete).
+- **Zero-Bloat & Local-First**: Built with async chunked vault scanning (`yieldToMain`) so even large vaults open smoothly without UI freezes.
+
+---
+
+## Screenshots
+
+| Layout Editing & Resizing | Global Fuzzy Search (`Ctrl+K`) |
+| :---: | :---: |
+| ![Edit Layout Mode](docs/images/edit-layout.png) | ![Global Search Bar](docs/images/global-search.png) |
+
+| Task Kanban & Pomodoro | First-Run Setup Wizard |
+| :---: | :---: |
+| ![Task Kanban and Pomodoro](docs/images/widgets-showcase.png) | ![Welcome Setup Modal](docs/images/setup-wizard.png) |
+
+---
+
+## Built-in Widgets (16)
+
+Click **Add Widget** in the top-right `...` menu to insert any widget, and click the **Gear** icon on any card header to configure it:
+
+| Widget | Description | Key Configurations |
+| :--- | :--- | :--- |
+| **Workspace Launcher** | One-click shortcuts for new notes, folders, canvas, quick capture, today's note, templates, and calendar modal | Toggle & drag-reorder launcher buttons |
+| **Continue Working** | Resume your last edited note, opened note, canvas, or previous tab session | Automatic activity tracking |
+| **Recent Notes** | Fast access to recently modified or created notes | Limit, sort (`mtime`/`ctime`), include/exclude folders, show folder paths |
+| **Quick Access** | Pin favorite notes, folders, or attachments as icon tiles | Path autocomplete, custom label, Lucide icon picker, column count |
+| **Task Kanban** | Scans `- [ ]`, `- [/]`, and `- [x]` tasks across Todo, Doing, and Done with drag-and-drop & inline creation | Vault/folder/file scope, inbox file, column titles, hide completed |
+| **Pending Tasks** | Quick checklist of recent open `- [ ]` tasks with today's note link | Item count limit |
+| **Pomodoro Clock** | Focus, short break, and long break cycle timer with progress ring and stats (persists across restarts) | Stage durations, long-break interval, linked task note, audio & notifications |
+| **Habit Tracker** | Today's check-in checklist with week/month/year activity heatmap and streak counter | Habit items, heatmap range, local data or Daily Note sync |
+| **Vault Statistics** | Notes, word count, tags, attachments, folders, vault age, created today, edited this week | Grid columns, metric toggles, founding date, excluded folders |
+| **On This Day** | Surfaces notes created or written on today's date across past years | Item limit, frontmatter date property, filename & `ctime` fallbacks |
+| **Countdown & Anniversaries** | Track remaining days to goals or elapsed days from past milestones | Target date, future/past direction, title & subtitle |
+| **Daily Quote** | Inspiring quotes from a vault note or custom quote list | Source note or custom list, daily rotation vs. random |
+| **Note Embed** | Render any note or specific `# Heading` section directly inside a card | Note autocomplete, heading selector, hide YAML frontmatter |
+| **Pinned Notes** | Displays your bookmarked files from Obsidian's core Bookmarks plugin | Item count limit |
+| **Recently Used Tags** | Colorful tag pills showing your most used vault tags with one-click search | Item count limit |
+| **Most Connected Notes** | Surfaces notes with the highest number of incoming backlinks | Item count limit |
+
+---
+
+## Layout & Customization
+
+- **Top-Right `...` Menu**: One unified menu for **Add Widget**, **Edit Layout**, **Wallpaper** (5 built-in gradient themes, 7 built-in scenic wallpapers, custom image URL, or local media upload with automatic WebP compression), and **Display** toggles (Glassmorphism UI, Greeting Header, Global Search Bar).
+- **Edit Layout Mode**:
+  - Drag card headers to reorder widgets (with drop markers and edge auto-scroll).
+  - Drag the bottom-right corner handle to resize card widths (`1 col`, `½ row`, `2 cols`, `Full`) or minimum height (double-click to reset to `Auto`).
+  - Move backward/forward, duplicate, configure, or delete any card.
+- **Settings & Backup** (**Settings → Enhanced Homepage**):
+  - Configure startup behavior (`Open on startup`, `Open in new tab`, `Replace new empty tabs`), grid gap/max width, page management, and **JSON Import / Export** for easy backup and cross-vault migration.
+
+---
+
+## Privacy, Network & Data Disclosure
+
+- **100% Local Storage**: All pages, widget configurations, Pomodoro timers, and habit records are stored locally inside your vault's `data.json`.
+- **No Accounts, No Subscriptions, No Telemetry**: Free, open-source (MIT), with zero analytics or background tracking.
+- **Network Usage**: Makes **no background network requests**. Remote network requests only occur if you manually enter a remote image URL as a custom wallpaper.
+- **Vault-Only File Access**: Only reads and writes files inside your Obsidian vault.
+
+---
 
 ## Installation
 
+### From Obsidian Community Plugins
+1. Open **Settings → Community plugins** and turn off **Restricted mode**.
+2. Click **Browse** and search for **Enhanced Homepage**.
+3. Click **Install**, then **Enable**.
+
 ### Manual Installation
-1. Download the latest release from the [Releases](https://github.com/your-repo/releases) page.
-2. Extract the `main.js`, `manifest.json`, and `styles.css` files.
-3. Place them in your vault's `.obsidian/plugins/enhanced-hometab` folder.
-4. Reload Obsidian and enable the plugin in Settings > Community Plugins.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the latest GitHub Release.
+2. Copy them into `<vault>/.obsidian/plugins/enhanced-homepage/`.
+3. Reload Obsidian and enable **Enhanced Homepage** in **Settings → Community plugins**.
 
-## Usage
-The dashboard opens automatically when you start Obsidian. You can also open it by clicking the Home icon in the left ribbon or by using the command palette: `Enhanced Hometab: Open Dashboard`.
+---
 
-Use the plugin settings tab to:
-- Change the greeting name.
-- Toggle the date display.
-- Enable or disable specific widgets.
+## Development
 
-## Architecture
-
-Enhanced Hometab is built on a modular `Component` architecture. 
-
-```mermaid
-classDiagram
-    class DashboardEngine {
-        +WidgetManager
-        +LayoutManager
-        +SettingsManager
-        +render()
-    }
-    class WidgetManager {
-        +registerWidget()
-        +renderWidgets()
-    }
-    class BaseWidget {
-        <<abstract>>
-        +onload()
-        +render()
-    }
-    class TasksWidget
-    class RecentNotesWidget
-    class QuickActionsWidget
-    
-    DashboardEngine --> WidgetManager
-    WidgetManager --> BaseWidget
-    BaseWidget <|-- TasksWidget
-    BaseWidget <|-- RecentNotesWidget
-    BaseWidget <|-- QuickActionsWidget
+```bash
+npm install
+npm run dev    # start watch build
+npm run build  # production build
 ```
 
-To create a new widget, simply extend `BaseWidget`, implement the `render()` method, and register it in the `DashboardEngine`.
+## License
+
+[MIT License](LICENSE) — © 2026 Saurabh

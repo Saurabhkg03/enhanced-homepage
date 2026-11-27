@@ -4,7 +4,7 @@ import { DashboardEngine } from "../managers/DashboardEngine";
 import EnhancedHometabPlugin from "../main";
 
 export class HomeView extends ItemView {
-    private dashboardEngine: DashboardEngine;
+    private dashboardEngine: DashboardEngine | null = null;
     private plugin: EnhancedHometabPlugin;
 
     constructor(leaf: WorkspaceLeaf, plugin: EnhancedHometabPlugin) {
@@ -25,17 +25,30 @@ export class HomeView extends ItemView {
     }
 
     async onOpen() {
-        const container = this.contentEl; // .view-content
+        const container = this.contentEl;
         container.empty();
-        
+
         await this.plugin.settingsManager.loadPromise;
 
-        this.dashboardEngine = new DashboardEngine(this.app, container, this.plugin.settingsManager);
-        this.addChild(this.dashboardEngine); 
+        if (this.dashboardEngine) {
+            this.removeChild(this.dashboardEngine);
+            this.dashboardEngine = null;
+        }
+
+        this.dashboardEngine = new DashboardEngine(
+            this.app,
+            container,
+            this.plugin.settingsManager,
+            this.plugin.pomodoroManager
+        );
+        this.addChild(this.dashboardEngine);
     }
 
     async onClose() {
-        const container = this.contentEl;
-        container.empty();
+        if (this.dashboardEngine) {
+            this.removeChild(this.dashboardEngine);
+            this.dashboardEngine = null;
+        }
+        this.contentEl.empty();
     }
 }

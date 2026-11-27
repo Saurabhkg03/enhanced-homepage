@@ -1,71 +1,81 @@
 import { BaseWidget } from "./BaseWidget";
 import { Notice, setIcon } from "obsidian";
+import { selectTopK } from "../utils/performance";
 
 const TAG_COLORS = [
-    { bg: "rgba(139, 92, 246, 0.12)", border: "rgba(139, 92, 246, 0.3)", text: "#a78bfa" }, // Purple
-    { bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)", text: "#34d399" }, // Emerald
-    { bg: "rgba(249, 115, 22, 0.12)", border: "rgba(249, 115, 22, 0.3)", text: "#fb923c" }, // Orange
-    { bg: "rgba(59, 130, 246, 0.12)", border: "rgba(59, 130, 246, 0.3)", text: "#60a5fa" }, // Blue
-    { bg: "rgba(236, 72, 153, 0.12)", border: "rgba(236, 72, 153, 0.3)", text: "#f472b6" }, // Pink
-    { bg: "rgba(20, 184, 166, 0.12)", border: "rgba(20, 184, 166, 0.3)", text: "#2dd4bf" }, // Teal
+    { bg: "rgba(139, 92, 246, 0.12)", border: "rgba(139, 92, 246, 0.3)", text: "#a78bfa" },
+    { bg: "rgba(16, 185, 129, 0.12)", border: "rgba(16, 185, 129, 0.3)", text: "#34d399" },
+    { bg: "rgba(249, 115, 22, 0.12)", border: "rgba(249, 115, 22, 0.3)", text: "#fb923c" },
+    { bg: "rgba(59, 130, 246, 0.12)", border: "rgba(59, 130, 246, 0.3)", text: "#60a5fa" },
+    { bg: "rgba(236, 72, 153, 0.12)", border: "rgba(236, 72, 153, 0.3)", text: "#f472b6" },
+    { bg: "rgba(20, 184, 166, 0.12)", border: "rgba(20, 184, 166, 0.3)", text: "#2dd4bf" }
 ];
 
 export class TagsWidget extends BaseWidget {
+    private lastSignature = "";
+
     constructor() {
         super({
             id: "tags",
+            kind: "tags",
             name: "Recently Used Tags",
             description: "Shows your most used tags",
             icon: "tag",
-            defaultSize: 1
+            defaultW: 6,
+            defaultH: 5,
+            minW: 3,
+            minH: 3
         });
+    }
+
+    protected hasViewAllAction(): boolean {
+        return true;
     }
 
     protected onViewAllClick(): void {
         const commands = (this.app as any).commands;
-        if (commands && commands.executeCommandById) {
-            commands.executeCommandById("tag-pane:open");
-        }
+        commands?.executeCommandById?.("tag-pane:open");
+    }
+
+    refresh(): void {
+        this.renderIntoContainer(true);
     }
 
     render(): void {
-        const tagsContainer = this.containerEl.createDiv({ cls: "hometab-tags-grid" });
-        
-        const tags = (this.app.metadataCache as any).getTags() || {};
-        
-        const sortedTags = Object.entries(tags)
-            .sort((a: any, b: any) => b[1] - a[1])
-            .slice(0, 12);
-            
+        this.lastSignature = "";
+        this.renderIntoContainer(false);
+    }
+
+    private renderIntoContainer(isRefresh: boolean): void {
+        const cfg = this.getPlacementConfig<{ limit?: number }>();
+        const limit = Math.max(1, Math.min(40, Number(cfg.limit) || 14));
+
+        const tags: Record<string, number> = (this.app.metadataCache as any).getTags() || {};
+        const sortedTags = selectTopK(Object.entries(tags), limit, (a, b) => b[1] - a[1]);
+
+        const signature = `${limit}:${sortedTags.map(([tag, count]) => `${tag}:${count}`).join("|")}`;
+        if (isRefresh && signature === this.lastSignature) return;
+        this.lastSignature = signature;
+
+        this.bodyEl.empty();
+        const tagsContainer = this.bodyEl.createDiv({ cls: "hometab-tags-grid" });
+
         if (sortedTags.length === 0) {
             const emptyEl = tagsContainer.createDiv({ cls: "hometab-rich-empty-state" });
-            
             const iconBadge = emptyEl.createDiv({ cls: "hometab-empty-icon-badge" });
             setIcon(iconBadge, "tag");
-            
             emptyEl.createDiv({ cls: "hometab-empty-title", text: "No tags found" });
-            emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Add `#tag` keywords anywhere inside your notes to categorize and discover them here." });
-            
-            const actionBtn = emptyEl.createDiv({ cls: "hometab-empty-action-btn" });
-            const btnIcon = actionBtn.createSpan({ cls: "hometab-btn-icon" });
-            setIcon(btnIcon, "plus");
-            actionBtn.createSpan({ text: "Create Tagged Note" });
-            
-            actionBtn.addEventListener("click", () => {
-                const commands = (this.app as any).commands;
-                if (commands && commands.executeCommandById) {
-                    commands.executeCommandById("file-explorer:new-file");
-                }
-            });
+            emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Add `#tag` keywords inside your notes to discover them here." });
             return;
         }
 
+        const frag = document.createDocumentFragment();
         let colorIdx = 0;
         for (const [tag, count] of sortedTags) {
             const color = TAG_COLORS[colorIdx % TAG_COLORS.length];
             colorIdx++;
 
-            const tagEl = tagsContainer.createDiv({ cls: "hometab-tag-pill" });
+            const tagEl = createDiv({ cls: "hometab-tag-pill" });
             tagEl.style.backgroundColor = color.bg;
             tagEl.style.borderColor = color.border;
 
@@ -77,7 +87,7 @@ export class TagsWidget extends BaseWidget {
             const nameEl = tagEl.createSpan({ cls: "hometab-tag-name", text: cleanTagName });
             nameEl.style.color = color.text;
 
-            const countEl = tagEl.createSpan({ cls: "hometab-tag-count", text: `${count}` });
+            tagEl.createSpan({ cls: "hometab-tag-count", text: `${count}` });
 
             tagEl.addEventListener("click", () => {
                 const searchPlugin = (this.app as any).internalPlugins?.getPluginById("global-search");
@@ -87,6 +97,9 @@ export class TagsWidget extends BaseWidget {
                     new Notice("The core Search plugin is currently disabled.");
                 }
             });
+            frag.appendChild(tagEl);
         }
+
+        tagsContainer.appendChild(frag);
     }
 }

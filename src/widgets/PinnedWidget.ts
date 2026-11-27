@@ -1,82 +1,118 @@
 import { BaseWidget } from "./BaseWidget";
 import { setIcon, TFile } from "obsidian";
 
+interface ResolvedBookmark {
+    title: string;
+    path: string;
+    file: TFile | null;
+    metaText: string;
+}
+
 export class PinnedWidget extends BaseWidget {
+    private lastSignature = "";
+
     constructor() {
         super({
             id: "pinned",
+            kind: "pinned",
             name: "Pinned",
             description: "Shows your bookmarked notes",
             icon: "pin",
-            defaultSize: 1
+            defaultW: 4,
+            defaultH: 6,
+            minW: 3,
+            minH: 4
         });
+    }
+
+    protected hasViewAllAction(): boolean {
+        return true;
     }
 
     protected onViewAllClick(): void {
         const commands = (this.app as any).commands;
-        if (commands && commands.executeCommandById) {
-            commands.executeCommandById("bookmarks:open");
-        }
+        commands?.executeCommandById?.("bookmarks:open");
+    }
+
+    refresh(): void {
+        this.renderIntoContainer(true);
     }
 
     render(): void {
-        const listEl = this.containerEl.createDiv({ cls: "hometab-recent-notes-list" }); 
-        
-        let bookmarks: any[] = [];
+        this.lastSignature = "";
+        this.renderIntoContainer(false);
+    }
+
+    private renderIntoContainer(isRefresh: boolean): void {
+        const cfg = this.getPlacementConfig<{ limit?: number }>();
+        const limit = Math.max(1, Math.min(30, Number(cfg.limit) || 6));
+
+        const bookmarks: any[] = [];
         const bookmarksPlugin = (this.app as any).internalPlugins?.plugins?.bookmarks?.instance;
-        
+
         if (bookmarksPlugin && bookmarksPlugin.getBookmarks) {
-            bookmarks = bookmarksPlugin.getBookmarks().filter((b: any) => b.type === "file");
+            const all = bookmarksPlugin.getBookmarks();
+            for (let i = 0; i < all.length && bookmarks.length < limit; i++) {
+                if (all[i].type === "file") {
+                    bookmarks.push(all[i]);
+                }
+            }
         }
-        
-        if (bookmarks.length === 0) {
+
+        const resolved: ResolvedBookmark[] = bookmarks.map((bookmark) => {
+            const title = bookmark.title || bookmark.path.split("/").pop()?.replace(".md", "") || bookmark.path;
+            const abstractFile = this.app.vault.getAbstractFileByPath(bookmark.path);
+            const file = abstractFile instanceof TFile ? abstractFile : null;
+            let metaText = "#pinned";
+
+            if (file) {
+                const cache = this.app.metadataCache.getFileCache(file);
+                metaText = cache?.tags && cache.tags.length > 0 ? cache.tags[0].tag : "Note";
+            }
+
+            return { title, path: bookmark.path, file, metaText };
+        });
+
+        const signature = `${limit}:${resolved.map((r) => `${r.path}:${r.title}:${r.metaText}`).join("|")}`;
+        if (isRefresh && signature === this.lastSignature) {
+            return;
+        }
+        this.lastSignature = signature;
+
+        this.bodyEl.empty();
+        const listEl = this.bodyEl.createDiv({ cls: "hometab-recent-notes-list" });
+
+        if (resolved.length === 0) {
             const emptyEl = listEl.createDiv({ cls: "hometab-rich-empty-state" });
-            
             const iconBadge = emptyEl.createDiv({ cls: "hometab-empty-icon-badge" });
             setIcon(iconBadge, "bookmark");
-            
             emptyEl.createDiv({ cls: "hometab-empty-title", text: "No pinned notes" });
-            emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Right-click any file in your file explorer and choose 'Bookmark' to pin it here." });
-            
-            const actionBtn = emptyEl.createDiv({ cls: "hometab-empty-action-btn" });
-            const btnIcon = actionBtn.createSpan({ cls: "hometab-btn-icon" });
-            setIcon(btnIcon, "search");
-            actionBtn.createSpan({ text: "Browse Files" });
-            
-            actionBtn.addEventListener("click", () => {
-                const commands = (this.app as any).commands;
-                if (commands && commands.executeCommandById) {
-                    commands.executeCommandById("file-explorer:open");
-                }
+            emptyEl.createDiv({
+                cls: "hometab-empty-guidance",
+                text: "Right-click any file in your file explorer and choose 'Bookmark' to pin it here."
             });
             return;
         }
 
-        for (const bookmark of bookmarks.slice(0, 5)) {
-            const itemEl = listEl.createDiv({ cls: "hometab-list-item" });
-            
+        const frag = document.createDocumentFragment();
+        for (const item of resolved) {
+            const itemEl = createDiv({ cls: "hometab-list-item" });
             const iconEl = itemEl.createDiv({ cls: "hometab-list-item-icon" });
             setIcon(iconEl, "pin");
-            
+
             const infoEl = itemEl.createDiv({ cls: "hometab-list-item-info" });
-            infoEl.createDiv({ cls: "hometab-list-item-title", text: bookmark.title || bookmark.path.split('/').pop()?.replace('.md', '') });
-            
-            const file = this.app.vault.getAbstractFileByPath(bookmark.path);
-            if (file && file instanceof TFile) {
-                const cache = this.app.metadataCache.getFileCache(file);
-                let metaText = "Today";
-                if (cache?.tags && cache.tags.length > 0) {
-                    metaText = cache.tags[0].tag;
-                }
-                
-                infoEl.createDiv({ cls: "hometab-list-item-meta hometab-tag-meta", text: metaText });
-                
+            infoEl.createDiv({ cls: "hometab-list-item-title", text: item.title });
+            infoEl.createDiv({ cls: "hometab-list-item-meta hometab-tag-meta", text: item.metaText });
+
+            if (item.file) {
+                const targetFile = item.file;
                 itemEl.addEventListener("click", () => {
-                    this.app.workspace.getLeaf(false).openFile(file);
+                    void this.app.workspace.getLeaf(false).openFile(targetFile);
                 });
-            } else {
-                infoEl.createDiv({ cls: "hometab-list-item-meta hometab-tag-meta", text: "#pinned" });
             }
+            frag.appendChild(itemEl);
         }
+
+        listEl.appendChild(frag);
     }
 }

@@ -1,120 +1,136 @@
 import { BaseWidget } from "./BaseWidget";
 import { TFile, setIcon } from "obsidian";
+import { selectTopK } from "../utils/performance";
+
+interface BacklinkEntry {
+    path: string;
+    count: number;
+}
 
 export class BacklinksWidget extends BaseWidget {
+    private lastSignature = "";
+
     constructor() {
         super({
             id: "backlinks",
+            kind: "backlinks",
             name: "Most Connected Notes",
             description: "Notes with the highest number of backlinks",
             icon: "link",
-            defaultSize: 1
+            defaultW: 6,
+            defaultH: 5,
+            minW: 3,
+            minH: 4
         });
+    }
+
+    protected hasViewAllAction(): boolean {
+        return true;
     }
 
     protected onViewAllClick(): void {
         const commands = (this.app as any).commands;
-        if (commands && commands.executeCommandById) {
-            commands.executeCommandById("backlink:open");
-        }
+        commands?.executeCommandById?.("backlink:open");
+    }
+
+    refresh(): void {
+        this.renderIntoContainer(true);
     }
 
     render(): void {
-        const listEl = this.containerEl.createDiv({ cls: "hometab-backlinks-list" });
+        this.lastSignature = "";
+        this.renderIntoContainer(false);
+    }
 
-        // Calculate real backlinks from app.metadataCache.resolvedLinks
-        const resolvedLinks = (this.app.metadataCache as any)?.resolvedLinks || {};
-        const backlinkCounts: Record<string, number> = {};
+    private renderIntoContainer(isRefresh: boolean): void {
+        const cfg = this.getPlacementConfig<{ limit?: number }>();
+        const limit = Math.max(1, Math.min(30, Number(cfg.limit) || 5));
+
+        const resolvedLinks = this.app.metadataCache?.resolvedLinks || {};
+        const backlinkCounts = new Map<string, number>();
 
         for (const sourcePath in resolvedLinks) {
             const targets = resolvedLinks[sourcePath];
-            if (targets) {
-                for (const targetPath in targets) {
-                    const count = targets[targetPath];
-                    if (count > 0) {
-                        backlinkCounts[targetPath] = (backlinkCounts[targetPath] || 0) + count;
-                    }
+            if (!targets) continue;
+            for (const targetPath in targets) {
+                const count = targets[targetPath];
+                if (count > 0) {
+                    backlinkCounts.set(targetPath, (backlinkCounts.get(targetPath) || 0) + count);
                 }
             }
         }
 
-        const sortedPaths = Object.keys(backlinkCounts)
-            .sort((a, b) => backlinkCounts[b] - backlinkCounts[a])
-            .slice(0, 5);
+        const topEntries = selectTopK(
+            Array.from(backlinkCounts.entries()).map(([path, count]): BacklinkEntry => ({ path, count })),
+            limit,
+            (a, b) => b.count - a.count
+        );
 
         const items: { file: TFile; count: number }[] = [];
-        for (const path of sortedPaths) {
-            const file = this.app.vault.getAbstractFileByPath(path);
+        for (const entry of topEntries) {
+            const file = this.app.vault.getAbstractFileByPath(entry.path);
             if (file instanceof TFile) {
-                items.push({ file, count: backlinkCounts[path] });
+                items.push({ file, count: entry.count });
             }
         }
 
-        // If no backlinks exist yet across the vault, show top markdown files as suggestions or rich empty state
-        if (items.length === 0) {
-            const markdownFiles = this.app.vault.getMarkdownFiles()
-                .sort((a, b) => b.stat.mtime - a.stat.mtime)
-                .slice(0, 5);
+        let signature = "";
+        let fallbackFiles: TFile[] = [];
 
-            if (markdownFiles.length === 0) {
+        if (items.length > 0) {
+            signature = `${limit}:links:` + items.map((i) => `${i.file.path}:${i.count}`).join("|");
+        } else {
+            const allMd = this.app.vault.getMarkdownFiles();
+            fallbackFiles = selectTopK(allMd, limit, (a, b) => b.stat.mtime - a.stat.mtime);
+            signature = `${limit}:fallback:` + fallbackFiles.map((f) => f.path).join("|");
+        }
+
+        if (isRefresh && signature === this.lastSignature) return;
+        this.lastSignature = signature;
+
+        this.bodyEl.empty();
+        const listEl = this.bodyEl.createDiv({ cls: "hometab-backlinks-list" });
+        const frag = document.createDocumentFragment();
+
+        if (items.length === 0) {
+            if (fallbackFiles.length === 0) {
                 const emptyEl = listEl.createDiv({ cls: "hometab-rich-empty-state" });
-                
                 const iconBadge = emptyEl.createDiv({ cls: "hometab-empty-icon-badge" });
                 setIcon(iconBadge, "link-2-off");
-                
                 emptyEl.createDiv({ cls: "hometab-empty-title", text: "No connections found" });
-                emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Use `[[Note Name]]` wikilinks inside your notes to build a web of interconnected ideas." });
-                
-                const actionBtn = emptyEl.createDiv({ cls: "hometab-empty-action-btn" });
-                const btnIcon = actionBtn.createSpan({ cls: "hometab-btn-icon" });
-                setIcon(btnIcon, "plus");
-                actionBtn.createSpan({ text: "Create Linked Note" });
-                
-                actionBtn.addEventListener("click", () => {
-                    const commands = (this.app as any).commands;
-                    if (commands && commands.executeCommandById) {
-                        commands.executeCommandById("file-explorer:new-file");
-                    }
-                });
+                emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Use `[[Note Name]]` wikilinks inside your notes to build connections." });
                 return;
             }
 
-            for (const file of markdownFiles) {
-                const itemEl = listEl.createDiv({ cls: "hometab-backlink-item" });
-                
+            for (const file of fallbackFiles) {
+                const itemEl = createDiv({ cls: "hometab-backlink-item" });
                 const iconEl = itemEl.createDiv({ cls: "hometab-backlink-icon" });
                 setIcon(iconEl, "file-text");
-
-                const titleEl = itemEl.createDiv({ cls: "hometab-backlink-title", text: file.basename });
-
+                itemEl.createDiv({ cls: "hometab-backlink-title", text: file.basename });
                 const badgeEl = itemEl.createDiv({ cls: "hometab-backlink-badge" });
-                const badgeIcon = badgeEl.createDiv({ cls: "hometab-backlink-badge-icon" });
-                setIcon(badgeIcon, "link-2-off");
                 badgeEl.createSpan({ text: "0 links" });
-
-                itemEl.addEventListener("click", () => {
-                    this.app.workspace.getLeaf(false).openFile(file);
-                });
+                itemEl.addEventListener("click", () => void this.app.workspace.getLeaf(false).openFile(file));
+                frag.appendChild(itemEl);
             }
+            listEl.appendChild(frag);
             return;
         }
 
         for (const item of items) {
-            const itemEl = listEl.createDiv({ cls: "hometab-backlink-item" });
-            
+            const itemEl = createDiv({ cls: "hometab-backlink-item" });
             const iconEl = itemEl.createDiv({ cls: "hometab-backlink-icon" });
             setIcon(iconEl, "file-text");
-
-            const titleEl = itemEl.createDiv({ cls: "hometab-backlink-title", text: item.file.basename });
+            itemEl.createDiv({ cls: "hometab-backlink-title", text: item.file.basename });
 
             const badgeEl = itemEl.createDiv({ cls: "hometab-backlink-badge" });
             const badgeIcon = badgeEl.createDiv({ cls: "hometab-backlink-badge-icon" });
             setIcon(badgeIcon, "link");
-            badgeEl.createSpan({ text: `${item.count} ${item.count === 1 ? 'link' : 'links'}` });
+            badgeEl.createSpan({ text: `${item.count} ${item.count === 1 ? "link" : "links"}` });
 
-            itemEl.addEventListener("click", () => {
-                this.app.workspace.getLeaf(false).openFile(item.file);
-            });
+            itemEl.addEventListener("click", () => void this.app.workspace.getLeaf(false).openFile(item.file));
+            frag.appendChild(itemEl);
         }
+
+        listEl.appendChild(frag);
     }
 }

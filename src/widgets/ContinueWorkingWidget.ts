@@ -1,50 +1,79 @@
-import { MarkdownView, setIcon, TFile } from "obsidian";
+import { setIcon, TFile } from "obsidian";
 import { BaseWidget } from "./BaseWidget";
 import { SettingsManager } from "../managers/SettingsManager";
 import { ContinueWorkingHistory } from "../types/settings";
 
 export class ContinueWorkingWidget extends BaseWidget {
     private settingsManager: SettingsManager;
+    private lastSignature = "";
 
     constructor(settingsManager: SettingsManager) {
         super({
             id: "continue-working",
-            name: "Continue working",
+            kind: "continue-working",
+            name: "Continue Working",
             description: "Resume where you left off",
             icon: "play-circle",
-            defaultSize: 3 // Full width widget
+            defaultW: 12,
+            defaultH: 5,
+            minW: 4,
+            minH: 4
         });
         this.settingsManager = settingsManager;
     }
 
+    refresh(): void {
+        this.renderIntoContainer(true);
+    }
+
     render(): void {
+        this.lastSignature = "";
+        this.renderIntoContainer(false);
+    }
+
+    private computeSignature(data?: ContinueWorkingHistory): string {
+        if (!this.hasHistory(data)) return "empty";
+        const activeNote = data!.lastEditedNote || data!.lastOpenedNote || data!.lastCanvas;
+        const heroTimeAgo = activeNote ? this.formatTimeAgo(activeNote.timestamp) : "";
+        return [
+            activeNote?.path || "",
+            heroTimeAgo,
+            data!.lastEditedNote?.path || "",
+            data!.lastOpenedNote?.path || "",
+            data!.lastCanvas?.path || "",
+            String(data!.lastWorkspace?.tabsCount || 0)
+        ].join("|");
+    }
+
+    private renderIntoContainer(isRefresh: boolean): void {
         const data = this.settingsManager.settings.continueWorkingData;
-        if (!this.hasHistory(data)) {
-            this.containerEl.style.display = "none";
+        const signature = this.computeSignature(data);
+
+        if (isRefresh && signature === this.lastSignature) return;
+        this.lastSignature = signature;
+
+        this.bodyEl.empty();
+
+        if (signature === "empty") {
+            const emptyEl = this.bodyEl.createDiv({ cls: "hometab-rich-empty-state" });
+            const iconBadge = emptyEl.createDiv({ cls: "hometab-empty-icon-badge" });
+            setIcon(iconBadge, "play-circle");
+            emptyEl.createDiv({ cls: "hometab-empty-title", text: "No recent activity yet" });
+            emptyEl.createDiv({ cls: "hometab-empty-guidance", text: "Open or edit a note to resume quickly from here." });
             return;
         }
 
-        this.containerEl.style.display = "flex";
-        this.containerEl.addClass("hometab-continue-working-widget");
-
-        const contentEl = this.containerEl.createDiv({ cls: "hometab-continue-working-content" });
-
-        // Hero Section
+        const contentEl = this.bodyEl.createDiv({ cls: "hometab-continue-working-content" });
         this.renderHeroSection(contentEl, data!);
-
-        // Details Section
         this.renderDetailsSection(contentEl, data!);
     }
 
     private hasHistory(data?: ContinueWorkingHistory): boolean {
         if (!data) return false;
-        
-        // Check if any referenced file exists in vault
         const checkExists = (path: string | undefined) => {
             if (!path) return false;
             return this.app.vault.getAbstractFileByPath(path) instanceof TFile;
         };
-
         return (
             checkExists(data.lastEditedNote?.path) ||
             checkExists(data.lastOpenedNote?.path) ||
@@ -54,32 +83,22 @@ export class ContinueWorkingWidget extends BaseWidget {
     }
 
     private renderHeroSection(containerEl: HTMLElement, data: ContinueWorkingHistory) {
+        const activeNote = data.lastEditedNote || data.lastOpenedNote || data.lastCanvas;
+        if (!activeNote || !this.app.vault.getAbstractFileByPath(activeNote.path)) return;
+
         const heroEl = containerEl.createDiv({ cls: "hometab-cw-hero" });
-        
-        // Find the most relevant active item
-        let activeNote = data.lastEditedNote || data.lastOpenedNote || data.lastCanvas;
-        
-        if (!activeNote || !this.app.vault.getAbstractFileByPath(activeNote.path)) {
-            return;
-        }
-
-        const typeIcon = activeNote.path.endsWith('.canvas') ? 'layout-dashboard' : 'file-text';
-
         const infoEl = heroEl.createDiv({ cls: "hometab-cw-hero-info" });
         const badgeEl = infoEl.createDiv({ cls: "hometab-cw-hero-badge" });
         setIcon(badgeEl, "clock");
         badgeEl.createSpan({ text: "RECENT ACTIVITY" });
 
         infoEl.createDiv({ cls: "hometab-cw-hero-title", text: activeNote.title });
-        
-        let subtitle = `Opened ${this.formatTimeAgo(activeNote.timestamp)}`;
-        infoEl.createDiv({ cls: "hometab-cw-hero-subtitle", text: subtitle });
+        infoEl.createDiv({ cls: "hometab-cw-hero-subtitle", text: `Opened ${this.formatTimeAgo(activeNote.timestamp)}` });
 
         const btnEl = heroEl.createEl("button", { cls: "hometab-btn hometab-btn-primary hometab-cw-resume-btn" });
         setIcon(btnEl, "play");
         btnEl.createSpan({ text: "Resume" });
-
-        btnEl.addEventListener("click", () => this.openNote(activeNote));
+        btnEl.addEventListener("click", () => void this.openNote(activeNote));
     }
 
     private renderDetailsSection(containerEl: HTMLElement, data: ContinueWorkingHistory) {
@@ -87,7 +106,6 @@ export class ContinueWorkingWidget extends BaseWidget {
 
         const renderCard = (title: string, icon: string, item: any, onClick: () => void) => {
             if (!item) return;
-            // Validate existence
             if (item.path && !this.app.vault.getAbstractFileByPath(item.path)) return;
 
             const card = gridEl.createDiv({ cls: "hometab-cw-card" });
@@ -96,29 +114,21 @@ export class ContinueWorkingWidget extends BaseWidget {
 
             const textEl = card.createDiv({ cls: "hometab-cw-card-text" });
             textEl.createDiv({ cls: "hometab-cw-card-title", text: title });
-            
-            let metaText = item.title;
-            if (item.tabsCount) {
-                metaText = `${item.tabsCount} Tabs open`;
-            }
 
+            const metaText = item.tabsCount ? `${item.tabsCount} Tabs open` : item.title;
             textEl.createDiv({ cls: "hometab-cw-card-meta", text: metaText });
-
             card.addEventListener("click", onClick);
         };
 
         if (data.lastEditedNote) {
-            renderCard("Last Edited", "edit-2", data.lastEditedNote, () => this.openNote(data.lastEditedNote!));
+            renderCard("Last Edited", "edit-2", data.lastEditedNote, () => void this.openNote(data.lastEditedNote!));
         }
-
         if (data.lastOpenedNote && data.lastOpenedNote.path !== data.lastEditedNote?.path) {
-            renderCard("Last Opened", "file-text", data.lastOpenedNote, () => this.openNote(data.lastOpenedNote!));
+            renderCard("Last Opened", "file-text", data.lastOpenedNote, () => void this.openNote(data.lastOpenedNote!));
         }
-
         if (data.lastCanvas) {
-            renderCard("Last Canvas", "layout-dashboard", data.lastCanvas, () => this.openNote(data.lastCanvas!));
+            renderCard("Last Canvas", "layout-dashboard", data.lastCanvas, () => void this.openNote(data.lastCanvas!));
         }
-
         if (data.lastWorkspace && data.lastWorkspace.tabsCount > 1) {
             renderCard("Previous Session", "layout", data.lastWorkspace, async () => {
                 const tabs = data.lastWorkspace!.tabs;
@@ -126,9 +136,7 @@ export class ContinueWorkingWidget extends BaseWidget {
                 for (const tab of tabs) {
                     const file = this.app.vault.getAbstractFileByPath(tab.path);
                     if (file instanceof TFile) {
-                        const leaf = isFirst 
-                            ? this.app.workspace.getLeaf(false) 
-                            : this.app.workspace.getLeaf('tab');
+                        const leaf = isFirst ? this.app.workspace.getLeaf(false) : this.app.workspace.getLeaf("tab");
                         await leaf.openFile(file);
                         isFirst = false;
                     }
@@ -140,24 +148,19 @@ export class ContinueWorkingWidget extends BaseWidget {
     private async openNote(item: { path: string }) {
         const file = this.app.vault.getAbstractFileByPath(item.path);
         if (file instanceof TFile) {
-            const leaf = this.app.workspace.getLeaf(false);
-            await leaf.openFile(file);
+            await this.app.workspace.getLeaf(false).openFile(file);
         }
     }
 
     private formatTimeAgo(timestamp: number): string {
-        const now = Date.now();
-        const diff = Math.max(0, now - timestamp);
-        
+        const diff = Math.max(0, Date.now() - timestamp);
         const minutes = Math.floor(diff / 60000);
-        if (minutes < 1) return `Just now`;
+        if (minutes < 1) return "Just now";
         if (minutes < 60) return `${minutes}m ago`;
-        
         const hours = Math.floor(minutes / 60);
         if (hours < 24) return `${hours}h ago`;
-        
         const days = Math.floor(hours / 24);
-        if (days === 1) return `Yesterday`;
+        if (days === 1) return "Yesterday";
         return `${days}d ago`;
     }
 }
