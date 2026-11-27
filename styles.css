@@ -86,13 +86,14 @@ body.is-mobile .hometab-dashboard-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    margin-bottom: 12px;
+    gap: 14px;
+    margin-bottom: 10px;
 }
 
 .hometab-greeting-logo {
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
     object-fit: contain;
     filter: drop-shadow(0 4px 14px rgba(123, 97, 255, 0.45));
     transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
@@ -280,7 +281,8 @@ body.is-mobile .hometab-dashboard-content {
 }
 
 .hometab-greeting {
-    font-size: 2.2em;
+    font-size: clamp(1.35rem, 3.2vw, 2.2rem);
+    line-height: 1.2;
     font-weight: 700;
     margin: 0;
 }
@@ -656,6 +658,7 @@ body.is-mobile .hometab-dashboard-content {
 .hometab-quick-action-label {
     font-size: 0.95em;
     font-weight: 500;
+    text-align: center;
 }
 
 /* 12-Column Adaptive Grid */
@@ -3013,6 +3016,52 @@ body.theme-light .hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
 }
 
 @media screen and (max-width: 680px) {
+    .hometab-header {
+        margin-bottom: 20px;
+    }
+
+    .hometab-greeting-container {
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 8px;
+    }
+
+    .hometab-greeting-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .hometab-greeting {
+        font-size: 1.38rem;
+        line-height: 1.25;
+    }
+
+    .hometab-date {
+        font-size: 0.82em;
+    }
+
+    .hometab-search-bar-container {
+        margin-bottom: 24px;
+    }
+
+    .hometab-search-input {
+        padding: 14px 16px 14px 44px !important;
+        font-size: 1em;
+    }
+
+    .hometab-search-icon {
+        left: 14px;
+    }
+
+    .hometab-search-icon svg {
+        width: 18px;
+        height: 18px;
+    }
+
+    .hometab-search-hint {
+        display: none;
+    }
+
     .hometab-widgets-grid {
         grid-template-columns: 1fr !important;
     }
@@ -3029,6 +3078,26 @@ body.theme-light .hometab-glass-mode .hometab-topbar-btn:not(.is-active) {
     .hometab-kanban-board {
         grid-template-columns: 1fr !important;
     }
+}
+
+body.is-phone .hometab-greeting-container {
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+body.is-phone .hometab-greeting-logo {
+    width: 38px;
+    height: 38px;
+}
+
+body.is-phone .hometab-greeting {
+    font-size: 1.38rem;
+    line-height: 1.25;
+}
+
+body.is-phone .hometab-search-hint {
+    display: none;
 }
 
 body.is-phone .hometab-widgets-grid {
