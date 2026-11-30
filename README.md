@@ -4,7 +4,7 @@
 
 Enhanced Homepage replaces Obsidian's blank new tab with a customizable workspace featuring 16 built-in productivity and knowledge widgets, global fuzzy search (`Ctrl+K`), multi-page tabs, and built-in backdrop presets—running 100% locally on both **Desktop** and **Obsidian Mobile (iOS / Android)**.
 
-![Enhanced Homepage Dashboard Overview](docs/images/dashboard-overview.png)
+![Enhanced Homepage Dashboard Overview](docs/images/dashboard-overview2.png)
 
 ---
 
@@ -38,7 +38,7 @@ Every widget is configurable, resizable, and removable — no Dataview, no JavaS
 
 | Task Kanban & Pomodoro | First-Run Setup Wizard |
 | :---: | :---: |
-| ![Task Kanban and Pomodoro](docs/images/widgets-showcase.png) | ![Welcome Setup Modal](docs/images/setup-wizard.png) |
+| ![15+ Widgets](docs/images/widgets-showcase.png) | ![Welcome Setup Modal](docs/images/setup-wizard.png) |
 
 ---
 
