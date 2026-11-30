@@ -43,6 +43,28 @@ body .hometab-dashboard-background {
     pointer-events: none;
 }
 
+body .hometab-dashboard-background::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.32) 0%,
+        rgba(0, 0, 0, 0.14) 40%,
+        rgba(0, 0, 0, 0.36) 100%
+    );
+    pointer-events: none;
+}
+
+body.theme-light .hometab-dashboard-background::after {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.28) 0%,
+        rgba(255, 255, 255, 0.1) 45%,
+        rgba(255, 255, 255, 0.25) 100%
+    );
+}
+
 body .hometab-header, body .hometab-search-area, body .hometab-widgets-grid {
     position: relative;
     z-index: 10;
@@ -1392,6 +1414,31 @@ body .hometab-quick-settings-item:hover {
     background-color: var(--background-modifier-hover);
 }
 
+body .hometab-quick-settings-item.hometab-quick-settings-action {
+    justify-content: center;
+    background-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+    font-weight: 600;
+    margin: 4px 8px 6px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+body .hometab-quick-settings-item.hometab-quick-settings-action:hover {
+    background-color: var(--interactive-accent);
+    filter: brightness(1.1);
+}
+
+body .hometab-quick-settings-item.hometab-quick-settings-action:active {
+    transform: scale(0.98);
+}
+
+body .hometab-quick-settings-item.hometab-quick-settings-action .hometab-quick-settings-item-icon {
+    color: var(--text-on-accent);
+}
+
 body .hometab-toggle-checkbox {
     cursor: pointer;
     width: 15px;
@@ -1403,9 +1450,9 @@ body .hometab-toggle-checkbox {
 body .hometab-glass-mode .hometab-widget:not(.hometab-widget-quick-actions),
 body .hometab-glass-mode .hometab-search-input,
 body .hometab-glass-mode .hometab-quick-action-btn {
-    background-color: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(24px) saturate(1.2);
-    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    background-color: rgba(0, 0, 0, var(--hometab-glass-tint, 0.45));
+    backdrop-filter: blur(var(--hometab-glass-blur, 24px)) saturate(1.2);
+    -webkit-backdrop-filter: blur(var(--hometab-glass-blur, 24px)) saturate(1.2);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
 }
@@ -1938,6 +1985,36 @@ body .hometab-widget-custom-actions {
     display: flex;
     align-items: center;
     gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+body .hometab-widget-action-link {
+    opacity: 0.45;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+body .hometab-widget:hover .hometab-widget-custom-actions,
+body .hometab-widget:focus-within .hometab-widget-custom-actions,
+body .hometab-widgets-grid.is-editing .hometab-widget-custom-actions,
+body .hometab-widget:hover .hometab-widget-action-link,
+body .hometab-widget:focus-within .hometab-widget-action-link,
+body .hometab-widgets-grid.is-editing .hometab-widget-action-link {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    body .hometab-widget-custom-actions,
+    body .hometab-widget-action-link,
+    body .hometab-widget-gear-btn {
+        opacity: 1;
+    }
+}
+
+body.is-phone .hometab-widget-custom-actions,
+body.is-phone .hometab-widget-action-link,
+body.is-phone .hometab-widget-gear-btn {
+    opacity: 1;
 }
 
 body .hometab-widget-icon-btn {
@@ -2858,6 +2935,24 @@ body .hometab-add-widget-modal {
     gap: 12px;
 }
 
+body .hometab-add-widget-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-right: 28px;
+}
+
+body .hometab-add-widget-active-badge {
+    font-size: 0.78em;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: var(--background-secondary);
+    border: 1px solid var(--background-modifier-border);
+    color: var(--text-muted);
+}
+
 body .hometab-add-widget-cats {
     display: flex;
     gap: 6px;
@@ -2898,6 +2993,11 @@ body .hometab-catalog-card {
     border-radius: 12px;
     background-color: var(--background-secondary);
     border: 1px solid var(--background-modifier-border);
+    transition: border-color 0.15s ease;
+}
+
+body .hometab-catalog-card.is-added {
+    border-color: rgba(139, 92, 246, 0.4);
 }
 
 body .hometab-catalog-card-top {
@@ -2918,9 +3018,25 @@ body .hometab-catalog-icon {
     flex-shrink: 0;
 }
 
+body .hometab-catalog-name-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
 body .hometab-catalog-name {
     font-weight: 700;
     font-size: 0.94em;
+}
+
+body .hometab-catalog-added-badge {
+    font-size: 0.68em;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background-color: rgba(139, 92, 246, 0.18);
+    color: var(--interactive-accent);
 }
 
 body .hometab-catalog-meta {
@@ -2935,8 +3051,14 @@ body .hometab-catalog-desc {
     flex: 1;
 }
 
+body .hometab-catalog-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
 body .hometab-catalog-add-btn {
-    width: 100%;
+    flex: 1;
     padding: 6px 10px;
     border-radius: 8px;
     border: none;
@@ -2945,6 +3067,166 @@ body .hometab-catalog-add-btn {
     font-weight: 600;
     font-size: 0.84em;
     cursor: pointer;
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+body .hometab-catalog-add-btn:hover {
+    opacity: 0.92;
+}
+
+body .hometab-catalog-add-another-btn {
+    background-color: rgba(139, 92, 246, 0.18);
+    color: var(--text-normal);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+}
+
+body .hometab-catalog-add-another-btn:hover {
+    background-color: rgba(139, 92, 246, 0.28);
+}
+
+body .hometab-catalog-remove-btn {
+    background-color: var(--background-modifier-error);
+    color: var(--text-on-accent);
+}
+
+body .hometab-catalog-remove-btn:hover {
+    opacity: 0.85;
+}
+
+body .hometab-catalog-config-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1px solid var(--background-modifier-border);
+    background-color: var(--background-primary);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+body .hometab-catalog-config-btn:hover {
+    color: var(--text-normal);
+    background-color: var(--background-modifier-hover);
+}
+
+/* Floating Edit Mode Banner */
+body .hometab-edit-banner {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translate(-50%, 16px);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 10px 8px 14px;
+    border-radius: 999px;
+    background-color: rgba(18, 18, 24, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+body.theme-light .hometab-edit-banner {
+    background-color: rgba(255, 255, 255, 0.92);
+    border-color: rgba(0, 0, 0, 0.12);
+    color: var(--text-normal);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16);
+}
+
+body .hometab-edit-banner.is-visible {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translate(-50%, 0);
+}
+
+body .hometab-edit-banner-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.84em;
+    font-weight: 600;
+}
+
+body .hometab-edit-banner-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--interactive-accent);
+    box-shadow: 0 0 8px var(--interactive-accent);
+}
+
+body .hometab-edit-banner-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+body .hometab-edit-banner-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background-color: rgba(255, 255, 255, 0.1);
+    color: inherit;
+    font-size: 0.82em;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+body.theme-light .hometab-edit-banner-btn {
+    border-color: rgba(0, 0, 0, 0.12);
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+body .hometab-edit-banner-btn:hover {
+    filter: brightness(1.1);
+}
+
+body .hometab-edit-banner-btn-icon {
+    display: inline-flex;
+    align-items: center;
+}
+
+body .hometab-edit-banner-btn-icon svg {
+    width: 13px;
+    height: 13px;
+}
+
+body .hometab-edit-banner-done {
+    background-color: var(--interactive-accent);
+    border-color: var(--interactive-accent);
+    color: var(--text-on-accent);
+}
+
+/* Clean Inline Task Links */
+body .hometab-task-link {
+    color: var(--text-accent);
+    text-decoration: none;
+    word-break: break-word;
+}
+
+body .hometab-task-link:hover {
+    text-decoration: underline;
+}
+
+body .hometab-task-inline-code {
+    font-family: var(--font-monospace);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background-color: var(--background-modifier-hover);
 }
 
 body .hometab-widget-config-modal-wrapper .modal {

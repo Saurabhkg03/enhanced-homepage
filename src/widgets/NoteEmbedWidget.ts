@@ -42,10 +42,20 @@ export class NoteEmbedWidget extends BaseWidget {
         });
     }
 
+    refresh(changedPaths?: ReadonlySet<string>): void {
+        if (changedPaths) {
+            const cfg = this.getPlacementConfig<NoteEmbedConfig>();
+            const path = cfg.notePath?.trim() || "";
+            if (!path || !changedPaths.has(path)) {
+                return;
+            }
+        }
+        super.refresh(changedPaths);
+    }
+
     async render(): Promise<void> {
         const seq = ++this.renderSeq;
         const cfg = this.getPlacementConfig<NoteEmbedConfig>();
-        this.showLoading("Loading note...");
         const path = cfg.notePath?.trim() || "";
 
         if (!path) {

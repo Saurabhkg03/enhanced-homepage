@@ -46,6 +46,7 @@ export class SearchBar {
 
         const hintEl = wrapperEl.createDiv({ cls: "hometab-search-hint" });
         hintEl.createSpan({ text: "Ctrl K", cls: "hometab-search-hint-key" });
+        hintEl.createSpan({ text: "/", cls: "hometab-search-hint-key" });
 
         this.resultsContainerEl = this.containerEl.createDiv({ cls: "hometab-search-results hidden" });
 
@@ -67,8 +68,20 @@ export class SearchBar {
         document.addEventListener("click", this.documentClickListener);
 
         this.windowKeydownListener = (e: KeyboardEvent) => {
+            if (!this.containerEl.isShown()) return;
             const isK = e.key?.toLowerCase() === "k" || e.code === "KeyK";
-            if ((e.ctrlKey || e.metaKey) && isK && this.containerEl.isShown()) {
+            const isCtrlK = (e.ctrlKey || e.metaKey) && isK;
+            const target = e.target as HTMLElement | null;
+            const isEditable =
+                !!target &&
+                (target.tagName === "INPUT" ||
+                    target.tagName === "TEXTAREA" ||
+                    target.tagName === "SELECT" ||
+                    target.isContentEditable);
+            const hasOpenModal = !!document.querySelector(".modal-container");
+            const isSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !isEditable && !hasOpenModal;
+
+            if (isCtrlK || isSlash) {
                 e.preventDefault();
                 e.stopPropagation();
                 this.inputEl.focus();

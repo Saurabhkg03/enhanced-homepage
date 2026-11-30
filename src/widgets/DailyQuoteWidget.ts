@@ -42,7 +42,6 @@ export class DailyQuoteWidget extends BaseWidget {
 
     async render(): Promise<void> {
         const cfg = this.getPlacementConfig<DailyQuoteConfig>();
-        this.showLoading("Loading quote...");
         let pool: string[] = [];
 
         if (cfg.sourceType === "note" && cfg.sourceNotePath) {

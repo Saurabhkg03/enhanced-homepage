@@ -1,6 +1,7 @@
 import { BaseWidget } from "./BaseWidget";
 import { normalizePath, Notice, setIcon, TFile } from "obsidian";
 import { yieldToMain } from "../utils/performance";
+import { renderTaskText } from "../utils/taskText";
 
 type KanbanStatus = "todo" | "doing" | "done";
 
@@ -31,6 +32,13 @@ interface ColumnDomRefs {
     cardsEl: HTMLElement;
 }
 
+interface KanbanCachePayload {
+    version: number;
+    cfgKey: string;
+    tasks: Array<{ text: string; status: KanbanStatus; path: string; line: number }>;
+}
+
+const KANBAN_CACHE_PREFIX = "enhanced-homepage:kanban-cache:";
 const KANBAN_TASK_REGEX = /^[\s]*[-*]\s\[([ /xX])\]\s+(.+)$/;
 
 const STATUS_MARKER: Record<KanbanStatus, string> = {
@@ -50,6 +58,7 @@ export class TaskKanbanWidget extends BaseWidget {
     private unloaded = false;
     private lastSignature = "";
     private suppressRefreshUntil = 0;
+    private loadingTimer: number | null = null;
 
     private boardEl: HTMLElement | null = null;
     private addInputEl: HTMLInputElement | null = null;
@@ -75,6 +84,10 @@ export class TaskKanbanWidget extends BaseWidget {
     onunload(): void {
         this.unloaded = true;
         this.renderSeq++;
+        if (this.loadingTimer !== null) {
+            window.clearTimeout(this.loadingTimer);
+            this.loadingTimer = null;
+        }
         this.boardEl = null;
         this.addInputEl = null;
         this.colRefs.clear();
@@ -83,9 +96,15 @@ export class TaskKanbanWidget extends BaseWidget {
         super.onunload();
     }
 
-    refresh(): void {
+    refresh(changedPaths?: ReadonlySet<string>): void {
         if (Date.now() < this.suppressRefreshUntil) {
             return;
+        }
+        if (changedPaths && this.boardEl) {
+            const cfg = this.getPlacementConfig<TaskKanbanConfig>();
+            if (!this.isRelevantChange(cfg, changedPaths)) {
+                return;
+            }
         }
         if (!this.boardEl) {
             this.bodyEl?.empty();
@@ -93,6 +112,30 @@ export class TaskKanbanWidget extends BaseWidget {
             return;
         }
         void this.renderIntoBoard(true);
+    }
+
+    private isRelevantChange(cfg: TaskKanbanConfig, changedPaths: ReadonlySet<string>): boolean {
+        const mode = cfg.sourceMode || "vault";
+        const sourcePath = (cfg.sourcePath || "").trim().replace(/^\/+|\/+$/g, "");
+
+        if (mode === "file" && sourcePath) {
+            return changedPaths.has(sourcePath);
+        }
+
+        const existingTaskPaths = new Set(this.tasks.map((t) => t.file.path));
+        for (const path of changedPaths) {
+            if (mode === "folder" && sourcePath) {
+                if (!path.startsWith(sourcePath + "/")) continue;
+            }
+            if (existingTaskPaths.has(path)) return true;
+            const file = this.app.vault.getAbstractFileByPath(path);
+            if (!(file instanceof TFile)) return true;
+            const cache = this.app.metadataCache.getFileCache(file);
+            if (!cache || cache.listItems?.some((li) => li.task !== undefined)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     async render(): Promise<void> {
@@ -133,7 +176,78 @@ export class TaskKanbanWidget extends BaseWidget {
         });
 
         this.boardEl = this.bodyEl.createDiv({ cls: "hometab-kanban-board" });
+
+        // Render cached snapshot synchronously on frame 1 for instant startup, then reconcile
+        const cachedTasks = this.loadCachedTasks(cfg);
+        if (cachedTasks) {
+            this.tasks = cachedTasks;
+            this.lastSignature = this.computeSignature(cfg, cachedTasks);
+            this.renderBoardColumns(cfg, cachedTasks);
+            window.setTimeout(() => {
+                if (!this.unloaded && this.boardEl) {
+                    void this.renderIntoBoard(true);
+                }
+            }, 60);
+            return;
+        }
+
         await this.renderIntoBoard(false);
+    }
+
+    private getCfgKey(cfg: TaskKanbanConfig): string {
+        return [
+            cfg.sourceMode || "vault",
+            cfg.sourcePath || "",
+            cfg.hideCompleted ? "1" : "0",
+            String(cfg.maxTasksPerCol || 25)
+        ].join(":");
+    }
+
+    private getCacheKey(): string {
+        const id = this.context?.placement?.id || this.config.id;
+        return `${KANBAN_CACHE_PREFIX}${id}`;
+    }
+
+    private loadCachedTasks(cfg: TaskKanbanConfig): KanbanTask[] | null {
+        try {
+            const raw = this.app.loadLocalStorage(this.getCacheKey()) as KanbanCachePayload | null;
+            if (!raw || raw.version !== 1 || raw.cfgKey !== this.getCfgKey(cfg) || !Array.isArray(raw.tasks)) {
+                return null;
+            }
+            const resolved: KanbanTask[] = [];
+            for (const item of raw.tasks) {
+                const file = this.app.vault.getAbstractFileByPath(item.path);
+                if (file instanceof TFile) {
+                    resolved.push({
+                        text: item.text,
+                        status: item.status,
+                        file,
+                        line: item.line
+                    });
+                }
+            }
+            return resolved;
+        } catch {
+            return null;
+        }
+    }
+
+    private saveCachedTasks(cfg: TaskKanbanConfig, tasks: KanbanTask[]): void {
+        try {
+            const payload: KanbanCachePayload = {
+                version: 1,
+                cfgKey: this.getCfgKey(cfg),
+                tasks: tasks.slice(0, 120).map((t) => ({
+                    text: t.text,
+                    status: t.status,
+                    path: t.file.path,
+                    line: t.line
+                }))
+            };
+            this.app.saveLocalStorage(this.getCacheKey(), payload);
+        } catch {
+            // Ignore storage quota errors
+        }
     }
 
     private computeSignature(cfg: TaskKanbanConfig, tasks: KanbanTask[]): string {
@@ -159,12 +273,25 @@ export class TaskKanbanWidget extends BaseWidget {
             this.addInputEl.placeholder = `+ Add task to ${cfg.inboxFile || "Tasks.md"}...`;
         }
 
+        if (this.loadingTimer !== null) {
+            window.clearTimeout(this.loadingTimer);
+            this.loadingTimer = null;
+        }
         if (!isRefresh) {
-            this.boardEl.empty();
-            this.boardEl.createDiv({ cls: "hometab-loading", text: "Scanning tasks..." });
+            this.loadingTimer = window.setTimeout(() => {
+                this.loadingTimer = null;
+                if (!this.unloaded && seq === this.renderSeq && this.boardEl) {
+                    this.boardEl.empty();
+                    this.boardEl.createDiv({ cls: "hometab-loading", text: "Scanning tasks..." });
+                }
+            }, 120);
         }
 
         const tasks = await this.scanTasks(cfg, seq);
+        if (this.loadingTimer !== null) {
+            window.clearTimeout(this.loadingTimer);
+            this.loadingTimer = null;
+        }
         if (this.unloaded || seq !== this.renderSeq || !this.boardEl) return;
 
         const signature = this.computeSignature(cfg, tasks);
@@ -173,7 +300,13 @@ export class TaskKanbanWidget extends BaseWidget {
         }
         this.lastSignature = signature;
         this.tasks = tasks;
+        this.saveCachedTasks(cfg, tasks);
 
+        this.renderBoardColumns(cfg, tasks);
+    }
+
+    private renderBoardColumns(cfg: TaskKanbanConfig, tasks: KanbanTask[]): void {
+        if (!this.boardEl) return;
         this.boardEl.empty();
         this.colRefs.clear();
 
@@ -269,7 +402,8 @@ export class TaskKanbanWidget extends BaseWidget {
         });
 
         const textWrap = card.createDiv({ cls: "hometab-kanban-card-content" });
-        textWrap.createDiv({ text: task.text, cls: "hometab-kanban-card-text" });
+        const cardTextEl = textWrap.createDiv({ cls: "hometab-kanban-card-text" });
+        renderTaskText(cardTextEl, task.text, this.app, task.file.path);
         textWrap.createDiv({ text: task.file.basename, cls: "hometab-kanban-card-source" });
 
         card.addEventListener("click", () => {
@@ -345,7 +479,6 @@ export class TaskKanbanWidget extends BaseWidget {
     }
 
     private async scanTasks(cfg: TaskKanbanConfig, seq: number): Promise<KanbanTask[]> {
-        await yieldToMain();
         const mode = cfg.sourceMode || "vault";
         const sourcePath = (cfg.sourcePath || "").trim().replace(/^\/+|\/+$/g, "");
         const maxPerCol = Math.max(5, Math.min(60, Number(cfg.maxTasksPerCol) || 25));
@@ -371,8 +504,9 @@ export class TaskKanbanWidget extends BaseWidget {
 
         const counts = { todo: 0, doing: 0, done: 0 };
         const result: KanbanTask[] = [];
+        const BATCH_SIZE = 12;
 
-        for (let i = 0; i < candidates.length; i++) {
+        for (let i = 0; i < candidates.length; i += BATCH_SIZE) {
             if (this.unloaded || seq !== this.renderSeq) return result;
             if (
                 counts.todo >= maxPerCol &&
@@ -381,30 +515,35 @@ export class TaskKanbanWidget extends BaseWidget {
             ) {
                 break;
             }
-            if (i > 0 && i % 8 === 0) {
+            if (i > 0) {
                 await yieldToMain();
                 if (this.unloaded || seq !== this.renderSeq) return result;
             }
 
-            const file = candidates[i];
-            const content = await this.app.vault.cachedRead(file);
-            const lines = content.split("\n");
-            for (let ln = 0; ln < lines.length; ln++) {
-                const m = lines[ln].replace(/\r$/, "").match(KANBAN_TASK_REGEX);
-                if (!m) continue;
-                const mark = m[1];
-                const status: KanbanStatus =
-                    mark === "/" ? "doing" : mark.toLowerCase() === "x" ? "done" : "todo";
-                if (status === "done" && cfg.hideCompleted) continue;
-                if (counts[status] >= maxPerCol) continue;
+            const batch = candidates.slice(i, i + BATCH_SIZE);
+            const contents = await Promise.all(batch.map((f) => this.app.vault.cachedRead(f)));
+            if (this.unloaded || seq !== this.renderSeq) return result;
 
-                counts[status]++;
-                result.push({
-                    text: m[2].trim(),
-                    status,
-                    file,
-                    line: ln
-                });
+            for (let b = 0; b < batch.length; b++) {
+                const file = batch[b];
+                const lines = contents[b].split("\n");
+                for (let ln = 0; ln < lines.length; ln++) {
+                    const m = lines[ln].replace(/\r$/, "").match(KANBAN_TASK_REGEX);
+                    if (!m) continue;
+                    const mark = m[1];
+                    const status: KanbanStatus =
+                        mark === "/" ? "doing" : mark.toLowerCase() === "x" ? "done" : "todo";
+                    if (status === "done" && cfg.hideCompleted) continue;
+                    if (counts[status] >= maxPerCol) continue;
+
+                    counts[status]++;
+                    result.push({
+                        text: m[2].trim(),
+                        status,
+                        file,
+                        line: ln
+                    });
+                }
             }
         }
 

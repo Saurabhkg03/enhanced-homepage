@@ -35,69 +35,119 @@ const LEGACY_SIZES: Partial<Record<WidgetKind, { w: number; h: number }>> = {
     "backlinks": { w: 4, h: 5 }
 };
 
+const SETTINGS_BOOT_CACHE_KEY = "enhanced-homepage:settings-boot-cache";
+
 export class SettingsManager {
     private plugin: Plugin;
     public settings: EnhancedHometabSettings;
     public loadPromise: Promise<void>;
     public setupModalShown = false;
+    public hasBootSettings = false;
+    private bootCacheJson = "";
     private pendingSave: Promise<void> = Promise.resolve();
 
     constructor(plugin: Plugin) {
         this.plugin = plugin;
+        this.tryHydrateBootCache();
     }
 
-    async loadSettings() {
-        const loadedData = (await this.plugin.loadData()) as Partial<EnhancedHometabSettings> | null | undefined;
-        this.settings = { ...DEFAULT_SETTINGS, ...(loadedData ?? {}) };
+    private tryHydrateBootCache() {
+        try {
+            const cached = this.plugin.app.loadLocalStorage(SETTINGS_BOOT_CACHE_KEY) as Partial<EnhancedHometabSettings> | null;
+            if (!cached || !Array.isArray(cached.pages) || cached.pages.length === 0) return;
+            const normalized = this.normalizeSettings(cached);
+            this.settings = normalized;
+            this.hasBootSettings = true;
+            this.bootCacheJson = JSON.stringify(normalized);
+        } catch {
+            // Ignore malformed boot cache
+        }
+    }
+
+    private writeBootCache() {
+        try {
+            if (!this.settings) return;
+            this.bootCacheJson = JSON.stringify(this.settings);
+            this.plugin.app.saveLocalStorage(SETTINGS_BOOT_CACHE_KEY, this.settings);
+        } catch {
+            // Ignore storage quota errors
+        }
+    }
+
+    private normalizeSettings(loadedData: Partial<EnhancedHometabSettings> | null | undefined): EnhancedHometabSettings {
+        const settings: EnhancedHometabSettings = { ...DEFAULT_SETTINGS, ...(loadedData ?? {}) };
 
         if (loadedData && typeof loadedData.hasCompletedSetup !== "boolean") {
-            // Existing users upgrading from earlier versions skip first-run onboarding
-            this.settings.hasCompletedSetup = true;
+            settings.hasCompletedSetup = true;
         }
-
         if (loadedData?.widgets) {
-            this.settings.widgets = { ...DEFAULT_SETTINGS.widgets, ...loadedData.widgets };
+            settings.widgets = { ...DEFAULT_SETTINGS.widgets, ...loadedData.widgets };
         }
-        this.settings.pomodoroState = {
+        settings.pomodoroState = {
             ...DEFAULT_POMODORO_STATE,
             ...(loadedData?.pomodoroState || {}),
             dailyStats: { ...(loadedData?.pomodoroState?.dailyStats || {}) }
         };
-        this.settings.habitData = {
+        settings.habitData = {
             records: { ...(loadedData?.habitData?.records || {}) }
         };
 
-        this.settings.rowHeight = clamp(this.settings.rowHeight ?? DEFAULT_ROW_HEIGHT, MIN_ROW_HEIGHT, MAX_ROW_HEIGHT);
-        this.settings.gridGap = clamp(this.settings.gridGap ?? DEFAULT_GRID_GAP, MIN_GRID_GAP, MAX_GRID_GAP);
-        this.settings.maxContentWidth = Math.max(0, Number(this.settings.maxContentWidth ?? DEFAULT_MAX_CONTENT_WIDTH) || 0);
+        settings.rowHeight = clamp(settings.rowHeight ?? DEFAULT_ROW_HEIGHT, MIN_ROW_HEIGHT, MAX_ROW_HEIGHT);
+        settings.gridGap = clamp(settings.gridGap ?? DEFAULT_GRID_GAP, MIN_GRID_GAP, MAX_GRID_GAP);
+        settings.maxContentWidth = Math.max(0, Number(settings.maxContentWidth ?? DEFAULT_MAX_CONTENT_WIDTH) || 0);
+        settings.glassTintOpacity = clamp(settings.glassTintOpacity ?? 0.45, 0.15, 0.85);
+        settings.glassBlur = clamp(settings.glassBlur ?? 24, 0, 40);
+
+        if (Array.isArray(settings.pages) && settings.pages.length > 0) {
+            this.sanitizePages(settings.pages);
+            if (!settings.pages.some((p) => p.id === settings.activePageId)) {
+                settings.activePageId = settings.pages[0].id;
+            }
+        }
+        return settings;
+    }
+
+    async loadSettings() {
+        const loadedData = (await this.plugin.loadData()) as Partial<EnhancedHometabSettings> | null | undefined;
+        const nextSettings = this.normalizeSettings(loadedData);
+        let needsSave = false;
 
         // Migrate legacy single-page widgetOrder -> multi-page 12-column structure
-        if (!Array.isArray(this.settings.pages) || this.settings.pages.length === 0) {
+        if (!Array.isArray(nextSettings.pages) || nextSettings.pages.length === 0) {
             if (loadedData && Array.isArray(loadedData.widgetOrder) && loadedData.widgetOrder.length > 0) {
-                this.settings.pages = [this.migrateLegacyPage(loadedData)];
-                this.settings.activePageId = this.settings.pages[0].id;
+                nextSettings.pages = [this.migrateLegacyPage(loadedData)];
+                nextSettings.activePageId = nextSettings.pages[0].id;
             } else {
                 const defaultPage = createDefaultPage("Home", "default");
-                this.settings.pages = [defaultPage];
-                this.settings.activePageId = defaultPage.id;
+                nextSettings.pages = [defaultPage];
+                nextSettings.activePageId = defaultPage.id;
             }
-            await this.saveSettings(true);
-        } else {
-            this.sanitizePages(this.settings.pages);
-            if (!this.settings.layoutSchemaVersion || this.settings.layoutSchemaVersion < 2) {
-                // Upgrade v1 migrated default 6-col backlinks/tags back to balanced 3-per-row (w: 4)
-                for (const page of this.settings.pages) {
-                    for (const w of page.widgets) {
-                        if (w.id === "backlinks_migrated" && w.w === 6) w.w = 4;
-                        if (w.id === "tags_migrated" && w.w === 6) w.w = 4;
-                    }
+            needsSave = true;
+        } else if (!nextSettings.layoutSchemaVersion || nextSettings.layoutSchemaVersion < 2) {
+            for (const page of nextSettings.pages) {
+                for (const w of page.widgets) {
+                    if (w.id === "backlinks_migrated" && w.w === 6) w.w = 4;
+                    if (w.id === "tags_migrated" && w.w === 6) w.w = 4;
                 }
-                this.settings.layoutSchemaVersion = 2;
-                await this.saveSettings(true);
             }
-            if (!this.settings.pages.some((p) => p.id === this.settings.activePageId)) {
-                this.settings.activePageId = this.settings.pages[0].id;
-            }
+            nextSettings.layoutSchemaVersion = 2;
+            needsSave = true;
+        }
+
+        const nextJson = JSON.stringify(nextSettings);
+        const hadBoot = this.hasBootSettings;
+        const changedFromBoot = hadBoot && nextJson !== this.bootCacheJson;
+
+        if (!hadBoot || changedFromBoot) {
+            this.settings = nextSettings;
+        }
+        this.hasBootSettings = true;
+        this.writeBootCache();
+
+        if (needsSave) {
+            await this.saveSettings(true);
+        } else if (changedFromBoot) {
+            (this.plugin.app.workspace as WorkspaceWithCustomEvents).trigger("enhanced-homepage:settings-updated");
         }
     }
 
@@ -324,6 +374,7 @@ export class SettingsManager {
     }
 
     async saveSettings(silent = false) {
+        this.writeBootCache();
         this.pendingSave = this.pendingSave
             .catch(() => {})
             .then(() => this.plugin.saveData(this.settings));

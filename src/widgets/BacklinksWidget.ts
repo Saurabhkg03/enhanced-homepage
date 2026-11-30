@@ -1,6 +1,6 @@
 import { BaseWidget } from "./BaseWidget";
 import { TFile, setIcon } from "obsidian";
-import { selectTopK, yieldToMain } from "../utils/performance";
+import { selectTopK } from "../utils/performance";
 import { AppWithInternals } from "../types/obsidian-internal";
 
 interface BacklinkEntry {
@@ -34,17 +34,15 @@ export class BacklinksWidget extends BaseWidget {
     }
 
     refresh(): void {
-        void this.renderIntoContainer(true);
+        this.renderIntoContainer(true);
     }
 
-    async render(): Promise<void> {
+    render(): void {
         this.lastSignature = "";
-        await this.renderIntoContainer(false);
+        this.renderIntoContainer(false);
     }
 
-    private async renderIntoContainer(isRefresh: boolean): Promise<void> {
-        this.showLoading("Loading backlinks...");
-        await yieldToMain();
+    private renderIntoContainer(isRefresh: boolean): void {
         const cfg = this.getPlacementConfig<{ limit?: number }>();
         const limit = Math.max(1, Math.min(30, Number(cfg.limit) || 5));
 

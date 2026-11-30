@@ -35,6 +35,30 @@ export class HabitTrackerWidget extends BaseWidget {
         this.settingsManager = settingsManager;
     }
 
+    refresh(changedPaths?: ReadonlySet<string>): void {
+        if (changedPaths) {
+            const cfg = this.getPlacementConfig<HabitTrackerConfig>();
+            if (cfg.storageMode !== "daily-note") {
+                return;
+            }
+            const folder = (cfg.dailyNoteFolder || "").trim().replace(/^\/+|\/+$/g, "");
+            let relevant = false;
+            for (const path of changedPaths) {
+                if (folder) {
+                    if (path.startsWith(folder + "/") || path === folder) {
+                        relevant = true;
+                        break;
+                    }
+                } else if (/\d{4}-\d{2}-\d{2}\.md$/.test(path)) {
+                    relevant = true;
+                    break;
+                }
+            }
+            if (!relevant) return;
+        }
+        super.refresh(changedPaths);
+    }
+
     async render(): Promise<void> {
         const seq = ++this.renderSeq;
         const cfg = this.getPlacementConfig<HabitTrackerConfig>();

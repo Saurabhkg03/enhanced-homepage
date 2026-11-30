@@ -30,8 +30,7 @@ export class HomeView extends ItemView {
         if (this.openPromise) return this.openPromise;
 
         const lifecycleId = this.lifecycleId;
-        const openPromise = (async () => {
-            await this.plugin.settingsManager.loadPromise;
+        const mountDashboard = () => {
             if (lifecycleId !== this.lifecycleId) return;
 
             if (this.dashboardEngine) {
@@ -49,6 +48,17 @@ export class HomeView extends ItemView {
                 this.plugin.pomodoroManager
             );
             this.addChild(this.dashboardEngine);
+        };
+
+        // Render synchronously on frame 1 when cached boot settings are already available
+        if (this.plugin.settingsManager.hasBootSettings) {
+            mountDashboard();
+            return;
+        }
+
+        const openPromise = (async () => {
+            await this.plugin.settingsManager.loadPromise;
+            mountDashboard();
         })();
         this.openPromise = openPromise;
 

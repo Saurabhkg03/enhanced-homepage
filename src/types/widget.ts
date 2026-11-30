@@ -75,5 +75,5 @@ export interface IWidget {
     mount(app: App, container: HTMLElement, context?: WidgetInstanceContext): void;
     onunload(): void;
     render(): void | Promise<void>;
-    refresh(): void;
+    refresh(changedPaths?: ReadonlySet<string>): void;
 }

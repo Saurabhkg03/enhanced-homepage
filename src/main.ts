@@ -47,7 +47,9 @@ export default class EnhancedHometabPlugin extends Plugin {
     }
 
     private async registerLayoutObserver() {
-        await this.settingsManager.loadPromise;
+        if (!this.settingsManager.hasBootSettings) {
+            await this.settingsManager.loadPromise;
+        }
 
         this.registerEvent(
             this.app.workspace.on("active-leaf-change", (leaf) => {

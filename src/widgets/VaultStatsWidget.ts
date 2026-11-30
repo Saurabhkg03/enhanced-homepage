@@ -1,5 +1,5 @@
+import { App, setIcon, TFile, TFolder } from "obsidian";
 import { BaseWidget } from "./BaseWidget";
-import { setIcon, TFile, TFolder } from "obsidian";
 import { yieldToMain } from "../utils/performance";
 import { MetadataCacheWithTags } from "../types/obsidian-internal";
 
@@ -19,11 +19,65 @@ interface VaultStatsConfig {
     };
 }
 
+interface PersistedWordCachePayload {
+    version: number;
+    entries: Record<string, [number, number]>;
+}
+
+const WORD_CACHE_STORAGE_KEY = "enhanced-homepage:vault-word-cache";
+const MAX_WORD_CACHE_ENTRIES = 5000;
+
 const wordCountCache = new Map<string, { mtime: number; words: number }>();
+let cacheHydrated = false;
+
+function hydrateWordCache(app: App): void {
+    if (cacheHydrated) return;
+    cacheHydrated = true;
+    try {
+        const raw = app.loadLocalStorage(WORD_CACHE_STORAGE_KEY) as PersistedWordCachePayload | null;
+        if (!raw || raw.version !== 1 || !raw.entries || typeof raw.entries !== "object") return;
+        for (const [path, tuple] of Object.entries(raw.entries)) {
+            if (Array.isArray(tuple) && tuple.length === 2 && typeof tuple[0] === "number" && typeof tuple[1] === "number") {
+                wordCountCache.set(path, { mtime: tuple[0], words: tuple[1] });
+                if (wordCountCache.size >= MAX_WORD_CACHE_ENTRIES) break;
+            }
+        }
+    } catch {
+        // Ignore corrupted localStorage payloads
+    }
+}
+
+function setBoundedWordCache(path: string, mtime: number, words: number): void {
+    if (wordCountCache.has(path)) {
+        wordCountCache.delete(path);
+    }
+    wordCountCache.set(path, { mtime, words });
+    if (wordCountCache.size > MAX_WORD_CACHE_ENTRIES) {
+        const oldestKey = wordCountCache.keys().next().value;
+        if (oldestKey !== undefined) {
+            wordCountCache.delete(oldestKey);
+        }
+    }
+}
+
+function persistWordCache(app: App): void {
+    try {
+        const entries: Record<string, [number, number]> = {};
+        for (const [path, entry] of wordCountCache.entries()) {
+            entries[path] = [entry.mtime, entry.words];
+        }
+        const payload: PersistedWordCachePayload = { version: 1, entries };
+        app.saveLocalStorage(WORD_CACHE_STORAGE_KEY, payload);
+    } catch {
+        // Ignore storage quota errors
+    }
+}
 
 export class VaultStatsWidget extends BaseWidget {
     private renderSeq = 0;
     private unloaded = false;
+    private loadingTimer: number | null = null;
+    private hasRenderedOnce = false;
 
     constructor() {
         super({
@@ -42,19 +96,40 @@ export class VaultStatsWidget extends BaseWidget {
     onunload(): void {
         this.unloaded = true;
         this.renderSeq++;
+        if (this.loadingTimer !== null) {
+            window.clearTimeout(this.loadingTimer);
+            this.loadingTimer = null;
+        }
         super.onunload();
     }
 
+    refresh(changedPaths?: ReadonlySet<string>): void {
+        if (!this.bodyEl) return;
+        if (changedPaths) {
+            for (const path of changedPaths) {
+                const file = this.app.vault.getAbstractFileByPath(path);
+                if (!(file instanceof TFile)) {
+                    wordCountCache.delete(path);
+                }
+            }
+        }
+        void this.renderStats();
+    }
+
     async render(): Promise<void> {
+        this.hasRenderedOnce = false;
+        await this.renderStats();
+    }
+
+    private async renderStats(): Promise<void> {
         this.unloaded = false;
         const seq = ++this.renderSeq;
+        hydrateWordCache(this.app);
+
         const cfg = this.getPlacementConfig<VaultStatsConfig>();
         const cols = Math.max(2, Math.min(4, Number(cfg.columns) || 4));
         const excludes = (cfg.excludeFolders || []).map((f) => f.replace(/^\/+|\/+$/g, "")).filter(Boolean);
         const m = cfg.metrics || {};
-
-        this.showLoading("Calculating vault statistics...");
-        await yieldToMain();
 
         const isExcluded = (path: string) =>
             excludes.some((exc) => path === exc || path.startsWith(exc + "/"));
@@ -103,12 +178,32 @@ export class VaultStatsWidget extends BaseWidget {
 
         const tagsCount = Object.keys((this.app.metadataCache as MetadataCacheWithTags).getTags?.() || {}).length;
 
+        // Estimate words immediately from persisted/in-memory cache so cold starts don't block on "..."
+        let cachedWordsSum = 0;
+        let cachedHits = 0;
+        for (const f of mdFiles) {
+            const cached = wordCountCache.get(f.path);
+            if (cached) {
+                cachedWordsSum += cached.words;
+                cachedHits++;
+            }
+        }
+        const initialWordsValue =
+            mdFiles.length === 0
+                ? "0"
+                : cachedHits > 0
+                    ? formatCompact(cachedWordsSum)
+                    : "...";
+
+        this.bodyEl.empty();
+        this.hasRenderedOnce = true;
+
         const grid = this.bodyEl.createDiv({ cls: "hometab-vstats-grid" });
         grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
 
         const tiles: Array<{ key: string; label: string; value: string; icon: string; color: string }> = [];
         if (m.notes !== false) tiles.push({ key: "notes", label: "Notes", value: formatCompact(mdFiles.length), icon: "file-text", color: "#3b82f6" });
-        if (m.words !== false) tiles.push({ key: "words", label: "Words", value: "...", icon: "align-left", color: "#8b5cf6" });
+        if (m.words !== false) tiles.push({ key: "words", label: "Words", value: initialWordsValue, icon: "align-left", color: "#8b5cf6" });
         if (m.tags !== false) tiles.push({ key: "tags", label: "Tags", value: formatCompact(tagsCount), icon: "tag", color: "#ec4899" });
         if (m.attachments !== false) tiles.push({ key: "attachments", label: "Attachments", value: formatCompact(attachments), icon: "paperclip", color: "#f59e0b" });
         if (m.folders !== false) tiles.push({ key: "folders", label: "Folders", value: formatCompact(folders), icon: "folder", color: "#10b981" });
@@ -123,39 +218,64 @@ export class VaultStatsWidget extends BaseWidget {
             const iconWrap = card.createDiv({ cls: "hometab-vstat-icon" });
             setIcon(iconWrap, tile.icon);
             const valEl = card.createDiv({ text: tile.value, cls: "hometab-vstat-value" });
+            if (tile.key === "words" && cachedHits > 0) {
+                valEl.title = `${cachedWordsSum.toLocaleString()} words`;
+            }
             card.createDiv({ text: tile.label, cls: "hometab-vstat-label" });
             if (tile.key === "words") wordsValueEl = valEl;
         }
 
         if (m.words !== false && wordsValueEl) {
-            const totalWords = await this.computeTotalWords(mdFiles, seq);
+            const { total, cacheMutated } = await this.reconcileTotalWords(mdFiles, seq);
             if (!this.unloaded && seq === this.renderSeq && wordsValueEl) {
-                wordsValueEl.setText(formatCompact(totalWords));
-                wordsValueEl.title = `${totalWords.toLocaleString()} words`;
+                wordsValueEl.setText(formatCompact(total));
+                wordsValueEl.title = `${total.toLocaleString()} words`;
+            }
+            if (cacheMutated) {
+                persistWordCache(this.app);
             }
         }
     }
 
-    private async computeTotalWords(files: TFile[], seq: number): Promise<number> {
+    private async reconcileTotalWords(files: TFile[], seq: number): Promise<{ total: number; cacheMutated: boolean }> {
         let total = 0;
+        let cacheMutated = false;
+
+        // Prune deleted paths when cache grows beyond current file list
+        if (wordCountCache.size > files.length + 50) {
+            const activePaths = new Set(files.map((f) => f.path));
+            for (const key of wordCountCache.keys()) {
+                if (!activePaths.has(key)) {
+                    wordCountCache.delete(key);
+                    cacheMutated = true;
+                }
+            }
+        }
+
+        let readsSinceYield = 0;
         for (let i = 0; i < files.length; i++) {
-            if (this.unloaded || seq !== this.renderSeq) return total;
+            if (this.unloaded || seq !== this.renderSeq) return { total, cacheMutated };
             const file = files[i];
             const cached = wordCountCache.get(file.path);
             if (cached && cached.mtime === file.stat.mtime) {
+                // Touch LRU entry
+                setBoundedWordCache(file.path, cached.mtime, cached.words);
                 total += cached.words;
                 continue;
             }
-            if (i > 0 && i % 20 === 0) {
+            if (readsSinceYield >= 20) {
+                readsSinceYield = 0;
                 await yieldToMain();
-                if (this.unloaded || seq !== this.renderSeq) return total;
+                if (this.unloaded || seq !== this.renderSeq) return { total, cacheMutated };
             }
             const text = await this.app.vault.cachedRead(file);
+            readsSinceYield++;
             const count = countWords(text);
-            wordCountCache.set(file.path, { mtime: file.stat.mtime, words: count });
+            setBoundedWordCache(file.path, file.stat.mtime, count);
+            cacheMutated = true;
             total += count;
         }
-        return total;
+        return { total, cacheMutated };
     }
 }
 

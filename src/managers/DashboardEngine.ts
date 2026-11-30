@@ -42,7 +42,6 @@ export class DashboardEngine extends Component {
     private pageTabsEl: HTMLElement;
     private editMenuCheckbox: HTMLInputElement | null = null;
     private settingsBtnEl: HTMLButtonElement | null = null;
-    private activeWidgetsListRenderer: (() => void) | null = null;
 
     private headerEl: HTMLElement;
     private greetingHeadingEl: HTMLElement | null = null;
@@ -62,6 +61,8 @@ export class DashboardEngine extends Component {
     private vaultTimer: number | null = null;
 
     private dirtyKinds = new Set<WidgetKind>();
+    private dirtyPaths = new Set<string>();
+    private fullScanDirty = false;
     private wasShown = true;
     private settingsMenuRendered = false;
     private galleryRenderer: (() => void) | null = null;
@@ -69,7 +70,9 @@ export class DashboardEngine extends Component {
     private renderedPageSig = "";
     private renderedHeaderSig = "";
     private gridResizeObserver: ResizeObserver | null = null;
+    private resizeRafId: number | null = null;
     private lastObservedWidth = 0;
+    private editBannerEl: HTMLElement | null = null;
 
     constructor(
         app: App,
@@ -125,10 +128,7 @@ export class DashboardEngine extends Component {
     }
 
     onunload() {
-        if (this.clockInterval !== null) {
-            window.clearInterval(this.clockInterval);
-            this.clockInterval = null;
-        }
+        this.stopClockInterval();
         if (this.vaultTimer !== null) {
             window.clearTimeout(this.vaultTimer);
             this.vaultTimer = null;
@@ -137,12 +137,19 @@ export class DashboardEngine extends Component {
             this.searchBar.destroy();
             this.searchBar = null;
         }
+        if (this.resizeRafId !== null) {
+            window.cancelAnimationFrame(this.resizeRafId);
+            this.resizeRafId = null;
+        }
         if (this.gridResizeObserver) {
             this.gridResizeObserver.disconnect();
             this.gridResizeObserver = null;
         }
         this.dirtyKinds.clear();
+        this.dirtyPaths.clear();
+        this.fullScanDirty = false;
         this.galleryRenderer = null;
+        this.editBannerEl = null;
         this.containerEl.empty();
     }
 
@@ -156,8 +163,15 @@ export class DashboardEngine extends Component {
         return `${s.greetingName || "User"}::${s.showDate ? 1 : 0}::${s.showHeaderBar !== false ? 1 : 0}::${s.showSearchBar !== false ? 1 : 0}`;
     }
 
-    private markKindsDirty(...kinds: WidgetKind[]) {
+    private markKindsDirty(kinds: WidgetKind[], filePath?: string | null) {
         for (const k of kinds) this.dirtyKinds.add(k);
+        if (filePath === null) {
+            this.fullScanDirty = true;
+            this.dirtyPaths.clear();
+        } else if (typeof filePath === "string" && !this.fullScanDirty) {
+            this.dirtyPaths.add(filePath);
+        }
+
         if (!this.containerEl.isShown()) return;
 
         if (this.vaultTimer !== null) {
@@ -166,13 +180,16 @@ export class DashboardEngine extends Component {
         this.vaultTimer = window.setTimeout(() => {
             this.vaultTimer = null;
             this.flushDirtyKinds();
-        }, 450);
+        }, 950);
     }
 
     private flushDirtyKinds() {
         if (this.dirtyKinds.size === 0) return;
-        this.widgetManager.refreshByKinds(...this.dirtyKinds);
+        const paths = this.fullScanDirty ? null : this.dirtyPaths;
+        this.widgetManager.refreshByKinds(this.dirtyKinds, paths);
         this.dirtyKinds.clear();
+        this.dirtyPaths.clear();
+        this.fullScanDirty = false;
     }
 
     private registerVaultObservers() {
@@ -180,25 +197,31 @@ export class DashboardEngine extends Component {
             this.app.vault.on("modify", (file) => {
                 if (!(file instanceof TFile)) return;
                 if (file.extension === "md") {
-                    this.markKindsDirty("recent-notes", "continue-working", "daily-note", "task-kanban", "note-embed", "vault-stats", "habit-tracker");
+                    this.markKindsDirty(
+                        ["recent-notes", "continue-working", "daily-note", "task-kanban", "note-embed", "vault-stats", "habit-tracker"],
+                        file.path
+                    );
                 } else if (file.extension === "canvas") {
-                    this.markKindsDirty("continue-working");
+                    this.markKindsDirty(["continue-working"], file.path);
                 }
             })
         );
 
         const onStructureChange = () => {
             this.markKindsDirty(
-                "recent-notes",
-                "daily-note",
-                "continue-working",
-                "backlinks",
-                "tags",
-                "pinned",
-                "task-kanban",
-                "vault-stats",
-                "on-this-day",
-                "note-embed"
+                [
+                    "recent-notes",
+                    "daily-note",
+                    "continue-working",
+                    "backlinks",
+                    "tags",
+                    "pinned",
+                    "task-kanban",
+                    "vault-stats",
+                    "on-this-day",
+                    "note-embed"
+                ],
+                null
             );
         };
         this.registerEvent(this.app.vault.on("create", onStructureChange));
@@ -206,14 +229,17 @@ export class DashboardEngine extends Component {
         this.registerEvent(this.app.vault.on("rename", onStructureChange));
 
         this.registerEvent(
-            this.app.metadataCache.on("changed", () => {
-                this.markKindsDirty("tags", "backlinks", "pinned", "daily-note", "task-kanban", "on-this-day");
+            this.app.metadataCache.on("changed", (file) => {
+                this.markKindsDirty(
+                    ["tags", "backlinks", "pinned", "daily-note", "task-kanban", "on-this-day"],
+                    file instanceof TFile ? file.path : undefined
+                );
             })
         );
 
         this.registerEvent(
             this.app.metadataCache.on("resolved", () => {
-                this.markKindsDirty("tags", "backlinks", "pinned", "daily-note", "task-kanban", "vault-stats", "on-this-day");
+                this.markKindsDirty(["tags", "backlinks", "on-this-day"]);
             })
         );
 
@@ -221,14 +247,14 @@ export class DashboardEngine extends Component {
         if (bookmarksInstance && typeof bookmarksInstance.on === "function") {
             this.registerEvent(
                 bookmarksInstance.on("changed", () => {
-                    this.markKindsDirty("pinned");
+                    this.markKindsDirty(["pinned"], null);
                 })
             );
         }
 
         this.registerEvent(
             this.app.workspace.on("file-open", () => {
-                this.markKindsDirty("continue-working");
+                this.markKindsDirty(["continue-working"], null);
             })
         );
 
@@ -237,6 +263,7 @@ export class DashboardEngine extends Component {
                 const isShown = this.containerEl.isShown();
                 if (isShown && !this.wasShown) {
                     this.updateClockDisplay();
+                    this.startClockInterval();
                     this.dirtyKinds.add("pinned");
                     this.dirtyKinds.add("continue-working");
                     if (this.vaultTimer !== null) {
@@ -244,6 +271,8 @@ export class DashboardEngine extends Component {
                         this.vaultTimer = null;
                     }
                     this.flushDirtyKinds();
+                } else if (!isShown && this.wasShown) {
+                    this.stopClockInterval();
                 }
                 this.wasShown = isShown;
             })
@@ -258,6 +287,8 @@ export class DashboardEngine extends Component {
             "--hometab-max-width",
             s.maxContentWidth && s.maxContentWidth > 0 ? `${s.maxContentWidth}px` : "none"
         );
+        this.containerEl.style.setProperty("--hometab-glass-tint", String(s.glassTintOpacity ?? 0.45));
+        this.containerEl.style.setProperty("--hometab-glass-blur", `${s.glassBlur ?? 24}px`);
     }
 
     private handleSettingsUpdated() {
@@ -332,9 +363,14 @@ export class DashboardEngine extends Component {
         this.widgetsGridEl = this.gridShellEl.createDiv({ cls: "hometab-widgets-grid" });
         this.setupGridResizeObserver();
         this.renderActivePageGrid();
+        this.renderEditBanner();
     }
 
     private setupGridResizeObserver() {
+        if (this.resizeRafId !== null) {
+            window.cancelAnimationFrame(this.resizeRafId);
+            this.resizeRafId = null;
+        }
         if (this.gridResizeObserver) {
             this.gridResizeObserver.disconnect();
             this.gridResizeObserver = null;
@@ -344,7 +380,13 @@ export class DashboardEngine extends Component {
                 const width = entries[0]?.contentRect?.width ?? this.widgetsGridEl.clientWidth;
                 if (width > 0 && Math.abs(width - this.lastObservedWidth) >= 4) {
                     this.lastObservedWidth = width;
-                    this.applyBalancedRowLayout();
+                    if (this.resizeRafId !== null) {
+                        window.cancelAnimationFrame(this.resizeRafId);
+                    }
+                    this.resizeRafId = window.requestAnimationFrame(() => {
+                        this.resizeRafId = null;
+                        this.applyBalancedRowLayout();
+                    });
                 }
             });
             this.gridResizeObserver.observe(this.widgetsGridEl);
@@ -367,11 +409,51 @@ export class DashboardEngine extends Component {
         this.layoutManager.setEditMode(next);
         this.gridShellEl?.toggleClass("is-editing", next);
         this.contentWrapperEl?.toggleClass("is-editing", next);
+        this.editBannerEl?.toggleClass("is-visible", next);
         if (this.editMenuCheckbox) {
             this.editMenuCheckbox.checked = next;
         }
         this.settingsBtnEl?.toggleClass("is-editing", next);
         this.renderPageTabs();
+    }
+
+    private renderEditBanner() {
+        const banner = this.containerEl.createDiv({
+            cls: `hometab-edit-banner${this.layoutManager.getEditMode() ? " is-visible" : ""}`
+        });
+        this.editBannerEl = banner;
+
+        const statusEl = banner.createDiv({ cls: "hometab-edit-banner-status" });
+        statusEl.createSpan({ cls: "hometab-edit-banner-dot" });
+        statusEl.createSpan({ text: "Editing Layout", cls: "hometab-edit-banner-label" });
+
+        const actionsEl = banner.createDiv({ cls: "hometab-edit-banner-actions" });
+
+        const addBtn = actionsEl.createEl("button", {
+            cls: "hometab-edit-banner-btn hometab-edit-banner-add"
+        });
+        setIcon(addBtn.createSpan({ cls: "hometab-edit-banner-btn-icon" }), "plus");
+        addBtn.createSpan({ text: "Add Widget" });
+        addBtn.addEventListener("click", () => {
+            this.openAddWidgetModal();
+        });
+
+        const doneBtn = actionsEl.createEl("button", {
+            text: "Done",
+            cls: "hometab-edit-banner-btn hometab-edit-banner-done"
+        });
+        doneBtn.addEventListener("click", () => {
+            this.toggleEditMode(false);
+        });
+    }
+
+    private openAddWidgetModal() {
+        new AddWidgetModal(this.app, {
+            onAdd: (kind) => void this.addWidgetToActivePage(kind),
+            onRemove: (kind) => void this.removeLastWidgetByKind(kind),
+            onConfigure: (placement) => this.openWidgetConfig(placement),
+            getPageWidgets: () => this.settingsManager.getActivePage().widgets
+        }).open();
     }
 
     private renderPageTabs() {
@@ -512,7 +594,8 @@ export class DashboardEngine extends Component {
         this.applyBalancedRowLayout();
         this.renderedPageSig = this.computePageSignature();
         this.dirtyKinds.clear();
-        this.activeWidgetsListRenderer?.();
+        this.dirtyPaths.clear();
+        this.fullScanDirty = false;
     }
 
     private openWidgetConfig(placement: WidgetPlacement) {
@@ -529,7 +612,6 @@ export class DashboardEngine extends Component {
                 this.applyBalancedRowLayout();
                 this.widgetManager.refreshWidget(placement.id);
                 this.renderedPageSig = this.computePageSignature();
-                this.activeWidgetsListRenderer?.();
                 new Notice("Widget settings saved");
             },
             onDelete: () => this.deleteWidget(placement.id)
@@ -574,6 +656,21 @@ export class DashboardEngine extends Component {
     private async deleteWidget(widgetId: string) {
         const page = this.settingsManager.getActivePage();
         const idx = page.widgets.findIndex((w) => w.id === widgetId);
+        if (idx === -1) return;
+        page.widgets.splice(idx, 1);
+        await this.settingsManager.saveSettings(true);
+        this.renderActivePageGrid();
+    }
+
+    private async removeLastWidgetByKind(kind: WidgetKind) {
+        const page = this.settingsManager.getActivePage();
+        let idx = -1;
+        for (let i = page.widgets.length - 1; i >= 0; i--) {
+            if (page.widgets[i].kind === kind) {
+                idx = i;
+                break;
+            }
+        }
         if (idx === -1) return;
         page.widgets.splice(idx, 1);
         await this.settingsManager.saveSettings(true);
@@ -665,11 +762,27 @@ export class DashboardEngine extends Component {
         }
     }
 
-    private renderHeader() {
+    private startClockInterval() {
+        if (this.clockInterval !== null) return;
+        if (!this.settingsManager.settings.showDate || !this.dateEl || !this.containerEl.isShown()) return;
+        this.clockInterval = window.setInterval(() => {
+            if (!this.containerEl.isShown()) {
+                this.stopClockInterval();
+                return;
+            }
+            this.updateClockDisplay();
+        }, 1000);
+    }
+
+    private stopClockInterval() {
         if (this.clockInterval !== null) {
             window.clearInterval(this.clockInterval);
             this.clockInterval = null;
         }
+    }
+
+    private renderHeader() {
+        this.stopClockInterval();
         this.headerEl.empty();
         this.lastDateText = "";
         this.lastGreetingText = "";
@@ -705,12 +818,7 @@ export class DashboardEngine extends Component {
         if (this.settingsManager.settings.showDate) {
             this.dateEl = this.headerEl.createEl("p", { cls: "hometab-date" });
             this.updateClockDisplay();
-
-            this.clockInterval = window.setInterval(() => {
-                if (this.containerEl.isShown()) {
-                    this.updateClockDisplay();
-                }
-            }, 1000);
+            this.startClockInterval();
         } else {
             this.dateEl = null;
         }
@@ -750,7 +858,6 @@ export class DashboardEngine extends Component {
                 this.settingsMenuRendered = true;
             } else if (dropdownEl.hasClass("hidden")) {
                 this.galleryRenderer?.();
-                this.activeWidgetsListRenderer?.();
             }
             if (this.editMenuCheckbox) {
                 this.editMenuCheckbox.checked = this.layoutManager.getEditMode();
@@ -779,7 +886,7 @@ export class DashboardEngine extends Component {
         addWidgetRow.addEventListener("click", () => {
             dropdownEl.classList.add("hidden");
             this.settingsBtnEl?.classList.remove("is-active");
-            new AddWidgetModal(this.app, (kind) => void this.addWidgetToActivePage(kind)).open();
+            this.openAddWidgetModal();
         });
 
         const editRow = dropdownEl.createDiv({ cls: "hometab-quick-settings-item" });
@@ -800,61 +907,6 @@ export class DashboardEngine extends Component {
         editRow.addEventListener("click", (e) => {
             if (e.target !== editCheckbox) editCheckbox.click();
         });
-
-        const widgetsSectionHeader = dropdownEl.createDiv({
-            cls: "hometab-quick-settings-subheader",
-            text: "Page Widgets"
-        });
-        const widgetsListEl = dropdownEl.createDiv({ cls: "hometab-quick-settings-widgets-list" });
-        this.activeWidgetsListRenderer = () => {
-            widgetsListEl.empty();
-            const page = this.settingsManager.getActivePage();
-            widgetsSectionHeader.toggleClass("hometab-hidden", page.widgets.length === 0);
-            if (page.widgets.length === 0) {
-                widgetsListEl.createDiv({
-                    cls: "hometab-quick-settings-empty",
-                    text: "No widgets on this page"
-                });
-                return;
-            }
-            for (const placement of page.widgets) {
-                const entry = WIDGET_CATALOG[placement.kind];
-                const row = widgetsListEl.createDiv({ cls: "hometab-quick-settings-widget-row" });
-                const label = row.createDiv({ cls: "hometab-quick-settings-item-label" });
-                setIcon(
-                    label.createSpan({ cls: "hometab-quick-settings-item-icon" }),
-                    entry?.icon || "box"
-                );
-                label.createSpan({
-                    cls: "hometab-quick-settings-widget-name",
-                    text: placement.title || entry?.name || placement.kind
-                });
-
-                const actionsEl = row.createDiv({ cls: "hometab-quick-settings-widget-actions" });
-                const configBtn = actionsEl.createEl("button", {
-                    cls: "hometab-quick-settings-widget-btn",
-                    attr: { "aria-label": "Configure widget", title: "Configure widget" }
-                });
-                setIcon(configBtn, "settings");
-                configBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    dropdownEl.classList.add("hidden");
-                    this.settingsBtnEl?.classList.remove("is-active");
-                    this.openWidgetConfig(placement);
-                });
-
-                const removeBtn = actionsEl.createEl("button", {
-                    cls: "hometab-quick-settings-widget-btn is-danger",
-                    attr: { "aria-label": "Remove widget", title: "Remove widget" }
-                });
-                setIcon(removeBtn, "trash-2");
-                removeBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    void this.deleteWidget(placement.id);
-                });
-            }
-        };
-        this.activeWidgetsListRenderer();
 
         dropdownEl.createEl("hr", { cls: "hometab-settings-divider" });
         dropdownEl.createDiv({ cls: "hometab-quick-settings-header", text: "Wallpaper" });
@@ -990,6 +1042,38 @@ export class DashboardEngine extends Component {
         bgOpacityInput.value = this.settingsManager.settings.backgroundOpacity.toString();
         bgOpacityInput.addEventListener("change", () => {
             this.settingsManager.settings.backgroundOpacity = parseFloat(bgOpacityInput.value);
+            void this.settingsManager.saveSettings();
+        });
+
+        const glassTintWrapper = dropdownEl.createDiv({ cls: "hometab-settings-slider-wrapper" });
+        glassTintWrapper.createSpan({ text: "Glass Tint:", cls: "hometab-settings-label" });
+        const glassTintInput = glassTintWrapper.createEl("input", {
+            type: "range",
+            attr: { min: "0.15", max: "0.85", step: "0.05" },
+            cls: "hometab-settings-slider"
+        });
+        glassTintInput.value = String(this.settingsManager.settings.glassTintOpacity ?? 0.45);
+        glassTintInput.addEventListener("input", () => {
+            this.containerEl.style.setProperty("--hometab-glass-tint", glassTintInput.value);
+        });
+        glassTintInput.addEventListener("change", () => {
+            this.settingsManager.settings.glassTintOpacity = parseFloat(glassTintInput.value);
+            void this.settingsManager.saveSettings();
+        });
+
+        const glassBlurWrapper = dropdownEl.createDiv({ cls: "hometab-settings-slider-wrapper" });
+        glassBlurWrapper.createSpan({ text: "Glass Blur:", cls: "hometab-settings-label" });
+        const glassBlurInput = glassBlurWrapper.createEl("input", {
+            type: "range",
+            attr: { min: "0", max: "40", step: "2" },
+            cls: "hometab-settings-slider"
+        });
+        glassBlurInput.value = String(this.settingsManager.settings.glassBlur ?? 24);
+        glassBlurInput.addEventListener("input", () => {
+            this.containerEl.style.setProperty("--hometab-glass-blur", `${glassBlurInput.value}px`);
+        });
+        glassBlurInput.addEventListener("change", () => {
+            this.settingsManager.settings.glassBlur = parseFloat(glassBlurInput.value);
             void this.settingsManager.saveSettings();
         });
 

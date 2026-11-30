@@ -123,12 +123,13 @@ export class WidgetManager extends Component {
         }
     }
 
-    public refreshByKinds(...kinds: WidgetKind[]) {
-        const kindSet = new Set<WidgetKind>(kinds);
+    public refreshByKinds(kinds: Iterable<WidgetKind>, changedPaths?: ReadonlySet<string> | null) {
+        const kindSet = kinds instanceof Set ? kinds : new Set<WidgetKind>(kinds);
+        const pathsArg = changedPaths && changedPaths.size > 0 ? changedPaths : undefined;
         for (const widget of this.instances.values()) {
             if (kindSet.has(widget.config.kind)) {
                 try {
-                    widget.refresh();
+                    widget.refresh(pathsArg);
                 } catch (err) {
                     console.error(`Enhanced Homepage: Failed to refresh ${widget.config.kind}`, err);
                 }

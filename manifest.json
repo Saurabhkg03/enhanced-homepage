@@ -1,7 +1,7 @@
 {
 	"id": "enhanced-homepage",
 	"name": "Enhanced Homepage",
-	"version": "1.1.4",
+	"version": "1.1.5",
 	"minAppVersion": "1.7.2",
 	"description": "Transform your new tab into a responsive, multi-page homepage dashboard with customizable widgets, global fuzzy search, and local-first storage.",
 	"author": "Saurabh",

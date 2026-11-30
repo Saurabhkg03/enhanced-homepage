@@ -252,7 +252,7 @@ export abstract class BaseWidget extends Component implements IWidget {
 
     abstract render(): void | Promise<void>;
 
-    refresh(): void {
+    refresh(_changedPaths?: ReadonlySet<string>): void {
         if (!this.bodyEl) return;
         this.bodyEl.empty();
         this.renderSafely();

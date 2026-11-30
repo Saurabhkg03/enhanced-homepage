@@ -91,6 +91,8 @@ export interface EnhancedHometabSettings {
     backgroundImage: string;
     backgroundOpacity: number;
     enableGlassmorphism: boolean;
+    glassTintOpacity?: number;
+    glassBlur?: number;
     recentWallpapers: string[];
     wallpaperFit: string;
 
@@ -148,6 +150,8 @@ export const DEFAULT_SETTINGS: EnhancedHometabSettings = {
     backgroundImage: "preset:scenic-7",
     backgroundOpacity: 0.65,
     enableGlassmorphism: true,
+    glassTintOpacity: 0.45,
+    glassBlur: 24,
     recentWallpapers: [],
     wallpaperFit: "cover",
 
