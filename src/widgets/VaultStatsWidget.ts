@@ -76,8 +76,6 @@ function persistWordCache(app: App): void {
 export class VaultStatsWidget extends BaseWidget {
     private renderSeq = 0;
     private unloaded = false;
-    private loadingTimer: number | null = null;
-    private hasRenderedOnce = false;
 
     constructor() {
         super({
@@ -96,10 +94,6 @@ export class VaultStatsWidget extends BaseWidget {
     onunload(): void {
         this.unloaded = true;
         this.renderSeq++;
-        if (this.loadingTimer !== null) {
-            window.clearTimeout(this.loadingTimer);
-            this.loadingTimer = null;
-        }
         super.onunload();
     }
 
@@ -117,7 +111,6 @@ export class VaultStatsWidget extends BaseWidget {
     }
 
     async render(): Promise<void> {
-        this.hasRenderedOnce = false;
         await this.renderStats();
     }
 
@@ -196,7 +189,6 @@ export class VaultStatsWidget extends BaseWidget {
                     : "...";
 
         this.bodyEl.empty();
-        this.hasRenderedOnce = true;
 
         const grid = this.bodyEl.createDiv({ cls: "hometab-vstats-grid" });
         grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;

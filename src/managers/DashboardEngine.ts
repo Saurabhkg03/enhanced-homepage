@@ -6,7 +6,7 @@ import { SettingsManager } from "./SettingsManager";
 import { LayoutManager } from "./LayoutManager";
 import { PomodoroManager } from "./PomodoroManager";
 import { WidgetKind, WidgetPlacement } from "../types/widget";
-import { createWidgetPlacement, generateUid, WIDGET_CATALOG } from "../widgets/WidgetCatalog";
+import { createWidgetPlacement, generateUid } from "../widgets/WidgetCatalog";
 import { AddWidgetModal } from "../components/AddWidgetModal";
 import { WidgetConfigModal } from "../components/WidgetConfigModal";
 import { PageModal } from "../components/PageModal";
