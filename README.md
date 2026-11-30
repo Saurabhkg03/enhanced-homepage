@@ -38,7 +38,7 @@ Every widget is configurable, resizable, and removable — no Dataview, no JavaS
 
 | Task Kanban & Pomodoro | First-Run Setup Wizard |
 | :---: | :---: |
-| ![Task Kanban and Pomodoro](docs/images/widgets-showcase.png) | ![Welcome Setup Modal](docs/images/setup-wizard.png) |
+| ![15+ Widgets](docs/images/widgets-showcase.png) | ![Welcome Setup Modal](docs/images/setup-wizard.png) |
 
 ---
 
