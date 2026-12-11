@@ -59,6 +59,14 @@ export default class EnhancedHometabPlugin extends Plugin {
                     leaf.getRoot() === this.app.workspace.rootSplit &&
                     leaf.view?.getViewType() === "empty"
                 ) {
+                    const existing = this.app.workspace
+                        .getLeavesOfType(VIEW_TYPE_HOMETAB)
+                        .find((l) => l !== leaf);
+                    if (existing) {
+                        leaf.detach();
+                        void this.app.workspace.revealLeaf(existing);
+                        return;
+                    }
                     void this.openHomepageInLeaf(leaf, true);
                 }
             })
